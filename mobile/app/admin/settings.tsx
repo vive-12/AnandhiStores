@@ -19,7 +19,7 @@ import { saveSettings } from '../../services/settings';
 import { ScreenHeader, Button, useToast, ErrorState } from '../../components/ui';
 import type { Settings } from '../../types';
 
-export default function AdminSettingsScreen() {
+export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } = {}) {
   const router = useRouter();
   const { showToast } = useToast();
   const { settings, loading, error, refresh } = useSettings();
@@ -176,6 +176,7 @@ export default function AdminSettingsScreen() {
         title="Store Settings"
         subtitle="Delivery fees, hours, slots & payouts"
         showBack
+        onBack={onBack}
       />
 
       <ScrollView

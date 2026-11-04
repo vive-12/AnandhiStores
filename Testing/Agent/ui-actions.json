@@ -56,16 +56,16 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-21e3e11435",
+      "id": "UI-60cc0dd1bf",
       "role": "agent",
       "file": "mobile/app/agent/dashboard.tsx",
       "line": 598,
       "event": "onPress",
-      "label": "() => { Haptics.selectionAsync(); setActiveTab('assigned'",
+      "label": "() => { Haptics.selectionAsync(); setActiveTab('assigne",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-fac53ce5c5",
+      "id": "UI-74f3c65047",
       "role": "agent",
       "file": "mobile/app/agent/dashboard.tsx",
       "line": 625,
@@ -74,16 +74,16 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-f07f96b946",
+      "id": "UI-2d86567175",
       "role": "agent",
       "file": "mobile/app/agent/dashboard.tsx",
       "line": 652,
       "event": "onPress",
-      "label": "() => { Haptics.selectionAsync(); setActiveTab('completed",
+      "label": "() => { Haptics.selectionAsync(); setActiveTab('complet",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-f29a62a61c",
+      "id": "UI-486c675e61",
       "role": "agent",
       "file": "mobile/app/agent/dashboard.tsx",
       "line": 683,
@@ -92,7 +92,7 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-9d6ca5e853",
+      "id": "UI-d858e0b355",
       "role": "agent",
       "file": "mobile/app/agent/dashboard.tsx",
       "line": 698,
@@ -101,7 +101,7 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-531783b37c",
+      "id": "UI-d17f4f14a4",
       "role": "agent",
       "file": "mobile/app/agent/dashboard.tsx",
       "line": 713,
@@ -110,30 +110,30 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-3b46870541",
+      "id": "UI-f7c312870f",
       "role": "agent",
       "file": "mobile/app/agent/dashboard.tsx",
       "line": 733,
       "event": "onPress",
-      "label": "() => { Haptics.selectionAsync(); setAssignedSubFilte",
+      "label": "() => { Haptics.selectionAsync(); setAssignedSubFil",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-0b32945982",
+      "id": "UI-99dc84769d",
       "role": "agent",
       "file": "mobile/app/agent/dashboard.tsx",
       "line": 745,
       "event": "onPress",
-      "label": "() => { Haptics.selectionAsync(); setAssignedSubFilte",
+      "label": "() => { Haptics.selectionAsync(); setAssignedSubFil",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-57a01bb159",
+      "id": "UI-8c47e9f94a",
       "role": "agent",
       "file": "mobile/app/agent/dashboard.tsx",
       "line": 761,
       "event": "onPress",
-      "label": "() => { Haptics.selectionAsync(); setAssignedSubFilte",
+      "label": "() => { Haptics.selectionAsync(); setAssignedSubFil",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
@@ -173,7 +173,7 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-0019cef7d3",
+      "id": "UI-65d844a23b",
       "role": "agent",
       "file": "mobile/app/agent/dashboard.tsx",
       "line": 914,
@@ -182,7 +182,7 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-344570b1cb",
+      "id": "UI-8db5031692",
       "role": "agent",
       "file": "mobile/app/agent/dashboard.tsx",
       "line": 929,
@@ -191,7 +191,7 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-2798b30414",
+      "id": "UI-00b630039e",
       "role": "agent",
       "file": "mobile/app/agent/dashboard.tsx",
       "line": 944,
@@ -209,12 +209,12 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-236141d9cd",
+      "id": "UI-1614d578bf",
       "role": "agent",
       "file": "mobile/app/agent/dashboard.tsx",
       "line": 1032,
       "event": "onPress",
-      "label": "() => { const id = newAssignmentAlert.id; set",
+      "label": "() => { const id = newAssignmentAlert.id; s",
       "expectation": "Expected route/modal opens or closes; no unintended order, money or can mutation."
     },
     {
@@ -263,7 +263,7 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-405240a1e3",
+      "id": "UI-1b7a7ecd9b",
       "role": "agent",
       "file": "mobile/app/agent/delivery/[id].tsx",
       "line": 540,
@@ -272,7 +272,7 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-eaff860472",
+      "id": "UI-694c5d7f32",
       "role": "agent",
       "file": "mobile/app/agent/delivery/[id].tsx",
       "line": 561,
@@ -299,16 +299,16 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-5b8e986b71",
+      "id": "UI-915b612afd",
       "role": "agent",
       "file": "mobile/app/agent/delivery/[id].tsx",
       "line": 715,
       "event": "onPress",
-      "label": "{\n                  updating\n                    ? 'Updating...'\n                    : !allChecklistItemsChecked\n                    ? `Pick Up (${checkedCount}/${totalChecklistCount} Checked)`\n                    : 'Pick Up & Start Delivery'\n                }",
+      "label": "{\r\n                  updating\r\n                    ? 'Updating...'\r\n                    : !allChecklistItemsChecked\r\n                    ? `Pick Up (${checkedCount}/${totalChecklistCount} Checked)`\r\n                    : 'Pick Up & Start Delivery'\r\n                }",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-14ee919db3",
+      "id": "UI-e4b4cdf715",
       "role": "agent",
       "file": "mobile/app/agent/delivery/[id].tsx",
       "line": 727,
@@ -389,21 +389,21 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-2b47590a5d",
+      "id": "UI-002b735cc2",
       "role": "agent",
       "file": "mobile/app/agent/delivery/[id].tsx",
       "line": 950,
       "event": "onPress",
-      "label": "() => { setShowConfirmModal(false); setSelectedQR",
+      "label": "() => { setShowConfirmModal(false); setSelected",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-b91a0bb0a2",
+      "id": "UI-b45e0bbf50",
       "role": "agent",
       "file": "mobile/app/agent/delivery/[id].tsx",
       "line": 980,
       "event": "onPress",
-      "label": "{\n                  updating\n                    ? 'Confirming...'\n                    : deliveryPaymentMethod === 'upi_qr'\n                    ? 'Confirm UPI QR Payment'\n                    : 'Confirm Cash Collected'\n                }",
+      "label": "{\r\n                  updating\r\n                    ? 'Confirming...'\r\n                    : deliveryPaymentMethod === 'upi_qr'\r\n                    ? 'Confirm UPI QR Payment'\r\n                    : 'Confirm Cash Collected'\r\n                }",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
@@ -461,7 +461,7 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-91a3c0d2c7-AGENT",
+      "id": "UI-23bc6fb4e8-AGENT",
       "role": "agent",
       "file": "mobile/app/auth/login.tsx",
       "line": 118,
@@ -821,7 +821,7 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-238980ed1c-AGENT",
+      "id": "UI-0ab4dc218d-AGENT",
       "role": "agent",
       "file": "mobile/app/track/[id].tsx",
       "line": 248,
@@ -1109,7 +1109,7 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-1a969f73d6-AGENT",
+      "id": "UI-fd1e178396-AGENT",
       "role": "agent",
       "file": "mobile/components/ui/NotificationBell.tsx",
       "line": 410,

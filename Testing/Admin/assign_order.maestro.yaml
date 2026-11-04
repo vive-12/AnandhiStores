@@ -1,0 +1,36 @@
+appId: ${APP_ID}
+name: Admin order assignment and dispatch flow (device evidence)
+---
+- launchApp
+- openLink: ${EXPO_URL}
+- extendedWaitUntil:
+    visible:
+      id: "login-demo-admin"
+    timeout: 30000
+- tapOn:
+    id: "login-demo-admin"
+- tapOn:
+    id: "login-submit"
+- extendedWaitUntil:
+    visible: ".*Operations|.*Dashboard|.*Orders"
+    timeout: 30000
+- takeScreenshot: admin-dashboard-placed-orders
+- extendedWaitUntil:
+    visible: ".*Assign Agent.*"
+    timeout: 20000
+- tapOn:
+    text: ".*Assign Agent.*"
+    index: 0
+- extendedWaitUntil:
+    visible: ".*Suresh.*"
+    timeout: 15000
+- tapOn:
+    text: ".*Suresh.*"
+- takeScreenshot: admin-assign-sheet-agent-selected
+- tapOn:
+    text: "Assign & Mark Ready"
+- extendedWaitUntil:
+    visible: ".*Assigned to Suresh.*|.*Ready for Pickup.*"
+    timeout: 15000
+- takeScreenshot: admin-order-dispatched
+

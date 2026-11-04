@@ -119,16 +119,16 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-ce7b28ec87",
+      "id": "UI-04c61cd4c1",
       "role": "customer",
       "file": "mobile/app/(customer)/account.tsx",
       "line": 392,
       "event": "onPress",
-      "label": "() => Linking.openURL( 'whatsapp://send?pho",
+      "label": "() => Linking.openURL( 'whatsapp://send?p",
       "expectation": "Correct external call/WhatsApp/map destination opens; no automatic message or payment is sent."
     },
     {
-      "id": "UI-5d55264fab",
+      "id": "UI-76f18f2788",
       "role": "customer",
       "file": "mobile/app/(customer)/account.tsx",
       "line": 406,
@@ -281,7 +281,7 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-9083403af8",
+      "id": "UI-e8452b4626",
       "role": "customer",
       "file": "mobile/app/(customer)/index.tsx",
       "line": 508,
@@ -317,12 +317,12 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-f967d81b94",
+      "id": "UI-db68a4afbb",
       "role": "customer",
       "file": "mobile/app/(customer)/index.tsx",
       "line": 642,
       "event": "onScroll",
-      "label": "e => { const index = Math.round( e.nativeEvent.",
+      "label": "e => { const index = Math.round( e.nativeEven",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
@@ -335,34 +335,34 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-8293827c90",
+      "id": "UI-9afefbf1f3",
       "role": "customer",
       "file": "mobile/app/(customer)/index.tsx",
       "line": 695,
       "event": "onPress",
-      "label": "() => { Haptics.selectionAsync(); setShowSortModa",
+      "label": "() => { Haptics.selectionAsync(); setShowSortMo",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-e6e94e518a",
+      "id": "UI-678bb5ca48",
       "role": "customer",
       "file": "mobile/app/(customer)/index.tsx",
       "line": 714,
       "event": "onPress",
-      "label": "() => { Haptics.selectionAsync(); if (opt",
+      "label": "() => { Haptics.selectionAsync(); if (o",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-25d9902756",
+      "id": "UI-9e451a0fff",
       "role": "customer",
       "file": "mobile/app/(customer)/index.tsx",
       "line": 765,
       "event": "onPress",
-      "label": "() => Linking.openURL( 'whatsapp://send?phone=9",
+      "label": "() => Linking.openURL( 'whatsapp://send?phone",
       "expectation": "Correct external call/WhatsApp/map destination opens; no automatic message or payment is sent."
     },
     {
-      "id": "UI-e8e9bbff1e",
+      "id": "UI-b6ab625b66",
       "role": "customer",
       "file": "mobile/app/(customer)/index.tsx",
       "line": 780,
@@ -371,7 +371,7 @@
       "expectation": "Correct external call/WhatsApp/map destination opens; no automatic message or payment is sent."
     },
     {
-      "id": "UI-a760c58864",
+      "id": "UI-c080d2fe35",
       "role": "customer",
       "file": "mobile/app/(customer)/index.tsx",
       "line": 819,
@@ -380,12 +380,12 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-3732bec127",
+      "id": "UI-13444cb6c2",
       "role": "customer",
       "file": "mobile/app/(customer)/index.tsx",
       "line": 835,
       "event": "onPress",
-      "label": "() => { Haptics.selectionAsync(); setShowSortModal(tr",
+      "label": "() => { Haptics.selectionAsync(); setShowSortModal(",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
@@ -398,7 +398,7 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-61d63cde7d",
+      "id": "UI-ed89feddfc",
       "role": "customer",
       "file": "mobile/app/(customer)/index.tsx",
       "line": 877,
@@ -434,12 +434,12 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-76744854ce",
+      "id": "UI-d7022e063c",
       "role": "customer",
       "file": "mobile/app/(customer)/index.tsx",
       "line": 1101,
       "event": "onPress",
-      "label": "() => { Haptics.selectionAsync(); setVisibleCount",
+      "label": "() => { Haptics.selectionAsync(); setVisibleCou",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
@@ -542,48 +542,48 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-49a8da3226",
+      "id": "UI-14b6610464",
       "role": "customer",
       "file": "mobile/app/(customer)/index.tsx",
       "line": 1331,
       "event": "onPress",
-      "label": "() => { Haptics.selectionAsync(); setSortBy('popular'",
+      "label": "() => { Haptics.selectionAsync(); setSortBy('popula",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-0885327019",
+      "id": "UI-ac8dec3444",
       "role": "customer",
       "file": "mobile/app/(customer)/index.tsx",
       "line": 1354,
       "event": "onPress",
-      "label": "() => { Haptics.selectionAsync(); setSortBy('price_as",
+      "label": "() => { Haptics.selectionAsync(); setSortBy('price_",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-307733a4cc",
+      "id": "UI-1cd826fa67",
       "role": "customer",
       "file": "mobile/app/(customer)/index.tsx",
       "line": 1377,
       "event": "onPress",
-      "label": "() => { Haptics.selectionAsync(); setSortBy('price_de",
+      "label": "() => { Haptics.selectionAsync(); setSortBy('price_",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-5d2ee140d8",
+      "id": "UI-ae0be03cff",
       "role": "customer",
       "file": "mobile/app/(customer)/index.tsx",
       "line": 1400,
       "event": "onPress",
-      "label": "() => { Haptics.selectionAsync(); setSelectedCategory",
+      "label": "() => { Haptics.selectionAsync(); setSelectedCatego",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-ec558c7f3e",
+      "id": "UI-d8544f5153",
       "role": "customer",
       "file": "mobile/app/(customer)/index.tsx",
       "line": 1425,
       "event": "onPress",
-      "label": "() => { Haptics.selectionAsync(); setSortBy('recent')",
+      "label": "() => { Haptics.selectionAsync(); setSortBy('recent",
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
@@ -632,7 +632,7 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-91a3c0d2c7-USER",
+      "id": "UI-23bc6fb4e8-USER",
       "role": "customer",
       "file": "mobile/app/auth/login.tsx",
       "line": 118,
@@ -992,7 +992,7 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-238980ed1c-USER",
+      "id": "UI-0ab4dc218d-USER",
       "role": "customer",
       "file": "mobile/app/track/[id].tsx",
       "line": 248,
@@ -1280,7 +1280,7 @@
       "expectation": "Exercise this control and verify its visible result plus all affected-role order/history, notification, balance and reporting effects using the scenario checklist."
     },
     {
-      "id": "UI-1a969f73d6-USER",
+      "id": "UI-fd1e178396-USER",
       "role": "customer",
       "file": "mobile/components/ui/NotificationBell.tsx",
       "line": 410,

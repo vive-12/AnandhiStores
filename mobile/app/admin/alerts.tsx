@@ -25,6 +25,7 @@ import { useAgents } from '../../hooks/useAgents';
 import { useItems } from '../../hooks/useItems';
 import { useCustomers } from '../../hooks/useCustomers';
 import { useSettings } from '../../hooks/useSettings';
+import AdminSettingsScreen from './settings';
 import { useStats } from '../../hooks/useStats';
 import { getISTDateKey } from '../../services/stats';
 import { assignAgent, transitionOrder, createOrder } from '../../services/orders';
@@ -94,6 +95,7 @@ export default function AdminAlerts() {
   const [segment, setSegment] = useState<SegmentFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [adminMenuVisible, setAdminMenuVisible] = useState(false);
+  const [settingsVisible, setSettingsVisible] = useState(false);
 
   // Selected Order for Action Sheets
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -1442,6 +1444,15 @@ export default function AdminAlerts() {
         </View>
       </Modal>
 
+      
+      {/* ─── Store Settings Modal (A-SETTINGS) ─────────────────────────── */}
+      <Modal
+        visible={settingsVisible}
+        animationType="slide"
+                onRequestClose={() => setSettingsVisible(false)}
+      >
+        <AdminSettingsScreen onBack={() => setSettingsVisible(false)} />
+      </Modal>
       {/* ─── Store & Admin Options Modal (Logout & Settings) ───────────── */}
       <Modal
         visible={adminMenuVisible}
@@ -1503,7 +1514,7 @@ export default function AdminAlerts() {
                 style={styles.menuItem}
                 onPress={() => {
                   setAdminMenuVisible(false);
-                  router.push('/admin/settings');
+                  setSettingsVisible(true);
                 }}
                 activeOpacity={0.7}
               >

@@ -1,0 +1,50 @@
+appId: ${APP_ID}
+name: Agent delivery fulfillment, pickup checklist, COD and recovery flow (device evidence)
+---
+- launchApp
+- openLink: ${EXPO_URL}
+- runFlow:
+    when:
+      visible:
+        id: "login-demo-agent"
+    commands:
+      - tapOn:
+          id: "login-demo-agent"
+      - tapOn:
+          id: "login-submit"
+- extendedWaitUntil:
+    visible: "Hello, Suresh.*"
+    timeout: 30000
+- takeScreenshot: agent-dashboard-assigned-runs
+- extendedWaitUntil:
+    visible: ".*AS-1012.*"
+    timeout: 20000
+- tapOn:
+    text: ".*AS-1012.*"
+- extendedWaitUntil:
+    visible: ".*Order Checklist.*"
+    timeout: 20000
+- takeScreenshot: agent-delivery-checklist-screen
+- tapOn:
+    text: "Check All"
+- takeScreenshot: agent-delivery-all-items-checked
+- tapOn:
+    text: ".*Pick Up & Start Delivery.*"
+- extendedWaitUntil:
+    visible: ".*Slide to Mark Delivered.*"
+    timeout: 20000
+- takeScreenshot: agent-out-for-delivery-active
+- swipe:
+    direction: RIGHT
+    duration: 600
+- extendedWaitUntil:
+    visible: ".*Confirm Order Delivery.*|.*Confirm Cash Collected.*"
+    timeout: 15000
+- takeScreenshot: agent-confirm-cash-collected-modal
+- tapOn:
+    text: "Confirm Cash Collected"
+- extendedWaitUntil:
+    visible: ".*Order delivered.*|.*Delivered.*"
+    timeout: 25000
+- takeScreenshot: agent-order-delivered-complete
+

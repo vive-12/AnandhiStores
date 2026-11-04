@@ -1,0 +1,50 @@
+appId: ${APP_ID}
+name: Customer order placement & tracking flow (device evidence)
+---
+- launchApp
+- openLink: ${EXPO_URL}
+- runFlow:
+    when:
+      visible:
+        id: "login-demo-customer"
+    commands:
+      - tapOn:
+          id: "login-demo-customer"
+      - tapOn:
+          id: "login-submit"
+- extendedWaitUntil:
+    visible: "Hello, Shivani.*"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "ADD"
+    commands:
+      - tapOn:
+          text: "ADD"
+          index: 0
+- runFlow:
+    when:
+      visible: "ADD"
+    commands:
+      - tapOn:
+          text: "ADD"
+          index: 0
+- extendedWaitUntil:
+    visible: ".*View cart.*"
+    timeout: 10000
+- takeScreenshot: customer-cart-active
+- tapOn:
+    text: ".*View cart.*"
+- extendedWaitUntil:
+    visible: ".*Your Cart.*"
+    timeout: 15000
+- swipe:
+    start: "50%, 45%"
+    end: "50%, 10%"
+- takeScreenshot: customer-checkout-sheet
+- tapOn:
+    text: "Place Order \\(COD\\)"
+- extendedWaitUntil:
+    visible: ".*Order Placed.*|.*Live delivery status.*|.*Order #.*"
+    timeout: 30000
+- takeScreenshot: customer-order-tracking
