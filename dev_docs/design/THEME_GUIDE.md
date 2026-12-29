@@ -1,142 +1,107 @@
-# Theme & Tokens Guide — Anandhi Stores
+# Theme & Tokens Guide — Anandhi Stores ("Trust blue", 2026-12-29)
 
-This document defines the official design tokens, color palettes, spacing systems, border radii, and elevation standards for Anandhi Stores.
+All values live in [`mobile/theme/index.ts`](../../mobile/theme/index.ts). **Screens never hard-code colours, font names or font sizes** — import tokens from the theme.
 
-All values are centralized in [`mobile/theme/index.ts`](../../mobile/theme/index.ts).
-
----
-
-## 1. Color Palette Tokens (`Colors`)
-
-The palette reflects fresh, natural, organic hydration and groceries with deep forest green brand anchors and warm cream surfaces.
-
-```typescript
-export const Colors = {
-  // Brand Greens
-  green900: '#123524', // Deep Forest Green (Primary Brand Header & Status Bar)
-  green700: '#1F5B3C', // Signature Emerald (Active Tabs, Primary Buttons, Key Accents)
-  green500: '#2E8B57', // Sea Green (Success alerts, delivered status, completed tasks)
-
-  // Accents
-  amber:    '#E8A33D', // Warm Gold (Placed status, CTA highlights, badges)
-  coral:    '#E1604A', // Soft Coral (Cancelled status, warning pills)
-  red:      '#DC2626', // Danger Crimson (Critical deletions, logout, errors)
-  redLight: '#FEE2E2', // Soft Red Tint (Error banners, background tints)
-
-  // Surfaces & Backgrounds
-  cream:    '#FBF8F1', // Warm Eggshell Paper (Primary application background)
-  card:     '#FFFFFF', // Pure Crisp White (Card surfaces, modals, popovers)
-
-  // Text & Content
-  ink:      '#16221B', // Deep Charcoal Ink (Headings, primary values, body)
-  inkSoft:  '#5C6B62', // Muted Sage Charcoal (Secondary labels, timestamps, icons)
-
-  // Borders & Dividers
-  line:     '#E7E1D3', // Subtle Warm Gray Border (Dividers, outlines, input strokes)
-} as const;
-```
-
-### Visual Palette Reference
-
-| Color Name | Token Key | Hex Code | Visual Sample | Usage |
-| :--- | :--- | :--- | :--- | :--- |
-| **Forest Brand** | `Colors.green900` | `#123524` | 🟩 `[#123524]` | Screen headers, splash screen, status bar, bottom bar backgrounds |
-| **Emerald Accent** | `Colors.green700` | `#1F5B3C` | 🟩 `[#1F5B3C]` | Primary buttons, active tab icons, key links, active badges |
-| **Sea Green** | `Colors.green500` | `#2E8B57` | 🟩 `[#2E8B57]` | Success toasts, delivered orders, verified checkmarks |
-| **Warm Gold** | `Colors.amber` | `#E8A33D` | 🟨 `[#E8A33D]` | "Placed" order state, special offers, highlighted notices |
-| **Coral Red** | `Colors.coral` | `#E1604A` | 🟧 `[#E1604A]` | "Cancelled" state, attention tags |
-| **Crimson** | `Colors.red` | `#DC2626` | 🟥 `[#DC2626]` | Destructive actions, stock-out alerts, error banners |
-| **Warm Cream** | `Colors.cream` | `#FBF8F1` | ⬜ `[#FBF8F1]` | Main app background, scroll views |
-| **Pure White** | `Colors.card` | `#FFFFFF` | ⬜ `[#FFFFFF]` | Content cards, bottom sheets, modals |
-| **Deep Ink** | `Colors.ink` | `#16221B` | ⬛ `[#16221B]` | Primary headings, customer names, rupee amounts |
-| **Soft Ink** | `Colors.inkSoft` | `#5C6B62` | 🔲 `[#5C6B62]` | Subtitles, phone numbers, timestamps, placeholder text |
-| **Line Gray** | `Colors.line` | `#E7E1D3` | ▫️ `[#E7E1D3]` | Card outlines, row dividers, input field borders |
+The brand changed from forest green to **trust blue** on 2026-12-29 (owner decision). Blue reads as safe, reliable and pure — a good fit for drinking-water delivery — and stands apart from the orange, red, yellow and purple used by large delivery apps. Fresh green stays as the success colour (groceries, delivered, paid) and amber as the offers colour.
 
 ---
 
-## 2. Order Lifecycle Status Colors (`StatusColors`)
+## 1. Colour roles (`Colors`)
 
-Every order transition maps to a dedicated status color:
+Every role has a **main** colour (solid fills, icons), a **dark** shade (text on the tint), a **soft** tint (backgrounds) and a **line** (borders on the tint).
 
-```typescript
-export const StatusColors: Record<OrderStatus, string> = {
-  placed:           '#E8A33D', // Amber / Pending store packing
-  packed:           '#5B5BD6', // Indigo / Packed & ready for agent pickup
-  out_for_delivery: '#2F80ED', // Blue / Out on road with agent
-  delivered:        '#2E8B57', // Emerald Green / Completed & cash collected
-  cancelled:        '#E1604A', // Coral / Order voided
-};
-```
+| Role | Main | Dark | Soft | Line | Use for |
+|---|---|---|---|---|---|
+| Brand (trust blue) | `brand700` `#1E4E9C` · `brand500` `#2F7DE1` | `brand900` `#0F2E5C` | `brandSoft` `#E8F0FB` | `brandLine` `#C9D9F2` | Headers, primary buttons, active tabs, links, key numbers |
+| Success (green) | `success` `#2E9E5B` | `successDark` `#1B6B3F` | `successSoft` `#E6F5EC` | `successLine` `#BFE3CD` | Delivered, paid, in stock, online, confirmations |
+| Warning / offers (amber) | `warning` `#F2A93B` | `warningDark` `#8A5300` | `warningSoft` `#FFF4E0` | `warningLine` `#F8DCA8` | Deals, placed/pending, low stock |
+| Danger (red) | `danger` `#D93A3A` | `dangerDark` `#A12626` | `dangerSoft` `#FDECEC` | `dangerLine` `#F6C7C7` | Errors, cancel, delete, sold out, offline |
+| Info / water (sky) | `info` `#0284C7` | `infoDark` `#075985` | `infoSoft` `#E6F4FB` | `infoLine` `#BAE0F5` | Water cans, recovery runs, neutral information |
+| Accent (violet) | `accent` `#6B5BD6` | `accentDark` `#4532A8` | `accentSoft` `#EFECFB` | — | Packed status, rare admin tags (use sparingly) |
 
-These colors are automatically consumed by the [`StatusPill`](../../mobile/components/ui/StatusPill.tsx) component.
+**Surfaces and text**
 
----
+| Token | Value | Use |
+|---|---|---|
+| `bg` | `#F5F8FC` | App background |
+| `card` | `#FFFFFF` | Cards, sheets, inputs |
+| `surface2` | `#EEF2F8` | Pressed rows, subtle panels, skeletons |
+| `white` / `black` | — | Text/icons on solid fills; shadows and image scrims only |
+| `overlay` | `rgba(15,46,92,0.45)` | Modal backdrop |
+| `ink` | `#14213D` | Headings and body text |
+| `inkSoft` | `#5B6675` | Secondary text, captions |
+| `inkMuted` | `#8A94A3` | Placeholders, disabled |
+| `onBrandSoft` | white 72% | Secondary text on blue bars |
+| `line` / `lineStrong` | `#DCE3EE` / `#C3CEDD` | Dividers, input borders |
+| `whatsapp` | `#25D366` | WhatsApp buttons only |
 
-## 3. Spacing System (`Spacing`)
+**Legacy names** (`green900`, `green700`, `green500`, `amber`, `coral`, `red`, `redLight`, `cream`) still exist and point at the new colours so old code keeps working. Do not use them in new code.
 
-Spacing follows a consistent **4-point grid**:
+**Contrast:** white text is fine on `brand700`, `brand900`, `success`, `danger`, `info`. On `warning` (amber) use `warningDark` or `ink` text, not white.
 
-```typescript
-export const Spacing = {
-  xs:  4,  // Micro gaps (icon-to-text, chip padding)
-  sm:  8,  // Compact padding (inside list items, small buttons)
-  md:  12, // Medium padding (card gap, input field internal padding)
-  lg:  16, // Standard screen horizontal padding, card content padding
-  xl:  24, // Major section spacing, modal separation
-  xxl: 32, // Hero component margins, empty state vertical gutters
-} as const;
-```
+## 2. Order status colours (`StatusColors`)
 
-### Spacing Usage Rules
-* **Screen Edge Gutters**: Always use `Spacing.lg` (16px) for left and right margins of screen content.
-* **Card Internal Padding**: Always use `Spacing.lg` (16px) or `Spacing.md` (12px).
-* **List Row Separation**: Always use `gap: Spacing.sm` (8px) or `gap: Spacing.md` (12px).
+| Status | Token |
+|---|---|
+| placed | `warning` |
+| packed | `accent` |
+| out_for_delivery | `brand500` |
+| delivered | `success` |
+| cancelled | `danger` |
 
----
+`StatusPill` draws a 10% tint of the colour with a dot and label.
 
-## 4. Border Radii System (`Radius`)
+## 3. Typography (`Fonts`, `FontSize`, `Type`)
 
-```typescript
-export const Radius = {
-  sm:     8,   // Small inputs, thumbnail badges
-  md:     12,  // Medium inputs, dropdown sheets
-  button: 14,  // Standard interactive buttons
-  card:   18,  // Content cards, summary modules
-  chip:   100, // Pill badges, circular avatar wrappers, status pills
-} as const;
-```
+Font: **Manrope** (loaded in `app/_layout.tsx`).
 
----
+| Token | Font | When |
+|---|---|---|
+| `Fonts.heavy` | Manrope ExtraBold | Screen titles, prices/totals, big KPI numbers — nothing else |
+| `Fonts.bold` | Manrope Bold | Card and section titles, button labels |
+| `Fonts.medium` | Manrope SemiBold | Labels, chips, tab labels |
+| `Fonts.regular` | Manrope Medium | Body and secondary text |
 
-## 5. Shadows & Elevation (`Shadow`)
+Sizes: `xxs 11` (tiny badges only) · `xs 12` captions · `sm 14` secondary · `md 16` body/buttons · `lg 20` card titles · `xl 26` screen titles · `xxl 32` hero numbers. **Never below 11.**
 
-For cross-platform depth (iOS `shadow*` + Android `elevation`):
+`Type.display/title/heading/label/body/bodySm/caption/badge/price` are ready-made text styles — spread them into a style: `title: { ...Type.title }`.
 
-```typescript
-export const Shadow = {
-  card: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  elevated: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.14,
-    shadowRadius: 12,
-    elevation: 6,
-  },
-} as const;
-```
+## 4. Spacing (`Spacing`)
 
----
+`xxs 2 · xs 4 · sm 8 · md 12 · lg 16 · xl 24 · xxl 32`. Screen side padding is `lg`; gap between cards is `md`; section gaps are `xl`.
 
-## 6. Role-Based Color Guidelines
+## 5. Radius (`Radius`)
 
-| Role | Primary Header Background | Accent Color | Visual Identity |
-| :--- | :--- | :--- | :--- |
-| **Customer** | `Colors.green900` | `Colors.green700` | Friendly, inviting, warm cream background, easy shopping stepper. |
-| **Delivery Agent** | `Colors.green900` | `Colors.green700` | High-contrast, tactile, checklist indicators, bold swipe buttons. |
-| **Store Admin** | `Colors.green900` | `Colors.amber` | Deep green navigation bar with amber highlights, KPI metric cards. |
+`xs 4` badges · `sm 8` inputs, ADD button · `md 12` · `button 12` · `card 16` · `sheet 24` bottom sheets and header curve · `chip 100` pills.
+
+## 6. Touch targets (`TouchTarget`)
+
+Every tappable control is at least **44** high (`minHeight: TouchTarget` or `hitSlop`). Agent primary actions are 52+.
+
+## 7. Motion (`Motion`)
+
+| Token | Value | Use |
+|---|---|---|
+| `fast` | 150 ms | Press feedback, small fades |
+| `normal` | 250 ms | Sheets, banners, items appearing/disappearing |
+| `slow` | 400 ms | Page-level transitions |
+| `spring` | damping 18, stiffness 220 | `withSpring` everywhere |
+| `pressScale` | 0.97 | Button/chip/card press shrink |
+
+Rules: things enter with a short fade/slide and leave the same way (never just vanish); every button gives press feedback (scale + light haptic, built into `Button`, `Chip`, `Card`); no looping or decorative animation on working screens.
+
+## 8. Shadows (`Shadow`)
+
+`Shadow.card` for resting cards, `Shadow.elevated` for floating bars, sheets and popups. Shadows are tinted with `brand900`.
+
+## 9. Icons
+
+Use **Ionicons** from `@expo/vector-icons` for all UI icons (outline when idle, filled when active/selected). Do not use emojis as icons — they cannot change colour and look different on every phone.
+
+## 10. Role look
+
+| Role | Bars | Primary action | Notes |
+|---|---|---|---|
+| Customer | `card` tab bar, `brand900` header | `brand700` | Light, calm shopping; amber only for deals |
+| Agent | `brand900` header | `brand700`, big buttons | `info` only for water/recovery; `success` for cash collected |
+| Admin | `brand900` tab bar, white active icons | `brand700` | KPI numbers in `Fonts.heavy`; charts use brand/success/warning/info/accent |

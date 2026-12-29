@@ -1,5 +1,7 @@
 # UI Components Guide — Anandhi Stores
 
+> **Update 2026-12-29:** the brand colour is now **trust blue** and font weights, sizes, touch targets, motion and icons follow the rules in [THEME_GUIDE.md](THEME_GUIDE.md). Where this page still mentions green colour names (`green900`, `green700`, …), emojis as icons, or `'Manrope_…'` strings, treat THEME_GUIDE.md as correct.
+
 This document serves as the interactive catalog and API reference for the **15 core reusable UI components** in Anandhi Stores (`mobile/components/ui`).
 
 All components are imported via the barrel export:

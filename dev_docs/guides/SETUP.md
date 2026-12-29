@@ -18,7 +18,7 @@ Scan the generated QR in Expo Go on the same Wi-Fi. Restart Expo after changing 
 
 ## Checks
 
-From mobile/, run npm test (or npm run test:all) for the single regression runner: User/Agent/Admin checks, lifecycle/account effects, actual screen financial calculations, utilities, action inventory and TypeScript. npm run test:auth:live is a separate opt-in command that contacts Firebase; see [REGRESSION.md](REGRESSION.md).
+From mobile/, run npm test (or npm run test:all) for the single regression runner: User/Agent/Admin checks, lifecycle/account effects, actual screen financial calculations, utilities, action inventory and TypeScript. npm run test:auth:live is a separate opt-in command that contacts Firebase; see [REGRESSION.md](../testing/REGRESSION.md).
 
 ## Backend maintenance
 

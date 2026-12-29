@@ -623,3 +623,40 @@ Prepared stable login selectors and three Maestro login/home smoke flows plus de
 - Show eligible delivered retail-order agentFee totals separately from COD cash collected, with clear today/week/month or recent-loaded-period labels. Cancelled orders, incomplete deliveries and can-recovery visits must not inflate delivery earnings. Keep the original fee on historical orders when the admin changes future fees.
 - Acceptance: before placement, placed/assigned/packed/picked-up and partial recovery cause no earned-fee increase; one completed retail delivery adds its agreed fee once; repeated completion adds nothing; COD/UPI cash accounting stays separate. Verify in Agent and Admin views and include native UI checks. Payout/handover tracking needs an explicit model if added later; do not invent paid-out amounts.
 - Testing constraint: use open-source local testing tools only; no paid cloud testing service. Owner can connect the phone only to a personal laptop, where Antigravity is available. Native execution stays pending until that machine is ready; the repository tests can run there without Codex being installed.
+
+
+## 2026-12-29 — Claude: documentation reorganised and backlog created
+
+- Moved dev_docs files into folders: guides/ (SETUP, BUILD_GUIDE), testing/ (TESTING, TESTING_NATIVE, REGRESSION, TEST_ACTIONS, PERSONAL_LAPTOP_TESTING), release/ (RELEASE_CHECKLIST, was CODEBASE_REVIEW_CHECKLIST), history/ (worklog, review), archive/ (SYNC_REPORT-2026, PERMISSIONS_TEST, codexsuggestions-2026-10-10). Used git mv so file history is kept.
+- Added dev_docs/BACKLOG.md as the single live to-do list, gathering open items from all reviews and checklists plus Claude's 2026-12-29 findings.
+- Rewrote dev_docs/README.md as an index with a "where to write what" table; added a Claude entry to history/review.md and updated its how-to steps for the new paths.
+- Testing/Shared/actions.cjs now writes dev_docs/testing/TEST_ACTIONS.md. No app code changed.
+- Not run: `npm run test:actions:update` (Node is not installed on this machine).
+- Added a go-live plan to BACKLOG.md section 0 (owner decision: stay on the free Firebase plan during development; lock rules, move to Blaze with a ₹500 budget alert, deploy functions and enable sign-up before the first real customer; expected cost ₹0–400/month for 10–400 orders/day; free build options via EAS, local builds or GitHub Actions).
+
+
+## 2026-12-29 — Claude: four known bugs fixed (not yet run)
+
+Role impact: customer (checkout total, support buttons), admin (new Support Phone setting, manual-order subtotal, QR list), agent (QR sheet unchanged in behaviour; dead import removed).
+
+- **Checkout total (BACKLOG SEC-3, partly):** `mobile/services/orders.ts` `createOrder` now re-reads each item and the store settings inside the transaction for customer orders, rebuilds line prices, enforces the minimum order and rejects the order with a clear message if the total changed. Admin manual orders keep the admin's delivery fee but the subtotal is always the sum of the lines. Test fixtures now seed the item documents (`Testing/Shared/fixtures.cjs`, `Testing/Integration/orders.test.cjs`); two shortcut empty-item test orders now use the normal basket.
+- **Notification bell (CODE-3):** India-time drawer date, removed unused phone-time `isToday`, fixed the repeat banner (`mobile/components/ui/NotificationBell.tsx`).
+- **Support phone (CODE-4):** new Store Settings field; customer Home, Account and `AccountSupport` read it via new `mobile/hooks/useSupportPhone.ts`.
+- **QR (SEC-7):** removed the unused `api.qrserver.com` helper and imports; screens already show the admin-uploaded QR image.
+- **Not run:** Node.js is not installed on this laptop, so `npm test`, the type check and `npm run test:actions:update` were not run. Button handler text changed in customer Home/Account, so the UI action inventory must be regenerated. See BACKLOG TEST-0.
+
+
+## 2026-12-29 — Claude: trust-blue rebrand and design clean-up (not yet run)
+
+Owner decision: change the brand colour from forest green to trust blue and do the full screen-by-screen clean-up.
+
+Role impact: customer, agent and admin all get the new colours, icons, text sizes and larger tap targets. No business logic, data, handler expressions or wording changed (apart from emoji icons → Ionicons and "Rs" → "₹" on some visible price labels). A script confirmed the only changed `on*={...}` expressions are the earlier support-phone fixes.
+
+- `mobile/theme/index.ts`: new colour roles (brand, success, warning, danger, info, accent with soft/dark/line shades), surfaces, `Fonts`, `FontSize` (min 11), `Type`, `TouchTarget` 44, `Motion`, blue-tinted shadows. Old green names kept as aliases pointing to the new colours.
+- Shared components: Button (primary is now blue, not amber with white text), Chip, QtyStepper (outlined ADD), StatusPill, StickyBar (hide animation plays, no double safe-area gap), ScreenHeader (icon back button, right slot can no longer overlap the title), Toast, EmptyState/ErrorState (optional `iconName`), OfflineBanner, BottomSheet, Skeleton, SwipeToConfirm (label can't sit under the thumb), NotificationBell, AccountHelpPanel, RecoveryList, ErrorBoundary.
+- Tab bars: Ionicons (outline/filled) instead of emojis; admin tab-swipe now uses bubble phase with a larger threshold so lists, sliders and swipe-to-confirm keep their gestures.
+- Screens: all customer, admin, agent, tracking and sign-in screens moved to tokens; hard-coded colours, font names and numeric font sizes are gone except stored banner colour presets in `admin/offers.tsx` and a few translucent whites on dark banners. Admin Dashboard (`alerts.tsx`) and Profiles still use emoji icons (BACKLOG CODE-10).
+- `mobile/app.json`: adaptive icon background and notification colour now `#0F2E5C`.
+- Docs: `dev_docs/design/THEME_GUIDE.md` rewritten; other design docs carry a pointer to it.
+- Not run: no Node.js on this laptop, so no type check, tests or device check. The UI action inventory needs `npm run test:actions:update`. See BACKLOG TEST-0 and CODE-11.
+- Follow-up (same day): finished the icon swap on admin Dashboard (`alerts.tsx`) and Profiles; removed every remaining emoji from screens, toasts, alert buttons, the agent greeting, the new-signup notification title (`services/notifications.ts`) and promo banners (`utils/bannerPalette.ts` gains an Ionicons `icon`; default banner gradient changed from green to brand blue). Not run; regenerate the UI action inventory.

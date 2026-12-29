@@ -1,5 +1,7 @@
 # Anandhi Stores (AquaRush) — Design System & Engineering Guide
 
+> **Update 2026-12-29:** the brand colour is now **trust blue** and font weights, sizes, touch targets, motion and icons follow the rules in [THEME_GUIDE.md](THEME_GUIDE.md). Where this page still mentions green colour names (`green900`, `green700`, …), emojis as icons, or `'Manrope_…'` strings, treat THEME_GUIDE.md as correct.
+
 Welcome to the **Anandhi Stores Design System & Engineering Guide**. This repository houses all design tokens, typography specifications, UI primitives, and standardized screen templates used across the Customer, Delivery Agent, and Store Admin experiences.
 
 ---

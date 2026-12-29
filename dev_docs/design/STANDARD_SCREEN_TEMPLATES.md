@@ -1,5 +1,7 @@
 # Standard Screen Templates — Anandhi Stores
 
+> **Update 2026-12-29:** the brand colour is now **trust blue** and font weights, sizes, touch targets, motion and icons follow the rules in [THEME_GUIDE.md](THEME_GUIDE.md). Where this page still mentions green colour names (`green900`, `green700`, …), emojis as icons, or `'Manrope_…'` strings, treat THEME_GUIDE.md as correct.
+
 This document provides standardized, copy-pasteable architectural blueprints for building screens in Anandhi Stores. Following these templates ensures 100% visual consistency across Customer, Agent, and Admin roles.
 
 ---

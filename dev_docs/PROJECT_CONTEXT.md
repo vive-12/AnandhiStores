@@ -116,4 +116,4 @@ After every implementation task:
 - Recovery uses the order infrastructure with type=recovery, zero sale value and separate queue/history. Partial collection records actual quantity and leaves the same run open for the remainder with no expiry. It never increases retail revenue/order counts, cash collection, item sales or retail-delivery counts. Only full collection increments completed-recovery counts.
 - Active work uses bounded live pages independently of terminal history. More history is loaded explicitly; daily summaries drive store/agent totals. Customer reports disclose their bounded recent history.
 - Offer presets and local photo compression reduce developer upkeep/document size without hosted processing or a new Storage bucket.
-- Full device/emulator regression, release/deployment evidence, backup/restore exercises and optional store extras remain OPEN in worklog.md by owner request.
+- Full device/emulator regression, release/deployment evidence, backup/restore exercises and optional store extras remain OPEN by owner request; see BACKLOG.md and history/worklog.md.

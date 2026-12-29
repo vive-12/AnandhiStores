@@ -5,7 +5,7 @@ Status: **Historical matrix; current runtime verification is pending**
 Architecture: 1 Unified App, 3 Roles (Customer, Agent, Admin), Single Order Source of Truth.  
 Direct Screen Firestore Calls: **0 (Strictly enforced through `/services` and `/hooks`)**
 
-> The PASS labels below describe an earlier code-path review, not current runtime evidence. Order assignment and status transitions now use transactions. Customer approval/PIN reset and agent creation now require deployed callable Functions and an admin Auth claim. See [CODEBASE_REVIEW_CHECKLIST.md](../CODEBASE_REVIEW_CHECKLIST.md) for the current findings, decisions and verification checklist.
+> The PASS labels below describe an earlier code-path review, not current runtime evidence. Order assignment and status transitions now use transactions. Customer approval/PIN reset and agent creation now require deployed callable Functions and an admin Auth claim. See [CODEBASE_REVIEW_CHECKLIST.md](../release/RELEASE_CHECKLIST.md) for the current findings, decisions and verification checklist.
 
 ---
 
