@@ -180,7 +180,7 @@ export async function notifyAdminsOfCustomerSignup(user: { id: string; name: str
   // Dispatch push notification to admin devices
   sendRemotePushNotification({
     toRole: 'admin',
-    title: '👤 New Customer Signup',
+    title: 'New Customer Signup',
     body: `${user.name} (+${user.phone}) is waiting for approval.`,
     data: { type: 'customer_registered', userId: user.id },
   }).catch(() => {}); */

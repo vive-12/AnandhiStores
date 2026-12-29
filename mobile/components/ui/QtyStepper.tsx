@@ -3,7 +3,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { Colors, Radius, FontSize, Spacing } from '../../theme';
+import { Colors, Radius, FontSize, Fonts, Spacing } from '../../theme';
 
 interface QtyStepperProps {
   qty: number;
@@ -81,7 +81,7 @@ export function QtyStepper({
           activeOpacity={0.7}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-          <Text style={[styles.stepBtn, qty >= max && { color: Colors.line }]}>+</Text>
+          <Text style={[styles.stepBtn, qty >= max && { color: Colors.onBrandSoft }]}>+</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -90,53 +90,55 @@ export function QtyStepper({
 
 const styles = StyleSheet.create({
   container: {
-    width: 88,
-    height: 36,
+    width: 92,
+    height: 40,
     justifyContent: 'center',
     alignItems: 'center',
   },
   addBtn: {
-    backgroundColor: Colors.green700,
-    borderRadius: Radius.chip,
+    backgroundColor: Colors.card,
+    borderColor: Colors.brand700,
+    borderWidth: 1.5,
+    borderRadius: Radius.sm,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
-    minWidth: 72,
+    height: 36,
+    minWidth: 80,
     alignItems: 'center',
     justifyContent: 'center',
   },
   disabledBtn: { opacity: 0.4 },
   addTxt: {
-    color: '#fff',
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
-    letterSpacing: 1,
+    color: Colors.brand700,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.heavy,
+    letterSpacing: 0.8,
   },
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.green700,
-    borderRadius: Radius.chip,
-    paddingHorizontal: Spacing.xs,
-    height: 34,
-    minWidth: 88,
+    backgroundColor: Colors.brand700,
+    borderRadius: Radius.sm,
+    paddingHorizontal: Spacing.xxs,
+    height: 36,
+    minWidth: 92,
     justifyContent: 'space-between',
   },
   stepTouch: {
-    width: 28,
-    height: 28,
+    width: 32,
+    height: 36,
     justifyContent: 'center',
     alignItems: 'center',
   },
   stepBtn: {
-    color: '#fff',
+    color: Colors.white,
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.bold,
     lineHeight: 22,
   },
   qty: {
-    color: '#fff',
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
+    color: Colors.white,
+    fontSize: FontSize.md,
+    fontFamily: Fonts.heavy,
     minWidth: 20,
     textAlign: 'center',
   },

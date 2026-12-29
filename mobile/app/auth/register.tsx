@@ -10,7 +10,7 @@ import { useToast } from '../../components/ui/Toast';
 import { useSession } from '../../hooks/useSession';
 import { registerCustomer } from '../../services/auth';
 import { isValidPhone, isValidPin, normalisePhone } from '../../utils/compute';
-import { Colors, FontSize, Spacing, Radius } from '../../theme';
+import { Colors, FontSize, Spacing, Radius, Fonts, TouchTarget } from '../../theme';
 import type { Address } from '../../types';
 
 type Field = { value: string; error: string };
@@ -23,7 +23,7 @@ const field = (value = ''): Field => ({ value, error: '' });
         style={[styles.input, f.error ? styles.inputErr : null]}
         value={f.value}
         onChangeText={(value: string) => setter((previous: Field) => ({ ...previous, value, error: '' }))}
-        placeholderTextColor={Colors.inkSoft}
+        placeholderTextColor={Colors.inkMuted}
         {...props}
       />
       {f.error ? <Text style={styles.errTxt}>{f.error}</Text> : null}
@@ -126,21 +126,21 @@ export default function RegisterScreen() {
 }
 
 const styles = StyleSheet.create({
-  flex:      { flex: 1, backgroundColor: Colors.cream },
+  flex:      { flex: 1, backgroundColor: Colors.bg },
   container: { flexGrow: 1, padding: Spacing.xl, paddingTop: Spacing.xxl },
-  title:     { fontSize: FontSize.xl, fontFamily: 'Manrope_800ExtraBold', color: Colors.green900, marginBottom: 4 },
-  subtitle:  { fontSize: FontSize.sm, fontFamily: 'Manrope_500Medium', color: Colors.inkSoft, marginBottom: Spacing.xl },
-  section:   { fontSize: FontSize.sm, fontFamily: 'Manrope_800ExtraBold', color: Colors.inkSoft, textTransform: 'uppercase', letterSpacing: 1, marginBottom: Spacing.md, marginTop: Spacing.lg },
+  title:     { fontSize: FontSize.xl, fontFamily: Fonts.heavy, color: Colors.brand900, lineHeight: 32, marginBottom: Spacing.xs },
+  subtitle:  { fontSize: FontSize.sm, fontFamily: Fonts.regular, color: Colors.inkSoft, marginBottom: Spacing.xl },
+  section:   { fontSize: FontSize.xs, fontFamily: Fonts.bold, color: Colors.brand700, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: Spacing.md, marginTop: Spacing.lg },
   field:     { marginBottom: Spacing.lg },
-  label:     { fontSize: FontSize.sm, fontFamily: 'Manrope_600SemiBold', color: Colors.ink, marginBottom: Spacing.xs },
+  label:     { fontSize: FontSize.sm, fontFamily: Fonts.medium, color: Colors.ink, marginBottom: Spacing.xs },
   input: {
-    height: 52, borderWidth: 1.5, borderColor: Colors.line, borderRadius: Radius.button,
-    paddingHorizontal: Spacing.lg, fontSize: FontSize.md, fontFamily: 'Manrope_500Medium',
+    height: 52, borderWidth: 1.5, borderColor: Colors.lineStrong, borderRadius: Radius.button,
+    paddingHorizontal: Spacing.lg, fontSize: FontSize.md, fontFamily: Fonts.regular,
     color: Colors.ink, backgroundColor: Colors.card,
   },
-  inputErr:  { borderColor: Colors.coral },
-  errTxt:    { fontSize: FontSize.xs, fontFamily: 'Manrope_500Medium', color: Colors.coral, marginTop: 4 },
-  link:      { marginTop: Spacing.xl, alignItems: 'center', paddingBottom: Spacing.xxl },
-  linkTxt:   { fontSize: FontSize.sm, fontFamily: 'Manrope_500Medium', color: Colors.inkSoft },
-  linkBold:  { fontFamily: 'Manrope_600SemiBold', color: Colors.green700 },
+  inputErr:  { borderColor: Colors.danger, backgroundColor: Colors.dangerSoft },
+  errTxt:    { fontSize: FontSize.xs, fontFamily: Fonts.regular, color: Colors.dangerDark, marginTop: Spacing.xs },
+  link:      { marginTop: Spacing.lg, minHeight: TouchTarget, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.xxl },
+  linkTxt:   { fontSize: FontSize.sm, fontFamily: Fonts.regular, color: Colors.inkSoft },
+  linkBold:  { fontFamily: Fonts.bold, color: Colors.brand700 },
 });

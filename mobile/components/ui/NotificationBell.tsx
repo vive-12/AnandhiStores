@@ -15,7 +15,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { Colors, Spacing, Radius, FontSize, Shadow } from '../../theme';
+import { Colors, Spacing, Radius, FontSize, Fonts, Motion, Shadow, TouchTarget, Type } from '../../theme';
 import { useSession } from '../../hooks/useSession';
 import { useNotifications } from '../../hooks/useNotifications';
 import { markRead, markAllRead, deleteNotification, clearAllNotifications, registerDevicePushToken } from '../../services/notifications';
@@ -51,40 +51,14 @@ interface NotificationBellProps {
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const DRAWER_WIDTH = Math.min(SCREEN_WIDTH * 0.84, 350);
 
-const isToday = (createdAt: any): boolean => {
-  if (!createdAt) return true;
-  let date: Date;
-  if (createdAt?.seconds) {
-    date = new Date(createdAt.seconds * 1000);
-  } else if (typeof createdAt?.toDate === 'function') {
-    date = createdAt.toDate();
-  } else if (typeof createdAt?.toMillis === 'function') {
-    date = new Date(createdAt.toMillis());
-  } else if (createdAt instanceof Date) {
-    date = createdAt;
-  } else if (typeof createdAt === 'number') {
-    date = new Date(createdAt);
-  } else {
-    date = new Date(createdAt);
-  }
-
-  if (isNaN(date.getTime())) return true;
-
-  const now = new Date();
-  return (
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate()
-  );
-};
-
-export function NotificationBell({ color = '#FFFFFF', size = 22 }: NotificationBellProps) {
+export function NotificationBell({ color = Colors.white, size = 22 }: NotificationBellProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { uid, role } = useSession();
   const { notifications } = useNotifications(uid);
 
-  // Filter to only today's notifications
+  // All recent notifications (the listener is already capped). Older unread
+  // notices stay visible so admin never misses yesterday's pending work.
   const todayNotifications = useMemo(() => {
     return notifications;
   }, [notifications]);
@@ -103,7 +77,10 @@ export function NotificationBell({ color = '#FFFFFF', size = 22 }: NotificationB
 
   // Live in-app banner trigger for today's new notifications
   useEffect(() => {
-    if (todayNotifications.length > 0 && todayUnreadCount > prevCountRef.current) {
+    const previousCount = prevCountRef.current;
+    // Update before any early return so the same notice cannot re-trigger the banner.
+    prevCountRef.current = todayUnreadCount;
+    if (todayNotifications.length > 0 && todayUnreadCount > previousCount) {
       const newest = todayNotifications[0];
       if (!newest.read) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -113,7 +90,6 @@ export function NotificationBell({ color = '#FFFFFF', size = 22 }: NotificationB
         return () => clearTimeout(timer);
       }
     }
-    prevCountRef.current = todayUnreadCount;
   }, [todayUnreadCount, todayNotifications]);
 
   const handleOpenDrawer = () => {
@@ -129,12 +105,12 @@ export function NotificationBell({ color = '#FFFFFF', size = 22 }: NotificationB
     Animated.parallel([
       Animated.timing(slideAnim, {
         toValue: 0,
-        duration: 250,
+        duration: Motion.normal,
         useNativeDriver: true,
       }),
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 250,
+        duration: Motion.normal,
         useNativeDriver: true,
       }),
     ]).start();
@@ -149,12 +125,12 @@ export function NotificationBell({ color = '#FFFFFF', size = 22 }: NotificationB
     Animated.parallel([
       Animated.timing(slideAnim, {
         toValue: DRAWER_WIDTH,
-        duration: 200,
+        duration: Motion.fast,
         useNativeDriver: true,
       }),
       Animated.timing(fadeAnim, {
         toValue: 0,
-        duration: 200,
+        duration: Motion.fast,
         useNativeDriver: true,
       }),
     ]).start(() => {
@@ -214,21 +190,21 @@ export function NotificationBell({ color = '#FFFFFF', size = 22 }: NotificationB
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case 'order_placed':
-        return { name: 'cart' as const, color: Colors.green700, bg: '#E8F5E9' };
+        return { name: 'cart' as const, color: Colors.warningDark, bg: Colors.warningSoft };
       case 'order_assigned':
-        return { name: 'bicycle' as const, color: '#0284C7', bg: '#E0F2FE' };
+        return { name: 'bicycle' as const, color: Colors.brand700, bg: Colors.brandSoft };
       case 'order_packed':
-        return { name: 'cube' as const, color: '#5B5BD6', bg: '#EEF2FF' };
+        return { name: 'cube' as const, color: Colors.accent, bg: Colors.accentSoft };
       case 'order_picked_up':
-        return { name: 'navigate' as const, color: Colors.amber, bg: '#FEF3C7' };
+        return { name: 'navigate' as const, color: Colors.brand500, bg: Colors.brandSoft };
       case 'order_delivered':
-        return { name: 'checkmark-circle' as const, color: Colors.green500, bg: '#E8F5E9' };
+        return { name: 'checkmark-circle' as const, color: Colors.success, bg: Colors.successSoft };
       case 'order_cancelled':
-        return { name: 'close-circle' as const, color: Colors.coral, bg: '#FEE2E2' };
+        return { name: 'close-circle' as const, color: Colors.danger, bg: Colors.dangerSoft };
       case 'customer_registered':
-        return { name: 'person-add' as const, color: '#0284C7', bg: '#E0F2FE' };
+        return { name: 'person-add' as const, color: Colors.info, bg: Colors.infoSoft };
       default:
-        return { name: 'notifications' as const, color: Colors.green700, bg: '#E8F5E9' };
+        return { name: 'notifications' as const, color: Colors.brand700, bg: Colors.brandSoft };
     }
   };
 
@@ -264,21 +240,26 @@ export function NotificationBell({ color = '#FFFFFF', size = 22 }: NotificationB
       {/* Floating In-App Banner */}
       {latestBanner && (
         <TouchableOpacity
-          style={styles.floatingBanner}
+          style={[styles.floatingBanner, { top: insets.top + Spacing.sm }]}
           onPress={() => handleTapNotification(latestBanner)}
           activeOpacity={0.9}
         >
           <View style={styles.bannerIconWrap}>
-            <Ionicons name="notifications" size={18} color="#FFFFFF" />
+            <Ionicons name="notifications" size={18} color={Colors.white} />
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.bannerTitle}>{latestBanner.title}</Text>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={styles.bannerTitle} numberOfLines={1}>{latestBanner.title}</Text>
             <Text style={styles.bannerBody} numberOfLines={1}>
               {latestBanner.body}
             </Text>
           </View>
-          <TouchableOpacity onPress={() => setLatestBanner(null)}>
-            <Ionicons name="close" size={18} color="rgba(255,255,255,0.7)" />
+          <TouchableOpacity
+            onPress={() => setLatestBanner(null)}
+            style={styles.bannerClose}
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss notification"
+          >
+            <Ionicons name="close" size={20} color={Colors.onBrandSoft} />
           </TouchableOpacity>
         </TouchableOpacity>
       )}
@@ -307,8 +288,8 @@ export function NotificationBell({ color = '#FFFFFF', size = 22 }: NotificationB
               styles.sideDrawer,
               {
                 width: DRAWER_WIDTH,
-                paddingTop: Math.max(insets.top, 16),
-                paddingBottom: Math.max(insets.bottom, 16),
+                paddingTop: Math.max(insets.top, Spacing.lg),
+                paddingBottom: Math.max(insets.bottom, Spacing.lg),
                 transform: [{ translateX: slideAnim }],
               },
             ]}
@@ -318,12 +299,12 @@ export function NotificationBell({ color = '#FFFFFF', size = 22 }: NotificationB
               <View style={styles.headerTitleRow}>
                 <View style={styles.titleWithIcon}>
                   <View style={styles.headerIconCircle}>
-                    <Ionicons name="notifications" size={16} color={Colors.green700} />
+                    <Ionicons name="notifications" size={18} color={Colors.brand700} />
                   </View>
-                  <View>
-                    <Text style={styles.drawerTitle}>Today's Orders</Text>
-                    <Text style={styles.drawerSubDate}>
-                      {new Date().toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric' })}
+                  <View style={{ flexShrink: 1, minWidth: 0 }}>
+                    <Text style={styles.drawerTitle} numberOfLines={1}>Today's Orders</Text>
+                    <Text style={styles.drawerSubDate} numberOfLines={1}>
+                      {new Date().toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata' })}
                     </Text>
                   </View>
                 </View>
@@ -331,7 +312,6 @@ export function NotificationBell({ color = '#FFFFFF', size = 22 }: NotificationB
                 {/* Close toggle button on the side */}
                 <TouchableOpacity
                   onPress={handleCloseDrawer}
-                  hitSlop={12}
                   style={styles.closeBtn}
                   accessibilityLabel="Close notifications"
                 >
@@ -348,10 +328,10 @@ export function NotificationBell({ color = '#FFFFFF', size = 22 }: NotificationB
                 {todayNotifications.length > 0 && (
                   <TouchableOpacity
                     onPress={handleClearTodayAll}
-                    hitSlop={8}
                     style={styles.clearBtnRow}
+                    accessibilityRole="button"
                   >
-                    <Ionicons name="trash-outline" size={12} color={Colors.coral} />
+                    <Ionicons name="trash-outline" size={16} color={Colors.danger} />
                     <Text style={styles.clearAllTxt}>Clear Today</Text>
                   </TouchableOpacity>
                 )}
@@ -362,7 +342,7 @@ export function NotificationBell({ color = '#FFFFFF', size = 22 }: NotificationB
             {todayNotifications.length === 0 ? (
               <View style={styles.emptyContainer}>
                 <View style={styles.emptyIconCircle}>
-                  <Ionicons name="calendar-clear-outline" size={32} color={Colors.green700} />
+                  <Ionicons name="calendar-clear-outline" size={32} color={Colors.brand700} />
                 </View>
                 <Text style={styles.emptyTitle}>No Orders Today</Text>
                 <Text style={styles.emptySub}>
@@ -388,12 +368,12 @@ export function NotificationBell({ color = '#FFFFFF', size = 22 }: NotificationB
                         <Ionicons name={iconMeta.name} size={18} color={iconMeta.color} />
                       </View>
 
-                      <View style={{ flex: 1 }}>
+                      <View style={{ flex: 1, minWidth: 0 }}>
                         <View style={styles.itemTitleRow}>
                           <Text style={[styles.itemTitle, !item.read && styles.itemTitleBold]} numberOfLines={1}>
                             {item.title}
                           </Text>
-                          <Text style={styles.itemTime}>{formatElapsed(item.createdAt)}</Text>
+                          <Text style={styles.itemTime} numberOfLines={1}>{formatElapsed(item.createdAt)}</Text>
                         </View>
                         <Text style={styles.itemBody} numberOfLines={2}>
                           {item.body}
@@ -411,11 +391,10 @@ export function NotificationBell({ color = '#FFFFFF', size = 22 }: NotificationB
                           e.stopPropagation?.();
                           handleDeleteOne(item.id);
                         }}
-                        hitSlop={10}
                         style={styles.deleteBtn}
                         accessibilityLabel="Delete notification"
                       >
-                        <Ionicons name="close-circle-outline" size={18} color={Colors.inkSoft} />
+                        <Ionicons name="close-circle-outline" size={20} color={Colors.inkMuted} />
                       </TouchableOpacity>
                     </TouchableOpacity>
                   );
@@ -432,62 +411,71 @@ export function NotificationBell({ color = '#FFFFFF', size = 22 }: NotificationB
 const styles = StyleSheet.create({
   bellBtn: {
     position: 'relative',
-    padding: 6,
+    minWidth: TouchTarget,
+    minHeight: TouchTarget,
     justifyContent: 'center',
     alignItems: 'center',
   },
   badge: {
     position: 'absolute',
-    top: 2,
-    right: 2,
-    backgroundColor: Colors.coral,
-    borderRadius: 9,
-    minWidth: 17,
-    height: 17,
+    top: Spacing.xs,
+    right: Spacing.xxs,
+    backgroundColor: Colors.danger,
+    borderRadius: Radius.chip,
+    minWidth: 18,
+    height: 18,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 3,
+    paddingHorizontal: Spacing.xs,
     borderWidth: 1.5,
-    borderColor: '#FFFFFF',
+    borderColor: Colors.white,
   },
   badgeText: {
-    color: '#FFFFFF',
-    fontSize: 9,
-    fontFamily: 'Manrope_800ExtraBold',
+    color: Colors.white,
+    fontSize: FontSize.xxs,
+    lineHeight: 14,
+    fontFamily: Fonts.bold,
   },
 
-  // Floating Banner
+  // Floating Banner (top offset comes from safe-area insets inline)
   floatingBanner: {
     position: 'absolute',
-    top: Platform.OS === 'ios' ? 52 : 36,
     left: Spacing.md,
     right: Spacing.md,
-    backgroundColor: Colors.green900,
+    backgroundColor: Colors.brand900,
     borderRadius: Radius.card,
-    padding: Spacing.md,
+    paddingVertical: Spacing.sm,
+    paddingLeft: Spacing.md,
+    paddingRight: Spacing.xs,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    ...Shadow.card,
+    ...Shadow.elevated,
     zIndex: 9999,
   },
   bannerIconWrap: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Colors.green700,
+    width: 36,
+    height: 36,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.brand700,
     justifyContent: 'center',
     alignItems: 'center',
   },
   bannerTitle: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#FFFFFF',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
   },
   bannerBody: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_500Medium',
-    color: 'rgba(255,255,255,0.85)',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
+    color: Colors.onBrandSoft,
+  },
+  bannerClose: {
+    width: TouchTarget,
+    height: TouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   // Side Drawer Modal
@@ -502,108 +490,118 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    backgroundColor: Colors.overlay,
   },
   sideDrawer: {
     height: '100%',
-    backgroundColor: Colors.card,
-    borderTopLeftRadius: 24,
-    borderBottomLeftRadius: 24,
-    ...Shadow.card,
+    backgroundColor: Colors.bg,
+    borderTopLeftRadius: Radius.sheet,
+    borderBottomLeftRadius: Radius.sheet,
+    ...Shadow.elevated,
     elevation: 16,
     zIndex: 10,
     display: 'flex',
     flexDirection: 'column',
   },
   drawerHeader: {
-    paddingHorizontal: Spacing.md,
+    paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: Colors.line,
-    paddingBottom: Spacing.sm,
+    paddingBottom: Spacing.xs,
   },
   headerTitleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Spacing.sm,
     marginBottom: Spacing.xs,
   },
   titleWithIcon: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: Spacing.md,
   },
   headerIconCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#E8F5E9',
+    width: 36,
+    height: 36,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.brandSoft,
     justifyContent: 'center',
     alignItems: 'center',
   },
   drawerTitle: {
-    fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontSize: FontSize.lg,
+    lineHeight: 26,
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   drawerSubDate: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green700,
-    marginTop: 1,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
   },
   closeBtn: {
-    padding: 6,
-    borderRadius: 16,
-    backgroundColor: Colors.cream,
+    width: TouchTarget,
+    height: TouchTarget,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.surface2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   drawerHeaderMetaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: Spacing.xs,
+    minHeight: TouchTarget,
   },
   drawerCountTxt: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   clearBtnRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: Spacing.xs,
+    minHeight: TouchTarget,
+    paddingHorizontal: Spacing.sm,
   },
   clearAllTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.coral,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.bold,
+    color: Colors.dangerDark,
   },
   drawerScroll: {
     flex: 1,
   },
   drawerScrollContent: {
     padding: Spacing.md,
-    gap: Spacing.xs,
+    gap: Spacing.sm,
     paddingBottom: Spacing.lg,
   },
   notifItem: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.card,
-    borderRadius: Radius.button,
-    padding: Spacing.sm,
+    borderRadius: Radius.md,
+    paddingVertical: Spacing.sm,
+    paddingLeft: Spacing.md,
     borderWidth: 1,
     borderColor: Colors.line,
     gap: Spacing.sm,
+    minHeight: 64,
   },
   notifItemUnread: {
-    backgroundColor: '#F4FBF6',
-    borderColor: Colors.green700 + '33',
+    backgroundColor: Colors.brandSoft,
+    borderColor: Colors.brandLine,
   },
   iconBox: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 36,
+    height: 36,
+    borderRadius: Radius.chip,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -611,41 +609,46 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Spacing.xs,
   },
   itemTitle: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
     color: Colors.ink,
     flex: 1,
+    minWidth: 0,
   },
   itemTitleBold: {
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
   },
   itemTime: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginLeft: 4,
+    flexShrink: 0,
   },
   itemBody: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xs,
+    lineHeight: 16,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   newTagBadge: {
-    backgroundColor: Colors.coral,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    backgroundColor: Colors.brand700,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
     borderRadius: Radius.chip,
   },
   newTagTxt: {
-    color: '#FFFFFF',
-    fontSize: 8,
-    fontFamily: 'Manrope_800ExtraBold',
+    ...Type.badge,
+    color: Colors.white,
   },
   deleteBtn: {
-    padding: 4,
+    width: TouchTarget,
+    height: TouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   emptyContainer: {
     flex: 1,
@@ -656,25 +659,24 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   emptyIconCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: Colors.cream,
+    width: 64,
+    height: 64,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.brandSoft,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: Spacing.xs,
+    marginBottom: Spacing.sm,
   },
   emptyTitle: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontSize: FontSize.md,
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   emptySub: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 20,
   },
 });
-

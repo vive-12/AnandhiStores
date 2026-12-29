@@ -16,10 +16,9 @@ import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Colors, Spacing, Radius, FontSize, Shadow, StatusColors } from '../../../theme';
+import { Colors, Spacing, Radius, FontSize, Fonts, Shadow, StatusColors, TouchTarget, Type } from '../../../theme';
 import { useSession } from '../../../hooks/useSession';
 import { useQRCodes } from '../../../hooks/useQRCodes';
-import { generateUPIUri, getQRCodeImageUrl } from '../../../services/qr';
 import { listenOrder, transitionOrder, updateOrderChecklist } from '../../../services/orders';
 import { openMapChoice } from '../../../utils/openMap';
 import {
@@ -332,8 +331,8 @@ export default function ActiveDeliveryScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       showToast(
         order.type === 'recovery' ? 'Collection recorded. Any remaining cans stay open.' : isUpi
-          ? 'Order Delivered & UPI QR Payment Recorded! 🎉'
-          : 'Order Delivered & Cash Collected! 🎉',
+          ? 'Order delivered and UPI QR payment recorded.'
+          : 'Order delivered and cash collected.',
         'success',
       );
     } catch (err: unknown) {
@@ -400,7 +399,7 @@ export default function ActiveDeliveryScreen() {
     <>
       <Stack.Screen
         options={{
-          title: `${isRecovery ? '💧 Can Recovery' : 'Delivery'} ${order.orderNo}`,
+          title: `${isRecovery ? 'Can Recovery' : 'Delivery'} ${order.orderNo}`,
           headerBackTitle: 'Dashboard',
         }}
       />
@@ -417,10 +416,10 @@ export default function ActiveDeliveryScreen() {
               <Ionicons
                 name={isDelivered ? 'checkmark-circle' : 'cash'}
                 size={28}
-                color="#FFFFFF"
+                color={Colors.white}
               />
             </View>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.codHeroTitle}>
                 {isDelivered
                   ? 'DELIVERY COMPLETED'
@@ -443,17 +442,17 @@ export default function ActiveDeliveryScreen() {
         {/* Customer Information Card */}
         <Card style={s.card}>
           <View style={s.cardHeaderRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={s.customerName}>{order.customerName}</Text>
-              <Text style={s.customerPhone}>{order.customerPhone}</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={s.customerName} numberOfLines={2}>{order.customerName}</Text>
+              <Text style={s.customerPhone} numberOfLines={1}>{order.customerPhone}</Text>
             </View>
             <StatusPill status={order.status} />
           </View>
 
           {/* Address Details */}
           <View style={s.addressBox}>
-            <Ionicons name="location" size={18} color={Colors.coral} style={{ marginTop: 2 }} />
-            <View style={{ flex: 1 }}>
+            <Ionicons name="location" size={18} color={Colors.danger} style={{ marginTop: Spacing.xxs }} />
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.addressText}>
                 {[
                   order.addressSnapshot?.door,
@@ -477,13 +476,13 @@ export default function ActiveDeliveryScreen() {
             {order.slot?.label && (
               <View style={s.badgeItem}>
                 <Ionicons name="time-outline" size={14} color={Colors.inkSoft} />
-                <Text style={s.badgeItemText}>{order.slot.label}</Text>
+                <Text style={s.badgeItemText} numberOfLines={1}>{order.slot.label}</Text>
               </View>
             )}
             {order.notes ? (
-              <View style={[s.badgeItem, { backgroundColor: '#FEF3C7' }]}>
-                <Ionicons name="chatbubble-ellipses-outline" size={14} color="#B45309" />
-                <Text style={[s.badgeItemText, { color: '#B45309' }]}>
+              <View style={[s.badgeItem, s.noteBadge]}>
+                <Ionicons name="chatbubble-ellipses-outline" size={14} color={Colors.warningDark} />
+                <Text style={[s.badgeItemText, s.noteBadgeText]}>
                   Note: {order.notes}
                 </Text>
               </View>
@@ -492,14 +491,14 @@ export default function ActiveDeliveryScreen() {
 
           {/* Action Buttons: Call & Maps */}
           <View style={s.actionRow}>
-            <TouchableOpacity style={s.callBtn} onPress={handleCall} activeOpacity={0.8}>
-              <Ionicons name="call" size={18} color="#FFFFFF" />
-              <Text style={s.callBtnTxt}>Call Customer</Text>
+            <TouchableOpacity style={s.callBtn} onPress={handleCall} activeOpacity={0.8} accessibilityRole="button">
+              <Ionicons name="call" size={20} color={Colors.white} />
+              <Text style={s.callBtnTxt} numberOfLines={1}>Call Customer</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={s.mapBtn} onPress={handleOpenMaps} activeOpacity={0.8}>
-              <Ionicons name="navigate" size={18} color={Colors.green700} />
-              <Text style={s.mapBtnTxt}>
+            <TouchableOpacity style={s.mapBtn} onPress={handleOpenMaps} activeOpacity={0.8} accessibilityRole="button">
+              <Ionicons name="navigate" size={20} color={Colors.brand700} />
+              <Text style={s.mapBtnTxt} numberOfLines={1}>
                 {Platform.OS === 'ios' ? 'Apple Maps' : 'Google Maps'}
               </Text>
             </TouchableOpacity>
@@ -510,8 +509,8 @@ export default function ActiveDeliveryScreen() {
         {hasWaterCans && (isOut || isDelivered) && (
           <Card style={s.canCard}>
             <View style={s.canHeader}>
-              <Ionicons name="water" size={24} color="#0284C7" />
-              <View style={{ flex: 1 }}>
+              <Ionicons name="water" size={24} color={Colors.info} />
+              <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={s.canTitle}>Empty Water Cans to Return</Text>
                 <Text style={s.canSubtitle}>
                   {totalCansDelivered > 0
@@ -526,7 +525,7 @@ export default function ActiveDeliveryScreen() {
             </View>
 
             <View style={s.canCounterRow}>
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={s.canCounterLabel}>Empty Cans Collected:</Text>
                 <Text style={s.canLimitHint}>
                   {maxReturnLimit > 0
@@ -546,7 +545,7 @@ export default function ActiveDeliveryScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="Decrease empty cans collected"
                 >
-                  <Text style={s.stepBtnTxt}>−</Text>
+                  <Ionicons name="remove" size={22} color={Colors.white} />
                 </TouchableOpacity>
 
                 <Text style={s.stepValue} accessibilityLabel={`${emptyCansCollected} empty cans collected`}>
@@ -567,7 +566,7 @@ export default function ActiveDeliveryScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="Increase empty cans collected"
                 >
-                  <Text style={s.stepBtnTxt}>+</Text>
+                  <Ionicons name="add" size={22} color={Colors.white} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -578,8 +577,8 @@ export default function ActiveDeliveryScreen() {
         {order.items && order.items.length > 0 && (
           <Card style={s.card}>
             <View style={s.sectionHeaderRow}>
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <View style={s.sectionTitleRow}>
                   <Text style={s.sectionTitle}>Order Checklist ({order.items.length})</Text>
                   <View
                     style={[
@@ -590,7 +589,7 @@ export default function ActiveDeliveryScreen() {
                     <Ionicons
                       name={allChecklistItemsChecked ? 'checkmark-circle' : 'time-outline'}
                       size={12}
-                      color={allChecklistItemsChecked ? Colors.green700 : '#B45309'}
+                      color={allChecklistItemsChecked ? Colors.successDark : Colors.warningDark}
                     />
                     <Text
                       style={[
@@ -646,18 +645,18 @@ export default function ActiveDeliveryScreen() {
                   >
                     <View style={[s.checkbox, isChecked && s.checkboxChecked]}>
                       {isChecked && (
-                        <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+                        <Ionicons name="checkmark" size={16} color={Colors.white} />
                       )}
                     </View>
 
-                    <View style={{ flex: 1 }}>
-                      <Text style={[s.itemName, isChecked && s.itemNameChecked]}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={[s.itemName, isChecked && s.itemNameChecked]} numberOfLines={2}>
                         {item.name}
                       </Text>
                       {item.unit ? <Text style={s.itemUnit}>{item.unit}</Text> : null}
                     </View>
 
-                    <View style={{ alignItems: 'flex-end' }}>
+                    <View style={{ alignItems: 'flex-end', flexShrink: 0 }}>
                       <Text style={s.itemQty}>Qty: {item.qty}</Text>
                       <Text style={s.itemTotal}>₹{item.lineTotal}</Text>
                     </View>
@@ -686,7 +685,7 @@ export default function ActiveDeliveryScreen() {
           </View>
           {order.agentFee !== null && order.agentFee !== undefined && (
             <View style={s.agentFeeTag}>
-              <Ionicons name="gift-outline" size={14} color={Colors.green700} />
+              <Ionicons name="gift-outline" size={14} color={Colors.successDark} />
               <Text style={s.agentFeeTxt}>Your payout for this run: ₹{order.agentFee}</Text>
             </View>
           )}
@@ -698,7 +697,7 @@ export default function ActiveDeliveryScreen() {
             <View style={{ gap: Spacing.xs }}>
               {!allChecklistItemsChecked && (
                 <View style={s.checklistWarningBanner}>
-                  <Ionicons name="alert-circle" size={18} color="#B45309" />
+                  <Ionicons name="alert-circle" size={18} color={Colors.warningDark} />
                   <Text style={s.checklistWarningTxt}>
                     Please check off all items on the checklist above ({checkedCount}/{totalChecklistCount} checked) before picking up.
                   </Text>
@@ -735,9 +734,9 @@ export default function ActiveDeliveryScreen() {
               >
                 <View style={s.qrTriggerLeft}>
                   <View style={s.qrIconCircle}>
-                    <Ionicons name="qr-code" size={22} color="#FFFFFF" />
+                    <Ionicons name="qr-code" size={22} color={Colors.white} />
                   </View>
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={s.qrTriggerTitle}>Customer paying online via UPI?</Text>
                     <Text style={s.qrTriggerSub}>
                       Tap for Store QR Code (GPay / PhonePe / Paytm)
@@ -746,7 +745,7 @@ export default function ActiveDeliveryScreen() {
                 </View>
                 <View style={s.qrActionBadge}>
                   <Text style={s.qrActionBadgeTxt}>QR</Text>
-                  <Ionicons name="chevron-forward" size={14} color={Colors.green900} />
+                  <Ionicons name="chevron-forward" size={14} color={Colors.white} />
                 </View>
               </TouchableOpacity>)}
 
@@ -755,7 +754,7 @@ export default function ActiveDeliveryScreen() {
               </Text>
               {!allChecklistItemsChecked && (
                 <View style={[s.checklistWarningBanner, { marginBottom: Spacing.xs }]}>
-                  <Ionicons name="alert-circle" size={18} color="#B45309" />
+                  <Ionicons name="alert-circle" size={18} color={Colors.warningDark} />
                   <Text style={s.checklistWarningTxt}>
                     Check off all items on the checklist above ({checkedCount}/{totalChecklistCount} checked) before delivery.
                   </Text>
@@ -771,7 +770,7 @@ export default function ActiveDeliveryScreen() {
 
           {isDelivered && (
             <View style={s.deliveredSuccessBox}>
-              <Ionicons name="checkmark-circle" size={32} color={Colors.green500} />
+              <Ionicons name="checkmark-circle" size={40} color={Colors.success} />
               <Text style={s.deliveredTitle}>{isRecovery ? 'All empty cans collected' : 'Order delivered'}</Text>
               <Text style={s.deliveredSub}>
                 Delivered at{' '}
@@ -783,8 +782,8 @@ export default function ActiveDeliveryScreen() {
                   : 'just now'}
                 {' • '}
                 {order.paymentMethod === 'upi_qr'
-                  ? `📱 UPI QR (${order.qrLabel || 'Store QR'})`
-                  : '💵 Cash Collected'}
+                  ? `UPI QR (${order.qrLabel || 'Store QR'})`
+                  : 'Cash Collected'}
               </Text>
               {hasWaterCans && order.emptyCansCollected !== undefined && (
                 <Text style={s.deliveredCans}>
@@ -807,15 +806,15 @@ export default function ActiveDeliveryScreen() {
         <View style={s.modalOverlay}>
           <View style={s.qrSheetCard}>
             <View style={s.qrSheetHeader}>
-              <View>
+              <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={s.qrSheetTitle}>Scan to Pay UPI</Text>
-                <Text style={s.qrSheetSub}>
+                <Text style={s.qrSheetSub} numberOfLines={1}>
                   {paymentQR?.name || 'Primary Store QR'}
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={() => setShowQRModal(false)}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                style={s.sheetCloseBtn}
                 accessibilityRole="button"
                 accessibilityLabel="Close QR sheet"
               >
@@ -845,7 +844,7 @@ export default function ActiveDeliveryScreen() {
 
             {hasWaterCans && (
               <View style={s.modalCanBanner}>
-                <Ionicons name="water" size={16} color="#0284C7" />
+                <Ionicons name="water" size={16} color={Colors.info} />
                 <Text style={s.modalCanTxt}>
                   Empty cans collected: <Text style={s.modalBold}>{emptyCansCollected} / {maxReturnLimit}</Text>
                 </Text>
@@ -862,6 +861,7 @@ export default function ActiveDeliveryScreen() {
 
               <TouchableOpacity
                 style={s.modalCancelBtn}
+                accessibilityRole="button"
                 onPress={() => setShowQRModal(false)}
               >
                 <Text style={s.modalCancelTxt}>Cancel (Customer will pay cash)</Text>
@@ -885,7 +885,7 @@ export default function ActiveDeliveryScreen() {
               <Ionicons
                 name={deliveryPaymentMethod === 'upi_qr' ? 'qr-code' : 'cash'}
                 size={36}
-                color={Colors.green700}
+                color={Colors.brand700}
               />
             </View>
             <Text style={s.modalTitle}>Confirm Order Delivery</Text>
@@ -907,7 +907,7 @@ export default function ActiveDeliveryScreen() {
                 <Ionicons
                   name="cash-outline"
                   size={16}
-                  color={deliveryPaymentMethod === 'cash' ? Colors.green900 : Colors.inkSoft}
+                  color={deliveryPaymentMethod === 'cash' ? Colors.brand700 : Colors.inkSoft}
                 />
                 <Text
                   style={[
@@ -915,7 +915,7 @@ export default function ActiveDeliveryScreen() {
                     deliveryPaymentMethod === 'cash' && s.paymentToggleTxtActive,
                   ]}
                 >
-                  💵 Cash
+                  Cash
                 </Text>
               </TouchableOpacity>
 
@@ -931,7 +931,7 @@ export default function ActiveDeliveryScreen() {
                 <Ionicons
                   name="qr-code-outline"
                   size={16}
-                  color={deliveryPaymentMethod === 'upi_qr' ? Colors.green900 : Colors.inkSoft}
+                  color={deliveryPaymentMethod === 'upi_qr' ? Colors.brand700 : Colors.inkSoft}
                 />
                 <Text
                   style={[
@@ -939,7 +939,7 @@ export default function ActiveDeliveryScreen() {
                     deliveryPaymentMethod === 'upi_qr' && s.paymentToggleTxtActive,
                   ]}
                 >
-                  📱 UPI QR
+                  UPI QR
                 </Text>
               </TouchableOpacity>
             </View>
@@ -952,8 +952,8 @@ export default function ActiveDeliveryScreen() {
                   setSelectedQR(current => current || defaultQR); setShowQRModal(true);
                 }}
               >
-                <Ionicons name="scan-circle-outline" size={20} color={Colors.green700} />
-                <Text style={s.modalQrPromptTxt}>
+                <Ionicons name="scan-circle-outline" size={22} color={Colors.brand700} />
+                <Text style={s.modalQrPromptTxt} numberOfLines={2}>
                   Need to show QR? Tap to open QR Code Screen
                 </Text>
               </TouchableOpacity>
@@ -961,7 +961,7 @@ export default function ActiveDeliveryScreen() {
 
             {hasWaterCans && (
               <View style={s.modalCanBanner}>
-                <Ionicons name="water" size={16} color="#0284C7" />
+                <Ionicons name="water" size={16} color={Colors.info} />
                 <Text style={s.modalCanTxt}>
                   Empty cans collected: <Text style={s.modalBold}>{emptyCansCollected} / {maxReturnLimit}</Text>
                 </Text>
@@ -984,6 +984,7 @@ export default function ActiveDeliveryScreen() {
 
               <TouchableOpacity
                 style={s.modalCancelBtn}
+                accessibilityRole="button"
                 onPress={() => setShowConfirmModal(false)}
               >
                 <Text style={s.modalCancelTxt}>Cancel</Text>
@@ -999,12 +1000,12 @@ export default function ActiveDeliveryScreen() {
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
   content: {
     padding: Spacing.lg,
     paddingBottom: Spacing.xxl * 2,
-    gap: Spacing.md,
+    gap: Spacing.lg,
   },
   centerContent: {
     flex: 1,
@@ -1015,13 +1016,13 @@ const s = StyleSheet.create({
 
   // COD Banner
   codHeroBanner: {
-    backgroundColor: Colors.amber,
+    backgroundColor: Colors.brand900,
     borderRadius: Radius.card,
-    padding: Spacing.md,
-    ...Shadow.card,
+    padding: Spacing.lg,
+    ...Shadow.elevated,
   },
   codHeroBannerDelivered: {
-    backgroundColor: Colors.green700,
+    backgroundColor: Colors.successDark,
   },
   codHeroLeft: {
     flexDirection: 'row',
@@ -1029,110 +1030,126 @@ const s = StyleSheet.create({
     gap: Spacing.md,
   },
   cashIconBadge: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(255,255,255,0.25)',
+    width: 52,
+    height: 52,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.white + '29', // 16% white on the solid banner
     justifyContent: 'center',
     alignItems: 'center',
   },
   codHeroTitle: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#FFFFFF',
-    letterSpacing: 0.5,
+    ...Type.badge,
+    color: Colors.onBrandSoft,
+    letterSpacing: 0.6,
   },
   codHeroAmount: {
-    fontSize: FontSize.xl,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#FFFFFF',
-    marginTop: 2,
+    fontSize: FontSize.xxl,
+    lineHeight: 38,
+    fontFamily: Fonts.heavy,
+    color: Colors.white,
+    marginTop: Spacing.xxs,
   },
   codHeroNote: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
-    color: 'rgba(255,255,255,0.9)',
-    marginTop: 2,
+    fontSize: FontSize.xs,
+    lineHeight: 16,
+    fontFamily: Fonts.regular,
+    color: Colors.onBrandSoft,
+    marginTop: Spacing.xs,
   },
 
   // Card
   card: {
-    padding: Spacing.md,
-    gap: Spacing.sm,
+    padding: Spacing.lg,
+    gap: Spacing.md,
   },
   cardHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    gap: Spacing.sm,
   },
   customerName: {
-    fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontSize: FontSize.lg,
+    lineHeight: 26,
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   customerPhone: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   addressBox: {
     flexDirection: 'row',
-    backgroundColor: Colors.cream,
-    padding: Spacing.sm,
-    borderRadius: Radius.button,
-    gap: Spacing.xs,
+    backgroundColor: Colors.bg,
+    borderWidth: 1,
+    borderColor: Colors.line,
+    padding: Spacing.md,
+    borderRadius: Radius.md,
+    gap: Spacing.sm,
   },
   addressText: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.md,
+    fontFamily: Fonts.medium,
     color: Colors.ink,
-    lineHeight: 18,
+    lineHeight: 22,
   },
   landmarkText: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xs,
   },
   slotNotesRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.xs,
+    gap: Spacing.sm,
   },
   badgeItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.cream,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 4,
+    backgroundColor: Colors.surface2,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
-    gap: 4,
+    gap: Spacing.xs,
+    maxWidth: '100%',
   },
   badgeItemText: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_600SemiBold',
+    flexShrink: 1,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
     color: Colors.ink,
+  },
+  noteBadge: {
+    backgroundColor: Colors.warningSoft,
+    borderWidth: 1,
+    borderColor: Colors.warningLine,
+  },
+  noteBadgeText: {
+    color: Colors.warningDark,
   },
   actionRow: {
     flexDirection: 'row',
     gap: Spacing.sm,
-    marginTop: Spacing.xs,
   },
   callBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.green700,
-    paddingVertical: 12,
+    backgroundColor: Colors.success,
+    minHeight: 52,
+    paddingHorizontal: Spacing.sm,
     borderRadius: Radius.button,
-    gap: 6,
+    gap: Spacing.sm,
   },
   callBtnTxt: {
-    color: '#FFFFFF',
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
+    flexShrink: 1,
+    color: Colors.white,
+    fontSize: FontSize.md,
+    fontFamily: Fonts.bold,
   },
   mapBtn: {
     flex: 1,
@@ -1140,85 +1157,91 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: Colors.green700,
-    paddingVertical: 12,
+    borderColor: Colors.brand700,
+    backgroundColor: Colors.card,
+    minHeight: 52,
+    paddingHorizontal: Spacing.sm,
     borderRadius: Radius.button,
-    gap: 6,
+    gap: Spacing.sm,
   },
   mapBtnTxt: {
-    color: Colors.green700,
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
+    flexShrink: 1,
+    color: Colors.brand700,
+    fontSize: FontSize.md,
+    fontFamily: Fonts.bold,
   },
 
   // Cans Card
   canCard: {
-    padding: Spacing.md,
-    gap: Spacing.sm,
-    borderColor: '#BAE6FD',
+    padding: Spacing.lg,
+    gap: Spacing.md,
+    borderColor: Colors.infoLine,
     borderWidth: 1,
   },
   canHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm,
+    gap: Spacing.md,
   },
   canTitle: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
+    fontSize: FontSize.md,
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   canSubtitle: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xs,
+    lineHeight: 16,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
+    marginTop: Spacing.xxs,
   },
   canCounterRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#F0F9FF',
-    padding: Spacing.sm,
-    borderRadius: Radius.button,
-    marginTop: 4,
+    gap: Spacing.sm,
+    backgroundColor: Colors.infoSoft,
+    padding: Spacing.md,
+    borderRadius: Radius.md,
   },
   canCounterLabel: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#0369A1',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
+    color: Colors.infoDark,
   },
   canLimitHint: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#0284C7',
-    marginTop: 2,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
+    color: Colors.infoDark,
+    marginTop: Spacing.xxs,
   },
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm,
+    gap: Spacing.md,
+    flexShrink: 0,
   },
   stepBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#0284C7',
+    width: 48,
+    height: 48,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.infoDark,
     justifyContent: 'center',
     alignItems: 'center',
   },
   stepBtnDisabled: {
-    opacity: 0.4,
+    opacity: 0.35,
   },
   stepBtnTxt: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: 'bold',
+    color: Colors.white,
+    fontSize: FontSize.lg,
+    fontFamily: Fonts.bold,
   },
   stepValue: {
-    fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontSize: FontSize.xl,
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
-    minWidth: 24,
+    minWidth: 32,
     textAlign: 'center',
   },
 
@@ -1230,101 +1253,121 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: Spacing.xs,
+    gap: Spacing.sm,
+  },
+  sectionTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
   },
   checklistStatusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: Radius.chip,
-  },
-  checklistBadgePending: {
-    backgroundColor: '#FEF3C7',
-  },
-  checklistBadgeDone: {
-    backgroundColor: '#E8F5E9',
-  },
-  checklistBadgeTxt: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_700Bold',
-  },
-  checklistBadgeTxtPending: {
-    color: '#B45309',
-  },
-  checklistBadgeTxtDone: {
-    color: Colors.green700,
-  },
-  checkAllBtn: {
-    backgroundColor: Colors.cream,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    gap: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
     borderRadius: Radius.chip,
     borderWidth: 1,
-    borderColor: Colors.line,
+  },
+  checklistBadgePending: {
+    backgroundColor: Colors.warningSoft,
+    borderColor: Colors.warningLine,
+  },
+  checklistBadgeDone: {
+    backgroundColor: Colors.successSoft,
+    borderColor: Colors.successLine,
+  },
+  checklistBadgeTxt: {
+    ...Type.badge,
+  },
+  checklistBadgeTxtPending: {
+    color: Colors.warningDark,
+  },
+  checklistBadgeTxtDone: {
+    color: Colors.successDark,
+  },
+  checkAllBtn: {
+    backgroundColor: Colors.brandSoft,
+    minHeight: TouchTarget,
+    paddingHorizontal: Spacing.md,
+    borderRadius: Radius.chip,
+    borderWidth: 1,
+    borderColor: Colors.brandLine,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
   },
   checkAllBtnTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green900,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
   checklistWarningBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF3C7',
-    padding: Spacing.sm,
-    borderRadius: Radius.button,
-    gap: Spacing.xs,
+    alignSelf: 'stretch',
+    backgroundColor: Colors.warningSoft,
+    padding: Spacing.md,
+    borderRadius: Radius.md,
+    gap: Spacing.sm,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: Colors.warningLine,
   },
   checklistWarningTxt: {
     flex: 1,
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#92400E',
+    fontSize: FontSize.sm,
+    lineHeight: 20,
+    fontFamily: Fonts.medium,
+    color: Colors.warningDark,
   },
   sectionTitle: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontSize: FontSize.md,
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   sectionSubtitle: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
+    marginTop: Spacing.xs,
   },
   checklist: {
-    gap: Spacing.xs,
+    gap: Spacing.sm,
   },
   checkItemRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.cream,
-    padding: Spacing.sm,
-    borderRadius: Radius.button,
-    gap: Spacing.sm,
+    backgroundColor: Colors.card,
+    borderWidth: 1,
+    borderColor: Colors.line,
+    minHeight: 56,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radius.md,
+    gap: Spacing.md,
   },
   checkItemRowChecked: {
-    backgroundColor: '#E8F5E9',
+    backgroundColor: Colors.successSoft,
+    borderColor: Colors.successLine,
   },
   checkbox: {
-    width: 20,
-    height: 20,
-    borderRadius: 4,
-    borderWidth: 1.5,
-    borderColor: Colors.inkSoft,
+    width: 26,
+    height: 26,
+    borderRadius: Radius.sm,
+    borderWidth: 2,
+    borderColor: Colors.lineStrong,
+    backgroundColor: Colors.card,
     justifyContent: 'center',
     alignItems: 'center',
   },
   checkboxChecked: {
-    backgroundColor: Colors.green700,
-    borderColor: Colors.green700,
+    backgroundColor: Colors.success,
+    borderColor: Colors.success,
   },
   itemName: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   itemNameChecked: {
@@ -1332,18 +1375,18 @@ const s = StyleSheet.create({
     color: Colors.inkSoft,
   },
   itemUnit: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   itemQty: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   itemTotal: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
 
@@ -1351,162 +1394,175 @@ const s = StyleSheet.create({
   billRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 2,
+    alignItems: 'center',
+    paddingVertical: Spacing.xxs,
   },
   billLabel: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   billVal: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   billDivider: {
     height: 1,
     backgroundColor: Colors.line,
-    marginVertical: 4,
+    marginVertical: Spacing.xs,
   },
   billTotalLabel: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontSize: FontSize.md,
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   billTotalVal: {
-    fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
+    fontSize: FontSize.lg,
+    fontFamily: Fonts.heavy,
+    color: Colors.ink,
   },
   agentFeeTag: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E8F5E9',
-    padding: Spacing.xs,
+    backgroundColor: Colors.successSoft,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
-    gap: 4,
-    marginTop: 4,
+    gap: Spacing.xs,
     alignSelf: 'flex-start',
+    maxWidth: '100%',
   },
   agentFeeTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    flexShrink: 1,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
+    color: Colors.successDark,
   },
 
   // Actions
   actionSection: {
-    gap: Spacing.sm,
+    gap: Spacing.md,
   },
   waitingBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Colors.warningSoft,
     padding: Spacing.md,
     borderRadius: Radius.card,
     gap: Spacing.sm,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: Colors.warningLine,
   },
   waitingTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
-    color: '#B45309',
+    fontFamily: Fonts.bold,
+    color: Colors.warningDark,
   },
   waitingSub: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_500Medium',
-    color: '#92400E',
-    marginTop: 2,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
+    color: Colors.warningDark,
+    marginTop: Spacing.xxs,
   },
   swipeContainer: {
     alignItems: 'center',
-    gap: Spacing.xs,
+    gap: Spacing.sm,
   },
   swipeInstruction: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
+    textAlign: 'center',
   },
   deliveredSuccessBox: {
     alignItems: 'center',
-    backgroundColor: '#E8F5E9',
-    padding: Spacing.lg,
+    backgroundColor: Colors.successSoft,
+    borderWidth: 1,
+    borderColor: Colors.successLine,
+    padding: Spacing.xl,
     borderRadius: Radius.card,
-    gap: 4,
+    gap: Spacing.xs,
   },
   deliveredTitle: {
-    fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
-    marginTop: 4,
+    fontSize: FontSize.lg,
+    fontFamily: Fonts.bold,
+    color: Colors.successDark,
+    marginTop: Spacing.xs,
+    textAlign: 'center',
   },
   deliveredSub: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
+    textAlign: 'center',
   },
   deliveredCans: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
-    color: '#0284C7',
-    marginTop: 4,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
+    color: Colors.infoDark,
+    marginTop: Spacing.xs,
   },
 
   // Modal
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(18, 53, 36, 0.75)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: Spacing.xl,
+    padding: Spacing.lg,
   },
   modalCard: {
     width: '100%',
+    maxWidth: 440,
     backgroundColor: Colors.card,
-    borderRadius: Radius.card,
+    borderRadius: Radius.sheet,
     padding: Spacing.xl,
     alignItems: 'center',
     gap: Spacing.md,
-    ...Shadow.card,
+    ...Shadow.elevated,
   },
   modalIconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: '#E8F5E9',
+    width: 72,
+    height: 72,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.brandSoft,
     justifyContent: 'center',
     alignItems: 'center',
   },
   modalTitle: {
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
+    lineHeight: 26,
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
+    textAlign: 'center',
   },
   modalMsg: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.md,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     textAlign: 'center',
     lineHeight: 22,
   },
   modalBold: {
     color: Colors.ink,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
   },
   modalCanBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F0F9FF',
+    backgroundColor: Colors.infoSoft,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.chip,
-    gap: 6,
+    gap: Spacing.sm,
+    maxWidth: '100%',
   },
   modalCanTxt: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#0369A1',
+    flexShrink: 1,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
+    color: Colors.infoDark,
   },
   modalBtnStack: {
     width: '100%',
@@ -1515,118 +1571,135 @@ const s = StyleSheet.create({
   },
   modalCancelBtn: {
     alignItems: 'center',
-    paddingVertical: 8,
+    justifyContent: 'center',
+    minHeight: TouchTarget,
   },
   modalCancelTxt: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
+    textAlign: 'center',
   },
 
   // QR Button & Modal Styles
   qrTriggerBtn: {
+    alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
+    gap: Spacing.sm,
+    backgroundColor: Colors.card,
     borderWidth: 1.5,
-    borderColor: Colors.green700,
+    borderColor: Colors.brandLine,
     borderRadius: Radius.card,
     padding: Spacing.md,
+    minHeight: 64,
     marginBottom: Spacing.sm,
     ...Shadow.card,
   },
   qrTriggerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm,
+    gap: Spacing.md,
     flex: 1,
+    minWidth: 0,
   },
   qrIconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.green700,
+    width: 44,
+    height: 44,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.brand700,
     justifyContent: 'center',
     alignItems: 'center',
   },
   qrTriggerTitle: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green900,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
+    color: Colors.brand900,
   },
   qrTriggerSub: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   qrActionBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
-    backgroundColor: Colors.amber,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    gap: Spacing.xxs,
+    backgroundColor: Colors.brand700,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
+    flexShrink: 0,
   },
   qrActionBadgeTxt: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green900,
+    ...Type.badge,
+    color: Colors.white,
   },
 
   // QR Modal Sheet
   qrSheetCard: {
     width: '100%',
+    maxWidth: 440,
     backgroundColor: Colors.card,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderRadius: Radius.sheet,
     padding: Spacing.lg,
     alignItems: 'center',
     gap: Spacing.md,
     maxHeight: '92%',
+    ...Shadow.elevated,
   },
   qrSheetHeader: {
     width: '100%',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  sheetCloseBtn: {
+    width: TouchTarget,
+    height: TouchTarget,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.surface2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   qrSheetTitle: {
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
+    lineHeight: 26,
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   qrSheetSub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   qrAmountBanner: {
     width: '100%',
-    backgroundColor: Colors.green900,
+    backgroundColor: Colors.brand900,
     borderRadius: Radius.card,
     padding: Spacing.md,
     alignItems: 'center',
   },
   qrAmountLabel: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.amber,
+    ...Type.badge,
+    color: Colors.onBrandSoft,
     letterSpacing: 0.8,
   },
   qrAmountVal: {
-    fontSize: 28,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#FFFFFF',
-    marginTop: 2,
+    fontSize: FontSize.xxl,
+    lineHeight: 38,
+    fontFamily: Fonts.heavy,
+    color: Colors.white,
+    marginTop: Spacing.xxs,
   },
   qrCodeWrapper: {
     alignItems: 'center',
-    padding: Spacing.sm,
-    backgroundColor: '#FFFFFF',
+    padding: Spacing.md,
+    backgroundColor: Colors.white,
     borderRadius: Radius.card,
     borderWidth: 1,
     borderColor: Colors.line,
@@ -1640,20 +1713,23 @@ const s = StyleSheet.create({
   },
   qrUpiText: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green900,
+    fontFamily: Fonts.bold,
+    color: Colors.brand900,
+    textAlign: 'center',
   },
   qrPayeeText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
+    textAlign: 'center',
   },
   qrAppHint: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xs,
+    lineHeight: 16,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 6,
+    marginTop: Spacing.sm,
     textAlign: 'center',
   },
 
@@ -1669,36 +1745,40 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
+    gap: Spacing.sm,
+    minHeight: 52,
     borderRadius: Radius.button,
     borderWidth: 1.5,
     borderColor: Colors.line,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.card,
   },
   paymentToggleBtnActive: {
-    borderColor: Colors.green700,
-    backgroundColor: '#F0FDF4',
+    borderColor: Colors.brand700,
+    backgroundColor: Colors.brandSoft,
   },
   paymentToggleTxt: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.md,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   paymentToggleTxtActive: {
-    color: Colors.green900,
-    fontFamily: 'Manrope_800ExtraBold',
+    color: Colors.brand700,
+    fontFamily: Fonts.bold,
   },
   modalQrPrompt: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    padding: Spacing.xs,
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    minHeight: TouchTarget,
+    paddingHorizontal: Spacing.sm,
+    alignSelf: 'stretch',
   },
   modalQrPromptTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green700,
+    flexShrink: 1,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
     textDecorationLine: 'underline',
   },
 });

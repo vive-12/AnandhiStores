@@ -14,7 +14,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { Colors, Radius, FontSize, FontWeight, Spacing } from '../../theme';
+import { Colors, Radius, FontSize, Fonts, Spacing, Motion } from '../../theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
@@ -50,11 +50,11 @@ export function Button({
   }));
 
   const handlePressIn = useCallback(() => {
-    scale.value = withSpring(0.96, { damping: 15 });
+    scale.value = withSpring(Motion.pressScale, Motion.spring);
   }, [scale]);
 
   const handlePressOut = useCallback(() => {
-    scale.value = withSpring(1, { damping: 15 });
+    scale.value = withSpring(1, Motion.spring);
   }, [scale]);
 
   const handlePress = useCallback(() => {
@@ -64,14 +64,14 @@ export function Button({
   }, [disabled, loading, onPress]);
 
   const bg = {
-    primary:   Colors.amber,
-    secondary: Colors.green700,
+    primary:   Colors.brand700,
+    secondary: Colors.brandSoft,
     ghost:     'transparent',
-    danger:    Colors.coral,
+    danger:    Colors.danger,
   }[variant];
 
-  const textColor = variant === 'ghost' ? Colors.green700 : '#fff';
-  const borderColor = variant === 'ghost' ? Colors.green700 : 'transparent';
+  const textColor = variant === 'primary' || variant === 'danger' ? Colors.white : Colors.brand700;
+  const borderColor = variant === 'ghost' ? Colors.brand700 : 'transparent';
 
   return (
     <AnimatedTouchable
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.2,
   },
   disabled: {

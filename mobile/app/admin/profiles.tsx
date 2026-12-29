@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import RNBottomSheet from '@gorhom/bottom-sheet';
 import * as Haptics from 'expo-haptics';
-import { Colors, Spacing, Radius, FontSize, Shadow, StatusColors } from '../../theme';
+import { Colors, Spacing, Radius, FontSize, Shadow, StatusColors, Fonts, TouchTarget, Motion } from '../../theme';
 import AdminAgents from './agents';
 import { AccountHelpPanel } from '../../components/ui/AccountHelpPanel';
 import { useSession } from '../../hooks/useSession';
@@ -252,7 +252,7 @@ export default function AdminProfiles() {
           <Ionicons
             name="people-outline"
             size={16}
-            color={activeRole === 'customers' ? Colors.green700 : Colors.inkSoft}
+            color={activeRole === 'customers' ? Colors.brand700 : Colors.inkSoft}
           />
           <Text
             style={[
@@ -275,7 +275,7 @@ export default function AdminProfiles() {
           <Ionicons
             name="bicycle-outline"
             size={16}
-            color={activeRole === 'agents' ? Colors.green700 : Colors.inkSoft}
+            color={activeRole === 'agents' ? Colors.brand700 : Colors.inkSoft}
           />
           <Text
             style={[
@@ -308,15 +308,15 @@ export default function AdminProfiles() {
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={onRefresh}
-                colors={[Colors.green700]}
-                tintColor={Colors.green700}
+                colors={[Colors.brand700]}
+                tintColor={Colors.brand700}
               />
             }
           >
             {/* ─── Sticky Search Bar & Filter Tabs ───────────────────────────── */}
             <View style={styles.stickyHeaderWrap}>
               <View style={styles.searchBar}>
-                <Text style={styles.searchIcon}>🔍</Text>
+                <Ionicons name="search" size={18} color={Colors.inkSoft} style={styles.searchIcon} />
                 <TextInput
                   style={styles.searchInput}
                   placeholder="Search by name, phone, or locality..."
@@ -327,7 +327,7 @@ export default function AdminProfiles() {
                 />
                 {searchQuery.length > 0 && Platform.OS !== 'ios' && (
                   <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={8}>
-                    <Text style={styles.clearSearch}>✕</Text>
+                    <Ionicons name="close-circle" size={18} color={Colors.inkMuted} style={styles.clearSearch} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -439,10 +439,10 @@ export default function AdminProfiles() {
                             styles.statusDot,
                             {
                               backgroundColor: isPending
-                                ? Colors.amber
+                                ? Colors.warning
                                 : isBlocked
-                                ? Colors.coral
-                                : Colors.green500,
+                                ? Colors.danger
+                                : Colors.success,
                             },
                           ]}
                         />
@@ -451,10 +451,10 @@ export default function AdminProfiles() {
                             styles.statusText,
                             {
                               color: isPending
-                                ? Colors.amber
+                                ? Colors.warning
                                 : isBlocked
-                                ? Colors.coral
-                                : Colors.green700,
+                                ? Colors.danger
+                                : Colors.brand700,
                             },
                           ]}
                         >
@@ -472,7 +472,7 @@ export default function AdminProfiles() {
                       onPress={() => handleOpenPinModal(cust, false)}
                       hitSlop={8}
                     >
-                      <Text style={{ fontSize: 18 }}>🔑</Text>
+                      <Ionicons name="key-outline" size={18} color={Colors.brand700} />
                     </TouchableOpacity>
                   </View>
 
@@ -481,7 +481,9 @@ export default function AdminProfiles() {
                   {/* Contact & Joined Info */}
                   <View style={styles.contactRow}>
                     <View style={styles.contactLeft}>
-                      <Text style={styles.phoneText}>📞 +91 {cust.phone}</Text>
+                      <Text style={styles.phoneText}>
+                        <Ionicons name="call-outline" size={13} color={Colors.inkSoft} /> +91 {cust.phone}
+                      </Text>
                       <Text style={styles.joinedText}>Joined: {joinedDate}</Text>
                     </View>
 
@@ -503,7 +505,9 @@ export default function AdminProfiles() {
                           openMapChoice(cust.address?.lat, cust.address?.lng, cust.name)
                         }
                       >
-                        <Text style={styles.openMapBtnText}>🗺 Open in Maps</Text>
+                        <Text style={styles.openMapBtnText}>
+                          <Ionicons name="map-outline" size={12} color={Colors.infoDark} /> Open in Maps
+                        </Text>
                       </TouchableOpacity>
                     </View>
 
@@ -521,7 +525,7 @@ export default function AdminProfiles() {
 
                     {cust.address?.lat && cust.address?.lng ? (
                       <Text style={styles.gpsCoordsText}>
-                        🧭 GPS: {cust.address.lat.toFixed(5)}, {cust.address.lng.toFixed(5)}
+                        <Ionicons name="navigate-outline" size={12} color={Colors.inkSoft} /> GPS: {cust.address.lat.toFixed(5)}, {cust.address.lng.toFixed(5)}
                       </Text>
                     ) : null}
                   </View>
@@ -530,30 +534,30 @@ export default function AdminProfiles() {
                   {(cust.deliveryFee !== undefined || cust.canDeposit !== undefined || cust.assignedAgentName || (cust.pendingCans !== undefined && cust.pendingCans > 0)) && (
                     <View style={styles.feeBadgeRow}>
                       {cust.pendingCans !== undefined && cust.pendingCans > 0 && (
-                        <View style={[styles.feeBadge, { backgroundColor: '#E0F2FE', borderColor: '#BAE6FD', borderWidth: 1 }]}>
-                          <Text style={[styles.feeBadgeTxt, { color: '#0369A1', fontFamily: 'Manrope_700Bold' }]}>
-                            💧 Holds {cust.pendingCans} Empty Can{cust.pendingCans > 1 ? 's' : ''}
+                        <View style={[styles.feeBadge, { backgroundColor: Colors.infoSoft, borderColor: Colors.infoLine, borderWidth: 1 }]}>
+                          <Text style={[styles.feeBadgeTxt, { color: Colors.infoDark, fontFamily: Fonts.bold }]}>
+                            <Ionicons name="water" size={12} color={Colors.infoDark} /> Holds {cust.pendingCans} Empty Can{cust.pendingCans > 1 ? 's' : ''}
                           </Text>
                         </View>
                       )}
                       {cust.deliveryFee !== undefined && (
                         <View style={styles.feeBadge}>
                           <Text style={styles.feeBadgeTxt}>
-                            🚚 Delivery Fee: ₹{cust.deliveryFee}
+                            <Ionicons name="car-outline" size={12} color={Colors.inkSoft} /> Delivery Fee: ₹{cust.deliveryFee}
                           </Text>
                         </View>
                       )}
                       {cust.canDeposit !== undefined && (
                         <View style={styles.feeBadge}>
                           <Text style={styles.feeBadgeTxt}>
-                            💧 Can Deposit: ₹{cust.canDeposit}
+                            <Ionicons name="water-outline" size={12} color={Colors.inkSoft} /> Can Deposit: ₹{cust.canDeposit}
                           </Text>
                         </View>
                       )}
                       {cust.assignedAgentName && (
                         <View style={styles.feeBadge}>
                           <Text style={styles.feeBadgeTxt}>
-                            🚴 Agent: {cust.assignedAgentName}
+                            <Ionicons name="bicycle" size={12} color={Colors.inkSoft} /> Agent: {cust.assignedAgentName}
                           </Text>
                         </View>
                       )}
@@ -577,7 +581,7 @@ export default function AdminProfiles() {
                     <View style={styles.metricDivider} />
 
                     <View style={styles.statMetric}>
-                      <Text style={[styles.statMetricVal, Number(cust.pendingCans || 0) > 0 && { color: '#0284C7' }]}>
+                      <Text style={[styles.statMetricVal, Number(cust.pendingCans || 0) > 0 && { color: Colors.info }]}>
                         {Number(cust.pendingCans || 0)}
                       </Text>
                       <Text style={styles.statMetricLabel}>Pending Cans</Text>
@@ -599,7 +603,7 @@ export default function AdminProfiles() {
                       onPress={() => handleOpenCustomerOrders(cust)}
                     >
                       <Text style={styles.viewOrdersBtnText}>
-                        View Orders ({stats.totalOrders}) ➔
+                        View Orders ({stats.totalOrders}) <Ionicons name="chevron-forward" size={13} color={Colors.ink} />
                       </Text>
                     </TouchableOpacity>
 
@@ -623,7 +627,7 @@ export default function AdminProfiles() {
                         style={styles.approveHeroBtn}
                         onPress={() => handleOpenPinModal(cust, true)}
                       >
-                        <Text style={styles.approveHeroIcon}>✅</Text>
+                        <Ionicons name="checkmark-circle" size={20} color={Colors.ink} />
                         <Text style={styles.approveHeroText}>
                           Approve & Set PIN (Done)
                         </Text>
@@ -687,7 +691,7 @@ export default function AdminProfiles() {
 
                     <View style={styles.orderHistoryBottom}>
                       <Text style={styles.orderHistoryAddress} numberOfLines={1}>
-                        📍 {order.addressSnapshot?.locality || 'Chennai'}
+                        <Ionicons name="location-outline" size={12} color={Colors.inkSoft} /> {order.addressSnapshot?.locality || 'Chennai'}
                       </Text>
                       <Text style={styles.orderHistoryTotal}>₹{order.total} ({order.paymentMethod === 'upi_qr' ? 'UPI QR' : 'Cash'})</Text>
                     </View>
@@ -762,16 +766,16 @@ export default function AdminProfiles() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
   // Role Switcher
   roleSwitcher: {
     flexDirection: 'row',
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.line,
     marginHorizontal: Spacing.lg,
     marginTop: Spacing.sm,
     marginBottom: Spacing.sm,
-    padding: 3,
+    padding: Spacing.xxs,
     borderRadius: Radius.chip,
   },
   roleTab: {
@@ -779,21 +783,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.chip,
-    gap: 6,
+    gap: Spacing.xs,
   },
   roleTabActive: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     ...Shadow.card,
   },
   roleTabTxt: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.inkSoft,
   },
   roleTabTxtActive: {
-    color: Colors.green700,
+    color: Colors.brand700,
   },
   scroll: {
     flex: 1,
@@ -804,7 +808,7 @@ const styles = StyleSheet.create({
     gap: Spacing.lg,
   },
   stickyHeaderWrap: {
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     marginHorizontal: -Spacing.lg,
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.xs,
@@ -814,7 +818,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.line,
     zIndex: 10,
     elevation: 3,
-    shadowColor: '#000',
+    shadowColor: Colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 2,
@@ -830,19 +834,16 @@ const styles = StyleSheet.create({
     borderColor: Colors.line,
   },
   searchIcon: {
-    fontSize: 16,
     marginRight: Spacing.sm,
   },
   searchInput: {
     flex: 1,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     fontSize: FontSize.sm,
     color: Colors.ink,
   },
   clearSearch: {
-    fontSize: 14,
-    color: Colors.inkSoft,
-    padding: 4,
+    padding: Spacing.xs,
   },
   tabsRow: {
     flexDirection: 'row',
@@ -851,36 +852,36 @@ const styles = StyleSheet.create({
   tabBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: Spacing.xs,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.chip,
     backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.line,
   },
   tabBtnActive: {
-    backgroundColor: Colors.green700,
-    borderColor: Colors.green700,
+    backgroundColor: Colors.brand700,
+    borderColor: Colors.brand700,
   },
   tabBtnText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   tabBtnTextActive: {
-    color: '#ffffff',
+    color: Colors.white,
   },
   tabBadge: {
-    backgroundColor: Colors.amber,
-    borderRadius: 8,
-    paddingHorizontal: 6,
+    backgroundColor: Colors.warning,
+    borderRadius: Radius.sm,
+    paddingHorizontal: Spacing.xs,
     paddingVertical: 1,
   },
   tabBadgeText: {
-    fontSize: 10,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#ffffff',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.heavy,
+    color: Colors.white,
   },
   skeletonsWrap: {
     gap: Spacing.md,
@@ -897,11 +898,11 @@ const styles = StyleSheet.create({
     ...Shadow.card,
   },
   profileCardPending: {
-    borderColor: Colors.amber,
+    borderColor: Colors.warning,
     borderWidth: 1.5,
   },
   profileCardBlocked: {
-    borderColor: Colors.coral,
+    borderColor: Colors.danger,
     opacity: 0.75,
   },
   cardTop: {
@@ -911,14 +912,14 @@ const styles = StyleSheet.create({
   },
   custName: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   statusPillWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 2,
+    gap: Spacing.xs,
+    marginTop: Spacing.xxs,
   },
   statusDot: {
     width: 6,
@@ -927,13 +928,13 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
   },
   keyIconBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -955,30 +956,30 @@ const styles = StyleSheet.create({
   },
   phoneText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   joinedText: {
-    fontSize: 11,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   callSmallBtn: {
-    backgroundColor: '#EAF8F0',
+    backgroundColor: Colors.brandSoft,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 4,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
     borderWidth: 1,
-    borderColor: Colors.green500,
+    borderColor: Colors.success,
   },
   callSmallBtnText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green700,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
   },
   addressBox: {
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderRadius: Radius.sm,
     padding: Spacing.md,
     borderWidth: 1,
@@ -989,46 +990,46 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   addressLabel: {
-    fontSize: 10,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.heavy,
     color: Colors.inkSoft,
     letterSpacing: 0.5,
   },
   openMapBtn: {
-    backgroundColor: '#EFF6FF',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 4,
+    backgroundColor: Colors.infoSoft,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
+    borderRadius: Radius.xs,
   },
   openMapBtnText: {
-    fontSize: 10,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#1D4ED8',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
+    color: Colors.infoDark,
   },
   addressDetailsText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.ink,
     lineHeight: 18,
   },
   gpsCoordsText: {
-    fontSize: 10,
-    fontFamily: 'Manrope_500Medium',
-    color: Colors.green700,
-    marginTop: 4,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
+    color: Colors.brand700,
+    marginTop: Spacing.xs,
   },
   statsBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FAF5FF',
+    backgroundColor: Colors.accentSoft,
     borderRadius: Radius.sm,
     padding: Spacing.sm,
     marginBottom: Spacing.md,
     borderWidth: 1,
-    borderColor: '#E9D5FF',
+    borderColor: Colors.accentLine,
   },
   statMetric: {
     flex: 1,
@@ -1036,20 +1037,20 @@ const styles = StyleSheet.create({
   },
   statMetricVal: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#6B21A8',
+    fontFamily: Fonts.heavy,
+    color: Colors.accentDark,
   },
   statMetricLabel: {
-    fontSize: 9,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#9333EA',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
+    color: Colors.accent,
     marginTop: 1,
     textTransform: 'uppercase',
   },
   metricDivider: {
     width: 1,
     height: 24,
-    backgroundColor: '#E9D5FF',
+    backgroundColor: Colors.accentLine,
   },
   actionsBar: {
     flexDirection: 'row',
@@ -1060,30 +1061,30 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.line,
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
   viewOrdersBtnText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   blockBtn: {
     paddingHorizontal: Spacing.md,
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.button,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.dangerSoft,
     borderWidth: 1,
-    borderColor: Colors.coral,
+    borderColor: Colors.danger,
     alignItems: 'center',
     justifyContent: 'center',
   },
   blockBtnText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.coral,
+    fontFamily: Fonts.medium,
+    color: Colors.danger,
   },
   pendingActionWrap: {
     marginTop: Spacing.sm,
@@ -1092,18 +1093,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.amber,
-    paddingVertical: 12,
+    backgroundColor: Colors.warning,
+    paddingVertical: Spacing.md,
     borderRadius: Radius.button,
-    gap: 6,
+    gap: Spacing.xs,
     ...Shadow.card,
-  },
-  approveHeroIcon: {
-    fontSize: 16,
   },
   approveHeroText: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   sheetContent: {
@@ -1114,7 +1112,7 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.xl,
   },
   orderHistoryCard: {
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderRadius: Radius.sm,
     padding: Spacing.md,
     borderWidth: 1,
@@ -1127,17 +1125,17 @@ const styles = StyleSheet.create({
   },
   orderHistoryNo: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   orderHistoryDate: {
-    fontSize: 10,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     marginTop: 1,
   },
   orderHistoryItems: {
-    gap: 4,
+    gap: Spacing.xs,
     marginBottom: Spacing.sm,
   },
   orderHistoryItemRow: {
@@ -1146,13 +1144,13 @@ const styles = StyleSheet.create({
   },
   orderHistoryItemName: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.ink,
     flex: 1,
   },
   orderHistoryItemPrice: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   orderHistoryBottom: {
@@ -1161,23 +1159,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderTopWidth: 1,
     borderTopColor: Colors.line,
-    paddingTop: 6,
-    marginTop: 4,
+    paddingTop: Spacing.xs,
+    marginTop: Spacing.xs,
   },
   orderHistoryAddress: {
-    fontSize: 10,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     flex: 1,
   },
   orderHistoryTotal: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand700,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: Spacing.xl,
@@ -1192,25 +1190,25 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   modalSub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     lineHeight: 18,
     marginBottom: Spacing.lg,
   },
   pinInputField: {
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderRadius: Radius.button,
     borderWidth: 1,
     borderColor: Colors.line,
-    paddingVertical: 12,
-    fontSize: 24,
-    fontFamily: 'Manrope_800ExtraBold',
+    paddingVertical: Spacing.md,
+    fontSize: FontSize.xl,
+    fontFamily: Fonts.heavy,
     textAlign: 'center',
     letterSpacing: 10,
     color: Colors.ink,
@@ -1222,29 +1220,29 @@ const styles = StyleSheet.create({
   },
   modalCancelBtn: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: Spacing.md,
     borderRadius: Radius.button,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalCancelBtnText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   modalSaveBtn: {
     flex: 1.5,
-    paddingVertical: 12,
+    paddingVertical: Spacing.md,
     borderRadius: Radius.button,
-    backgroundColor: Colors.green700,
+    backgroundColor: Colors.brand700,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalSaveBtnText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#ffffff',
+    fontFamily: Fonts.heavy,
+    color: Colors.white,
   },
   feeBadgeRow: {
     flexDirection: 'row',
@@ -1253,16 +1251,16 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xs,
   },
   feeBadge: {
-    backgroundColor: '#F3F4F6',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    backgroundColor: Colors.surface2,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
     borderRadius: Radius.chip,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.line,
   },
   feeBadgeTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
 });

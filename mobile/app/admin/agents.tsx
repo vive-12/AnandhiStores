@@ -18,7 +18,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import RNBottomSheet from '@gorhom/bottom-sheet';
-import { Colors, Spacing, Radius, FontSize, Shadow, StatusColors } from '../../theme';
+import { Colors, Spacing, Radius, FontSize, Shadow, StatusColors, Fonts, TouchTarget, Motion } from '../../theme';
 import { useSession } from '../../hooks/useSession';
 import { useAgents } from '../../hooks/useAgents';
 import { useStats } from '../../hooks/useStats';
@@ -244,12 +244,12 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
     if (item.isOnline) {
       if (activeCount === 0) {
         statusText = 'Free (Online)';
-        statusBg = '#E8F5E9';
-        statusColor = Colors.green700;
+        statusBg = Colors.successSoft;
+        statusColor = Colors.successDark;
       } else {
         statusText = `${activeCount} Active Order${activeCount > 1 ? 's' : ''}`;
-        statusBg = '#FEF3C7';
-        statusColor = '#B45309';
+        statusBg = Colors.warningSoft;
+        statusColor = Colors.warningDark;
       }
     }
 
@@ -268,8 +268,8 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
               </Text>
             </View>
             <View style={s.agentMeta}>
-              <Text style={s.agentName}>{item.name}</Text>
-              <Text style={s.agentPhone}>{item.phone}</Text>
+              <Text style={s.agentName} numberOfLines={1}>{item.name}</Text>
+              <Text style={s.agentPhone} numberOfLines={1}>{item.phone}</Text>
             </View>
           </View>
 
@@ -278,10 +278,10 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
             <View
               style={[
                 s.statusDot,
-                { backgroundColor: item.isOnline ? Colors.green500 : Colors.inkSoft },
+                { backgroundColor: item.isOnline ? Colors.success : Colors.inkSoft },
               ]}
             />
-            <Text style={[s.statusBadgeText, { color: statusColor }]}>
+            <Text style={[s.statusBadgeText, { color: statusColor }]} numberOfLines={1}>
               {statusText}
             </Text>
           </View>
@@ -305,7 +305,7 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
           </View>
           <View style={s.metricDivider} />
           <View style={s.metricBox}>
-            <Text style={[s.metricVal, { color: Colors.green700 }]}>
+            <Text style={[s.metricVal, { color: Colors.brand700 }]}>
               ₹{perf.todayCash}
             </Text>
             <Text style={s.metricLabel}>Cash Today</Text>
@@ -318,7 +318,7 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
             style={s.footerCallBtn}
             onPress={() => handleCall(item.phone)}
           >
-            <Ionicons name="call-outline" size={15} color={Colors.green700} />
+            <Ionicons name="call-outline" size={15} color={Colors.brand700} />
             <Text style={s.footerCallTxt}>Call</Text>
           </TouchableOpacity>
 
@@ -329,7 +329,7 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
               setResetPinValue('');
             }}
           >
-            <Ionicons name="key-outline" size={15} color={Colors.amber} />
+            <Ionicons name="key-outline" size={15} color={Colors.warningDark} />
             <Text style={s.footerResetTxt}>Reset PIN</Text>
           </TouchableOpacity>
 
@@ -367,14 +367,14 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
         </View>
         <View style={s.summaryDiv} />
         <View style={s.summaryItem}>
-          <Text style={[s.summaryVal, { color: Colors.green700 }]}>
+          <Text style={[s.summaryVal, { color: Colors.success }]}>
             {fleetSummary.onlineCount}
           </Text>
           <Text style={s.summaryLabel}>Online</Text>
         </View>
         <View style={s.summaryDiv} />
         <View style={s.summaryItem}>
-          <Text style={[s.summaryVal, { color: Colors.amber }]}>
+          <Text style={[s.summaryVal, { color: Colors.brand700 }]}>
             {fleetSummary.freeCount}
           </Text>
           <Text style={s.summaryLabel}>Free Now</Text>
@@ -390,7 +390,7 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
 
       {/* Add Agent Bar */}
       <View style={s.actionBar}>
-        <Text style={s.fleetCountText}>
+        <Text style={s.fleetCountText} numberOfLines={1}>
           {agents.length} Registered Agent{agents.length !== 1 ? 's' : ''}
         </Text>
         <TouchableOpacity
@@ -398,7 +398,7 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
           onPress={() => setShowAddModal(true)}
           activeOpacity={0.8}
         >
-          <Ionicons name="person-add-outline" size={16} color="#FFFFFF" />
+          <Ionicons name="person-add-outline" size={16} color={Colors.white} />
           <Text style={s.addBtnText}>Add Agent</Text>
         </TouchableOpacity>
       </View>
@@ -421,7 +421,7 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
             <RefreshControl
               refreshing={statsLoading}
               onRefresh={() => { refreshStats(); refreshAgents(); refreshOrders(); }}
-              tintColor={Colors.green700}
+              tintColor={Colors.brand700}
             />
           }
           ListEmptyComponent={
@@ -456,9 +456,9 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
                     {selectedAgent.name ? selectedAgent.name.charAt(0).toUpperCase() : 'A'}
                   </Text>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={s.sheetName}>{selectedAgent.name}</Text>
-                  <Text style={s.sheetPhone}>{selectedAgent.phone}</Text>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={s.sheetName} numberOfLines={1}>{selectedAgent.name}</Text>
+                  <Text style={s.sheetPhone} numberOfLines={1}>{selectedAgent.phone}</Text>
                 </View>
               </View>
 
@@ -467,29 +467,29 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
                   style={s.sheetActionBtn}
                   onPress={() => handleCall(selectedAgent.phone)}
                 >
-                  <Ionicons name="call" size={15} color={Colors.green700} />
+                  <Ionicons name="call" size={15} color={Colors.brand700} />
                   <Text style={s.sheetActionTxt}>Call</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={[s.sheetActionBtn, { borderColor: Colors.amber }]}
+                  style={[s.sheetActionBtn, { borderColor: Colors.warningLine, backgroundColor: Colors.warningSoft }]}
                   onPress={() => {
                     detailSheetRef.current?.close();
                     setResetModalAgent(selectedAgent);
                     setResetPinValue('');
                   }}
                 >
-                  <Ionicons name="key" size={15} color={Colors.amber} />
-                  <Text style={[s.sheetActionTxt, { color: Colors.amber }]}>Reset PIN</Text>
+                  <Ionicons name="key" size={15} color={Colors.warningDark} />
+                  <Text style={[s.sheetActionTxt, { color: Colors.warningDark }]} numberOfLines={1}>Reset PIN</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={[s.sheetActionBtn, { borderColor: '#DC2626', backgroundColor: '#FEF2F2' }]}
+                  style={[s.sheetActionBtn, { borderColor: Colors.dangerLine, backgroundColor: Colors.dangerSoft }]}
                   onPress={() => handleDeleteAgent(selectedAgent)}
                   disabled={deletingAgentId === selectedAgent.id}
                 >
-                  <Ionicons name="trash-outline" size={15} color="#DC2626" />
-                  <Text style={[s.sheetActionTxt, { color: '#DC2626' }]}>Delete</Text>
+                  <Ionicons name="trash-outline" size={15} color={Colors.danger} />
+                  <Text style={[s.sheetActionTxt, { color: Colors.dangerDark }]}>Delete</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -501,7 +501,7 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
               <View style={s.sheetPerfGrid}>
                 <View style={s.sheetPerfItem}>
                   <Text style={s.sheetPerfLabel}>Cash Collected (Today)</Text>
-                  <Text style={[s.sheetPerfVal, { color: Colors.green700 }]}>
+                  <Text style={[s.sheetPerfVal, { color: Colors.brand700 }]}>
                     ₹{selectedAgentPerf.todayCash.toLocaleString('en-IN')}
                   </Text>
                 </View>
@@ -535,9 +535,9 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
                 <View style={s.deliveriesList}>
                   {selectedAgentDeliveries.slice(0, 15).map(o => (
                     <View key={o.id} style={s.deliveryRow}>
-                      <View style={{ flex: 1 }}>
+                      <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={s.deliveryOrderNo}>{o.orderNo}</Text>
-                        <Text style={s.deliveryCustomer}>
+                        <Text style={s.deliveryCustomer} numberOfLines={1}>
                           {o.customerName} {o.addressSnapshot?.locality ? `• ${o.addressSnapshot.locality}` : ''}
                         </Text>
                         {o.deliveredAt && (
@@ -566,7 +566,7 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
             {/* Danger Zone: Delete Agent */}
             <View style={s.dangerZone}>
               <View style={s.dangerZoneHeader}>
-                <Ionicons name="warning-outline" size={16} color={Colors.red} />
+                <Ionicons name="warning-outline" size={16} color={Colors.danger} />
                 <Text style={s.dangerZoneTitle}>Danger Zone</Text>
               </View>
               <Text style={s.dangerZoneDesc}>
@@ -578,7 +578,7 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
                 disabled={deletingAgentId === selectedAgent.id}
                 activeOpacity={0.8}
               >
-                <Ionicons name="trash-outline" size={16} color="#FFFFFF" />
+                <Ionicons name="trash-outline" size={16} color={Colors.white} />
                 <Text style={s.deleteAgentBtnText}>
                   {deletingAgentId === selectedAgent.id ? 'Deleting Agent...' : 'Delete Delivery Agent'}
                 </Text>
@@ -603,7 +603,7 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
           <View style={s.modalContent}>
             <View style={s.modalHeader}>
               <Text style={s.modalTitle}>Add Delivery Agent</Text>
-              <TouchableOpacity onPress={() => setShowAddModal(false)}>
+              <TouchableOpacity onPress={() => setShowAddModal(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel="Close">
                 <Ionicons name="close" size={24} color={Colors.inkSoft} />
               </TouchableOpacity>
             </View>
@@ -677,7 +677,7 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
           <View style={s.modalContent}>
             <View style={s.modalHeader}>
               <Text style={s.modalTitle}>Reset Agent PIN</Text>
-              <TouchableOpacity onPress={() => setResetModalAgent(null)}>
+              <TouchableOpacity onPress={() => setResetModalAgent(null)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel="Close">
                 <Ionicons name="close" size={24} color={Colors.inkSoft} />
               </TouchableOpacity>
             </View>
@@ -689,7 +689,7 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
             <View style={s.inputGroup}>
               <Text style={s.inputLabel}>New 4-Digit PIN</Text>
               <TextInput
-                style={[s.textInput, { letterSpacing: 8, textAlign: 'center', fontSize: 24 }]}
+                style={[s.textInput, { letterSpacing: 8, textAlign: 'center', fontSize: FontSize.xl }]}
                 placeholder="••••"
                 placeholderTextColor={Colors.inkSoft}
                 keyboardType="number-pad"
@@ -719,7 +719,7 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
 
   // Summary strip
@@ -737,14 +737,14 @@ const s = StyleSheet.create({
   },
   summaryVal: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   summaryLabel: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   summaryDiv: {
     width: 1,
@@ -762,23 +762,26 @@ const s = StyleSheet.create({
     paddingVertical: Spacing.sm,
   },
   fleetCountText: {
+    flexShrink: 1,
+    marginRight: Spacing.sm,
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.green700,
+    backgroundColor: Colors.brand700,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs + 2,
+    paddingVertical: Spacing.sm,
+    minHeight: TouchTarget,
     borderRadius: Radius.chip,
-    gap: 4,
+    gap: Spacing.xs,
   },
   addBtnText: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#FFFFFF',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
   },
 
   listContent: {
@@ -801,6 +804,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Spacing.sm,
   },
   avatarWrap: {
     flexDirection: 'row',
@@ -812,40 +816,43 @@ const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderWidth: 2,
     borderColor: Colors.line,
     justifyContent: 'center',
     alignItems: 'center',
   },
   avatarOnline: {
-    borderColor: Colors.green500,
+    borderColor: Colors.success,
   },
   avatarText: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green900,
+    fontFamily: Fonts.bold,
+    color: Colors.brand900,
   },
   agentMeta: {
     flex: 1,
+    minWidth: 0,
   },
   agentName: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   agentPhone: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: Spacing.sm,
-    paddingVertical: 4,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
-    gap: 4,
+    gap: Spacing.xs,
+    flexShrink: 1,
+    maxWidth: '50%',
   },
   statusDot: {
     width: 6,
@@ -853,17 +860,18 @@ const s = StyleSheet.create({
     borderRadius: 3,
   },
   statusBadgeText: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_700Bold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
+    flexShrink: 1,
   },
 
   // Metrics
   metricsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderRadius: Radius.button,
-    paddingVertical: Spacing.xs + 2,
+    paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.xs,
   },
   metricBox: {
@@ -871,15 +879,15 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   metricVal: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontSize: FontSize.md,
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   metricLabel: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 1,
+    marginTop: Spacing.xxs,
   },
   metricDivider: {
     width: 1,
@@ -899,35 +907,35 @@ const s = StyleSheet.create({
   footerCallBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingVertical: 4,
-    paddingHorizontal: Spacing.xs,
+    gap: Spacing.xs,
+    minHeight: TouchTarget,
+    paddingHorizontal: Spacing.sm,
   },
   footerCallTxt: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green700,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
   },
   footerResetBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingVertical: 4,
-    paddingHorizontal: Spacing.xs,
+    gap: Spacing.xs,
+    minHeight: TouchTarget,
+    paddingHorizontal: Spacing.sm,
   },
   footerResetTxt: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.amber,
+    fontFamily: Fonts.medium,
+    color: Colors.warningDark,
   },
   detailHint: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: Spacing.xxs,
   },
   detailHintTxt: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
 
@@ -956,8 +964,8 @@ const s = StyleSheet.create({
   sheetAvatar: {
     width: 48,
     height: 48,
-    borderRadius: 24,
-    backgroundColor: Colors.cream,
+    borderRadius: Radius.sheet,
+    backgroundColor: Colors.bg,
     borderWidth: 2,
     borderColor: Colors.line,
     justifyContent: 'center',
@@ -965,17 +973,17 @@ const s = StyleSheet.create({
   },
   sheetAvatarTxt: {
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green900,
+    fontFamily: Fonts.bold,
+    color: Colors.brand900,
   },
   sheetName: {
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   sheetPhone: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   sheetActionRow: {
@@ -988,22 +996,25 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.xs,
+    minHeight: TouchTarget,
     borderRadius: Radius.button,
     borderWidth: 1,
-    borderColor: Colors.green700,
-    gap: 6,
+    borderColor: Colors.brandLine,
+    backgroundColor: Colors.brandSoft,
+    gap: Spacing.xs,
   },
   sheetActionTxt: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
   sheetPerfCard: {
     padding: Spacing.md,
   },
   sheetPerfTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
     marginBottom: Spacing.sm,
   },
@@ -1014,20 +1025,20 @@ const s = StyleSheet.create({
   },
   sheetPerfItem: {
     width: '48%',
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     padding: Spacing.sm,
     borderRadius: Radius.button,
   },
   sheetPerfLabel: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   sheetPerfVal: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
 
   // Recent deliveries
@@ -1036,7 +1047,7 @@ const s = StyleSheet.create({
   },
   recentSectionTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   emptyDeliveriesBox: {
@@ -1046,7 +1057,7 @@ const s = StyleSheet.create({
   },
   emptyDeliveriesText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   deliveriesList: {
@@ -1064,36 +1075,36 @@ const s = StyleSheet.create({
   },
   deliveryOrderNo: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   deliveryCustomer: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   deliveryTime: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   deliveryTotal: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green900,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand900,
   },
   deliveryCodBadge: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.amber,
-    marginTop: 2,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.bold,
+    color: Colors.warningDark,
+    marginTop: Spacing.xxs,
   },
 
   // Modals
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(18, 53, 36, 0.65)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: Spacing.lg,
@@ -1113,20 +1124,20 @@ const s = StyleSheet.create({
   },
   modalTitle: {
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   modalSubtitle: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   inputGroup: {
-    gap: 4,
+    gap: Spacing.xs,
   },
   inputLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   textInput: {
@@ -1135,10 +1146,11 @@ const s = StyleSheet.create({
     borderRadius: Radius.button,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
+    minHeight: TouchTarget,
+    fontSize: FontSize.md,
+    fontFamily: Fonts.regular,
     color: Colors.ink,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
   modalBtnRow: {
     flexDirection: 'row',
@@ -1149,24 +1161,24 @@ const s = StyleSheet.create({
     marginTop: Spacing.xl,
     padding: Spacing.md,
     borderRadius: Radius.card,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.dangerSoft,
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: Colors.dangerLine,
     gap: Spacing.xs,
   },
   dangerZoneHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: Spacing.xs,
   },
   dangerZoneTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.red,
+    fontFamily: Fonts.bold,
+    color: Colors.dangerDark,
   },
   dangerZoneDesc: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_400Regular',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     lineHeight: 18,
     marginBottom: Spacing.xs,
@@ -1175,19 +1187,20 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    backgroundColor: '#DC2626',
-    paddingVertical: 14,
+    gap: Spacing.sm,
+    backgroundColor: Colors.danger,
+    paddingVertical: Spacing.md,
+    minHeight: TouchTarget,
     borderRadius: Radius.button,
     elevation: 3,
-    shadowColor: '#DC2626',
+    shadowColor: Colors.danger,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,
   },
   deleteAgentBtnText: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.white,
   },
 });

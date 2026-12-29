@@ -1,9 +1,11 @@
 // utils/bannerPalette.ts — Harmonious gradient palettes for promotional banners
-// Spec: Tied to brand green aesthetics, replacing harsh flat saturated colors.
+// Spec: Tied to the brand (trust blue) aesthetics, replacing harsh flat saturated colors.
+// `icon` is an Ionicons name shown when a banner has no photo; `emoji` is kept only for old callers.
 
 export interface BannerPalette {
   colors: readonly [string, string];
   emoji: string;
+  icon: string;
   name: string;
 }
 
@@ -11,26 +13,31 @@ export const BANNER_PALETTES = {
   water: {
     colors: ['#0EA5E9', '#0369A1'] as const, // aqua to deep blue
     emoji: '💧',
+    icon: 'water',
     name: 'Water Can',
   },
   tomatoes: {
     colors: ['#F87171', '#B91C1C'] as const, // soft red to brick
     emoji: '🍅',
+    icon: 'nutrition',
     name: 'Tomatoes',
   },
   pickles: {
     colors: ['#FBBF24', '#D97706'] as const, // honey to amber
     emoji: '🥒',
+    icon: 'basket',
     name: 'Pickles',
   },
   iceCreams: {
     colors: ['#F9A8D4', '#DB2777'] as const, // pink to berry
     emoji: '🍦',
+    icon: 'ice-cream',
     name: 'Ice Creams',
   },
   default: {
-    colors: ['#34D399', '#065F46'] as const, // mint to forest
+    colors: ['#2F7DE1', '#0F2E5C'] as const, // brand blue to deep navy
     emoji: '🌿',
+    icon: 'pricetag',
     name: 'Default Brand',
   },
 } as const;

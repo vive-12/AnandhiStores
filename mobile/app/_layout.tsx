@@ -14,7 +14,7 @@ import {
 } from '@expo-google-fonts/manrope';
 import * as SplashScreen from 'expo-splash-screen';
 import { ToastProvider } from '../components/ui/Toast';
-import { Colors } from '../theme';
+import { Colors, Fonts, FontSize } from '../theme';
 import { useSession } from '../hooks/useSession';
 import { restoreSession, saveSession, logout } from '../services/auth';
 import { listenUser } from '../services/users';
@@ -201,7 +201,7 @@ export default function RootLayout() {
   }, [fontsLoaded]);
 
   if (!fontsLoaded) {
-    return <View style={{ flex: 1, backgroundColor: Colors.green900 }} />;
+    return <View style={{ flex: 1, backgroundColor: Colors.brand900 }} />;
   }
 
   return (
@@ -210,7 +210,7 @@ export default function RootLayout() {
         <ErrorBoundary>
           <BottomSheetModalProvider>
             <ToastProvider>
-              <StatusBar barStyle="light-content" {...(Platform.OS === 'android' ? { backgroundColor: Colors.green900 } : {})} />
+              <StatusBar barStyle="light-content" {...(Platform.OS === 'android' ? { backgroundColor: Colors.brand900 } : {})} />
               <OfflineBanner />
               <SessionRestorer />
               <SessionMonitor />
@@ -219,13 +219,13 @@ export default function RootLayout() {
                 id="root-stack"
                 screenOptions={{
                   headerShown: false,
-                  headerStyle: { backgroundColor: Colors.green900 },
-                  headerTintColor: '#fff',
+                  headerStyle: { backgroundColor: Colors.brand900 },
+                  headerTintColor: Colors.white,
                   headerTitleStyle: {
-                    fontFamily: 'Manrope_800ExtraBold',
-                    fontSize: 18,
+                    fontFamily: Fonts.heavy,
+                    fontSize: FontSize.lg,
                   },
-                  contentStyle: { backgroundColor: Colors.cream },
+                  contentStyle: { backgroundColor: Colors.bg },
                 }}
               />
             </ToastProvider>

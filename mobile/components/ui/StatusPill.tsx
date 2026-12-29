@@ -2,7 +2,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { StatusColors } from '../../theme';
-import { FontSize, Radius, Spacing } from '../../theme';
+import { Colors, FontSize, Fonts, Radius, Spacing } from '../../theme';
 
 const STATUS_LABEL: Record<string, string> = {
   placed:           'Placed',
@@ -17,7 +17,7 @@ interface StatusPillProps {
 }
 
 export function StatusPill({ status }: StatusPillProps) {
-  const color = StatusColors[status] ?? '#888';
+  const color = StatusColors[status] ?? Colors.inkSoft;
   const label = STATUS_LABEL[status] ?? status;
 
   return (
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.chip,
     borderWidth: 1,
     alignSelf: 'flex-start',
-    gap: 5,
+    gap: Spacing.xs + 1,
   },
   dot: {
     width: 6,
@@ -46,6 +46,6 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.bold,
   },
 });

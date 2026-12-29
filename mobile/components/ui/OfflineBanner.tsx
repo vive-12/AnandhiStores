@@ -1,9 +1,10 @@
 // components/ui/OfflineBanner.tsx — NetInfo-based offline banner
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Platform } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
+import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors, Spacing, FontSize } from '../../theme';
+import { Colors, Spacing, FontSize, Fonts } from '../../theme';
 
 export function OfflineBanner() {
   const [isOffline, setIsOffline] = useState(false);
@@ -26,9 +27,13 @@ export function OfflineBanner() {
   if (!isOffline) return null;
 
   return (
-    <View style={[styles.banner, { paddingTop: Math.max(insets.top, 8) + 4 }]}>
+    <View
+      style={[styles.banner, { paddingTop: Math.max(insets.top, Spacing.sm) + Spacing.xs }]}
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+    >
       <View style={styles.content}>
-        <Text style={styles.icon}>📡</Text>
+        <Ionicons name="cloud-offline-outline" size={18} color={Colors.white} />
         <Text style={styles.text}>
           You're offline. Reconnect before placing orders or recording collections.
         </Text>
@@ -39,12 +44,12 @@ export function OfflineBanner() {
 
 const styles = StyleSheet.create({
   banner: {
-    backgroundColor: Colors.amber,
-    paddingBottom: 8,
-    paddingHorizontal: Spacing.md,
+    backgroundColor: Colors.dangerDark,
+    paddingBottom: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
     zIndex: 9999,
     elevation: 10,
-    shadowColor: '#000',
+    shadowColor: Colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
@@ -53,15 +58,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-  },
-  icon: {
-    fontSize: 14,
+    gap: Spacing.sm,
   },
   text: {
+    flexShrink: 1,
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.ink,
+    lineHeight: 16,
+    fontFamily: Fonts.medium,
+    color: Colors.white,
     textAlign: 'center',
   },
 });

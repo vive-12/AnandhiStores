@@ -15,9 +15,11 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Location from 'expo-location';
-import { Colors, Spacing, Radius, FontSize, Shadow } from '../../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Spacing, Radius, FontSize, Fonts, Shadow, TouchTarget } from '../../theme';
 import { useSession } from '../../hooks/useSession';
 import { useCart } from '../../hooks/useCart';
+import { useSupportPhone } from '../../hooks/useSupportPhone';
 import { getUser, listenUser, updateAddress, updateUser } from '../../services/users';
 import { logout } from '../../services/auth';
 import {
@@ -34,6 +36,7 @@ export default function AccountScreen() {
   const router = useRouter();
   const { uid, name: sessionName, phone: sessionPhone, clearSession } = useSession();
   const { clearCart } = useCart();
+  const supportPhone = useSupportPhone();
   const { showToast } = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -157,7 +160,7 @@ export default function AccountScreen() {
       }
 
       dirty.current = false;
-      showToast('Delivery address updated successfully! 📍', 'success');
+      showToast('Delivery address updated successfully.', 'success');
     } catch (err: any) {
       console.error('Failed to save address:', err);
       showToast(err.message || 'Could not update address. Try again.', 'error');
@@ -211,14 +214,14 @@ export default function AccountScreen() {
         >
         {profileError ? <ErrorState message={profileError.message} onRetry={() => setProfileRevision(n => n + 1)} /> : loading ? (
           <View style={styles.loadingBox}>
-            <ActivityIndicator size="large" color={Colors.green700} />
+            <ActivityIndicator size="large" color={Colors.brand700} />
             <Text style={styles.loadingText}>Loading profile...</Text>
           </View>
         ) : (
           <>
             <TouchableOpacity style={styles.sectionToggle} onPress={() => toggleSection('profile')} accessibilityRole="button" accessibilityState={{ expanded: expandedSection === 'profile' }}>
-              <View><Text style={styles.sectionToggleTitle}>Profile</Text><Text style={styles.sectionToggleSub}>Name, phone and PIN</Text></View>
-              <Text style={styles.sectionToggleIcon}>{expandedSection === 'profile' ? '−' : '+'}</Text>
+              <View style={styles.sectionToggleText}><Text style={styles.sectionToggleTitle}>Profile</Text><Text style={styles.sectionToggleSub}>Name, phone and PIN</Text></View>
+              <Ionicons name={expandedSection === 'profile' ? 'chevron-up' : 'chevron-down'} size={20} color={Colors.brand700} />
             </TouchableOpacity>
             {expandedSection === 'profile' && (
             <>
@@ -226,15 +229,17 @@ export default function AccountScreen() {
             <View style={styles.card}>
               <View style={styles.profileHeader}>
                 <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>
-                    {name ? name.charAt(0).toUpperCase() : '👤'}
-                  </Text>
+                  {name ? (
+                    <Text style={styles.avatarText}>{name.charAt(0).toUpperCase()}</Text>
+                  ) : (
+                    <Ionicons name="person" size={28} color={Colors.white} />
+                  )}
                 </View>
                 <View style={styles.profileDetails}>
-                  <Text style={styles.profileName}>{name || 'Customer'}</Text>
+                  <Text style={styles.profileName} numberOfLines={1}>{name || 'Customer'}</Text>
                   <Text style={styles.profilePhone}>+91 {sessionPhone}</Text>
                   <View style={styles.statusBadge}>
-                    <Text style={styles.statusBadgeDot}>●</Text>
+                    <View style={styles.statusBadgeDot} />
                     <Text style={styles.statusBadgeText}>Approved Customer</Text>
                   </View>
                 </View>
@@ -261,25 +266,25 @@ export default function AccountScreen() {
             )}
 
             <TouchableOpacity style={styles.sectionToggle} onPress={() => toggleSection('address')} accessibilityRole="button" accessibilityState={{ expanded: expandedSection === 'address' }}>
-              <View><Text style={styles.sectionToggleTitle}>Address</Text><Text style={styles.sectionToggleSub}>Delivery location and GPS pin</Text></View>
-              <Text style={styles.sectionToggleIcon}>{expandedSection === 'address' ? '−' : '+'}</Text>
+              <View style={styles.sectionToggleText}><Text style={styles.sectionToggleTitle}>Address</Text><Text style={styles.sectionToggleSub}>Delivery location and GPS pin</Text></View>
+              <Ionicons name={expandedSection === 'address' ? 'chevron-up' : 'chevron-down'} size={20} color={Colors.brand700} />
             </TouchableOpacity>
             {expandedSection === 'address' && (
             <>
             {/* ─── Delivery Address Card ────────────────────────────────────── */}
             <View style={styles.card}>
               <View style={styles.addressHeader}>
-                <Text style={styles.cardTitle}>Delivery Address</Text>
+                <Text style={styles.cardTitle} numberOfLines={1}>Delivery Address</Text>
                 <TouchableOpacity
                   style={styles.gpsBtn}
                   onPress={handleDetectLocation}
                   disabled={locating}
                 >
                   {locating ? (
-                    <ActivityIndicator size="small" color={Colors.green700} />
+                    <ActivityIndicator size="small" color={Colors.brand700} />
                   ) : (
                     <>
-                      <Text style={styles.gpsBtnIcon}>📍</Text>
+                      <Ionicons name="locate-outline" size={16} color={Colors.brand700} />
                       <Text style={styles.gpsBtnText}>Use GPS</Text>
                     </>
                   )}
@@ -293,8 +298,8 @@ export default function AccountScreen() {
               {/* GPS Coordinates Notice */}
               {lat && lng ? (
                 <View style={styles.coordsChip}>
-                  <Text style={styles.coordsIcon}>🧭</Text>
-                  <Text style={styles.coordsText}>
+                  <Ionicons name="navigate-outline" size={16} color={Colors.infoDark} />
+                  <Text style={styles.coordsText} numberOfLines={1}>
                     GPS Pin: {lat.toFixed(5)}, {lng.toFixed(5)}
                   </Text>
                 </View>
@@ -374,8 +379,8 @@ export default function AccountScreen() {
             )}
 
             <TouchableOpacity style={styles.sectionToggle} onPress={() => toggleSection('support')} accessibilityRole="button" accessibilityState={{ expanded: expandedSection === 'support' }}>
-              <View><Text style={styles.sectionToggleTitle}>Support</Text><Text style={styles.sectionToggleSub}>WhatsApp or call the store</Text></View>
-              <Text style={styles.sectionToggleIcon}>{expandedSection === 'support' ? '−' : '+'}</Text>
+              <View style={styles.sectionToggleText}><Text style={styles.sectionToggleTitle}>Support</Text><Text style={styles.sectionToggleSub}>WhatsApp or call the store</Text></View>
+              <Ionicons name={expandedSection === 'support' ? 'chevron-up' : 'chevron-down'} size={20} color={Colors.brand700} />
             </TouchableOpacity>
             {expandedSection === 'support' && (
             <>
@@ -388,29 +393,29 @@ export default function AccountScreen() {
 
               <View style={styles.supportButtons}>
                 <TouchableOpacity
-                  style={[styles.supportBtn, { backgroundColor: '#25D366' }]}
+                  style={[styles.supportBtn, { backgroundColor: Colors.whatsapp }]}
                   onPress={() =>
                     Linking.openURL(
-                      'whatsapp://send?phone=919003115101&text=Hi%20Anandhi%20Stores,%20I%20have%20a%20question%20regarding%20my%20order.',
+                      `whatsapp://send?phone=91${supportPhone}&text=Hi%20Anandhi%20Stores,%20I%20have%20a%20question%20regarding%20my%20order.`,
                     ).catch(() =>
                       Alert.alert('Error', 'WhatsApp is not installed.'),
                     )
                   }
                 >
-                  <Text style={styles.supportBtnIcon}>💬</Text>
-                  <Text style={styles.supportBtnText}>WhatsApp Store</Text>
+                  <Ionicons name="logo-whatsapp" size={18} color={Colors.white} />
+                  <Text style={styles.supportBtnText} numberOfLines={1}>WhatsApp Store</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={[styles.supportBtn, { backgroundColor: Colors.green700 }]}
+                  style={[styles.supportBtn, { backgroundColor: Colors.brand700 }]}
                   onPress={() =>
-                    Linking.openURL('tel:9003115101').catch(() =>
+                    Linking.openURL(`tel:${supportPhone}`).catch(() =>
                       Alert.alert('Error', 'Calling not supported.'),
                     )
                   }
                 >
-                  <Text style={styles.supportBtnIcon}>📞</Text>
-                  <Text style={styles.supportBtnText}>Call Store</Text>
+                  <Ionicons name="call-outline" size={18} color={Colors.white} />
+                  <Text style={styles.supportBtnText} numberOfLines={1}>Call Store</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -436,7 +441,7 @@ export default function AccountScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
   scroll: {
     flex: 1,
@@ -444,7 +449,7 @@ const styles = StyleSheet.create({
   content: {
     padding: Spacing.lg,
     paddingBottom: Spacing.xxl,
-    gap: Spacing.lg,
+    gap: Spacing.md,
   },
   loadingBox: {
     paddingVertical: 80,
@@ -454,7 +459,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   card: {
@@ -472,15 +477,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: Spacing.md,
     backgroundColor: Colors.card,
     borderRadius: Radius.card,
     borderWidth: 1,
     borderColor: Colors.line,
     ...Shadow.card,
   },
-  sectionToggleTitle: { color: Colors.ink, fontSize: FontSize.md, fontFamily: 'Manrope_800ExtraBold' },
-  sectionToggleSub: { color: Colors.inkSoft, fontSize: FontSize.xs, fontFamily: 'Manrope_500Medium', marginTop: 2 },
-  sectionToggleIcon: { color: Colors.green700, fontSize: 26, fontFamily: 'Manrope_800ExtraBold', paddingHorizontal: Spacing.sm },
+  sectionToggleText: { flex: 1, minWidth: 0 },
+  sectionToggleTitle: { color: Colors.ink, fontSize: FontSize.md, fontFamily: Fonts.bold },
+  sectionToggleSub: { color: Colors.inkSoft, fontSize: FontSize.xs, fontFamily: Fonts.regular, marginTop: Spacing.xxs },
   profileHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -491,117 +497,125 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: Colors.green900,
+    backgroundColor: Colors.brand700,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
-    fontSize: 26,
-    color: '#ffffff',
-    fontFamily: 'Manrope_800ExtraBold',
+    fontSize: FontSize.xl,
+    color: Colors.white,
+    fontFamily: Fonts.heavy,
   },
   profileDetails: {
     flex: 1,
+    minWidth: 0,
   },
   profileName: {
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   profilePhone: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 4,
+    alignSelf: 'flex-start',
+    gap: Spacing.xs,
+    marginTop: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.successSoft,
   },
   statusBadgeDot: {
-    fontSize: 8,
-    color: Colors.green500,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: Colors.success,
   },
   statusBadgeText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green500,
+    fontFamily: Fonts.medium,
+    color: Colors.successDark,
   },
   addressHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 4,
+    gap: Spacing.sm,
+    marginBottom: Spacing.xs,
   },
   cardTitle: {
+    flexShrink: 1,
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   cardSubtitle: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     marginBottom: Spacing.md,
   },
   gpsBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: Colors.cream,
-    paddingHorizontal: Spacing.sm + 2,
-    paddingVertical: 6,
+    justifyContent: 'center',
+    gap: Spacing.xs,
+    minHeight: TouchTarget,
+    backgroundColor: Colors.brandSoft,
+    paddingHorizontal: Spacing.md,
     borderRadius: Radius.button,
     borderWidth: 1,
-    borderColor: Colors.green700,
-  },
-  gpsBtnIcon: {
-    fontSize: 12,
+    borderColor: Colors.brandLine,
   },
   gpsBtnText: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green700,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
   coordsChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#EFF6FF',
+    gap: Spacing.sm,
+    backgroundColor: Colors.infoSoft,
     padding: Spacing.sm,
     borderRadius: Radius.sm,
     marginBottom: Spacing.md,
   },
-  coordsIcon: {
-    fontSize: 14,
-  },
   coordsText: {
+    flex: 1,
+    minWidth: 0,
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
-    color: '#1D4ED8',
+    fontFamily: Fonts.medium,
+    color: Colors.infoDark,
   },
   formGrid: {
     gap: Spacing.md,
   },
   fieldGroup: {
-    gap: 4,
+    gap: Spacing.xs,
   },
   fieldLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   input: {
-    backgroundColor: Colors.cream,
+    minHeight: TouchTarget,
+    backgroundColor: Colors.card,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: Colors.line,
+    borderColor: Colors.lineStrong,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 10,
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_500Medium',
+    paddingVertical: Spacing.sm,
+    fontSize: FontSize.md,
+    fontFamily: Fonts.regular,
     color: Colors.ink,
   },
   rowFields: {
@@ -621,17 +635,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 12,
+    minHeight: TouchTarget + 4,
+    paddingHorizontal: Spacing.sm,
     borderRadius: Radius.button,
-    gap: 6,
-  },
-  supportBtnIcon: {
-    fontSize: 16,
+    gap: Spacing.sm,
   },
   supportBtnText: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#ffffff',
+    flexShrink: 1,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
   },
   logoutWrap: {
     marginTop: Spacing.sm,

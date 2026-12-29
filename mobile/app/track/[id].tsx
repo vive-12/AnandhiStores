@@ -12,7 +12,8 @@ import {
   Platform,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Colors, Spacing, Radius, FontSize, Shadow, StatusColors } from '../../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Spacing, Radius, FontSize, Fonts, Shadow, StatusColors, TouchTarget } from '../../theme';
 import { useSession } from '../../hooks/useSession';
 import { useOrder } from '../../hooks/useOrder';
 import { RecoveryList } from '../../components/ui/RecoveryList';
@@ -20,29 +21,31 @@ import { listenOrder, transitionOrder } from '../../services/orders';
 import { ScreenHeader, StatusPill, Button, ErrorState, EmptyState, useToast } from '../../components/ui';
 import type { Order, OrderStatus } from '../../types';
 
-const STEPS: { key: OrderStatus; label: string; icon: string; desc: string }[] = [
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
+const STEPS: { key: OrderStatus; label: string; icon: IconName; desc: string }[] = [
   {
     key: 'placed',
     label: 'Order Placed',
-    icon: '📝',
+    icon: 'receipt-outline',
     desc: 'We received your order and are confirming items',
   },
   {
     key: 'packed',
     label: 'Packed & Ready',
-    icon: '📦',
+    icon: 'cube-outline',
     desc: 'Items packed fresh at the store',
   },
   {
     key: 'out_for_delivery',
     label: 'Out for Delivery',
-    icon: '🚴‍♂️',
+    icon: 'bicycle-outline',
     desc: 'Delivery partner is on the way to your door',
   },
   {
     key: 'delivered',
     label: 'Delivered',
-    icon: '🎉',
+    icon: 'checkmark-done-outline',
     desc: 'Order delivered successfully',
   },
 ];
@@ -130,14 +133,14 @@ export default function TrackOrderScreen() {
       >
         {loading || !order ? (
           <View style={styles.center}>
-            <Text style={styles.loadingText}>Fetching order details... 🛒</Text>
+            <Text style={styles.loadingText}>Fetching order details...</Text>
           </View>
         ) : (
           <>
             {/* ─── Cancelled Banner ────────────────────────────────────────── */}
             {isCancelled && (
               <View style={styles.cancelledCard}>
-                <Text style={styles.cancelledIcon}>❌</Text>
+                <View style={[styles.bannerIcon, styles.bannerIconDanger]}><Ionicons name="close" size={28} color={Colors.danger} /></View>
                 <Text style={styles.cancelledTitle}>Order Cancelled</Text>
                 <Text style={styles.cancelledSub}>
                   {order.cancelReason || 'This order was cancelled.'}
@@ -148,7 +151,7 @@ export default function TrackOrderScreen() {
             {/* ─── Delivered Banner ────────────────────────────────────────── */}
             {isDelivered && (
               <View style={styles.deliveredCard}>
-                <Text style={styles.deliveredIcon}>🎉</Text>
+                <View style={[styles.bannerIcon, styles.bannerIconSuccess]}><Ionicons name="checkmark-done" size={28} color={Colors.success} /></View>
                 <Text style={styles.deliveredTitle}>Order Delivered!</Text>
                 <Text style={styles.deliveredSub}>
                   Thank you for shopping with Anandhi Stores!
@@ -176,7 +179,7 @@ export default function TrackOrderScreen() {
                             isCurrent && styles.stepDotCurrent,
                           ]}
                         >
-                          <Text style={styles.stepIcon}>{step.icon}</Text>
+                          <Ionicons name={step.icon} size={18} color={isCurrent ? Colors.brand700 : isCompleted ? Colors.success : Colors.inkMuted} />
                         </View>
                         {!isLast && (
                           <View
@@ -196,6 +199,7 @@ export default function TrackOrderScreen() {
                       >
                         <View style={styles.stepLabelRow}>
                           <Text
+                            numberOfLines={1}
                             style={[
                               styles.stepLabel,
                               isCurrent && styles.stepLabelCurrent,
@@ -212,7 +216,8 @@ export default function TrackOrderScreen() {
                           )}
                           {isCompleted && (
                             <View style={styles.doneBadge}>
-                              <Text style={styles.doneBadgeText}>✓ Done</Text>
+                              <Ionicons name="checkmark" size={12} color={Colors.successDark} />
+                              <Text style={styles.doneBadgeText}>Done</Text>
                             </View>
                           )}
                         </View>
@@ -231,11 +236,11 @@ export default function TrackOrderScreen() {
               <View style={styles.partnerCard}>
                 <View style={styles.partnerHeader}>
                   <View style={styles.partnerAvatar}>
-                    <Text style={styles.partnerAvatarText}>🚴‍♂️</Text>
+                    <Ionicons name="bicycle-outline" size={24} color={Colors.info} />
                   </View>
                   <View style={styles.partnerInfo}>
                     <Text style={styles.partnerTitle}>Delivery Partner</Text>
-                    <Text style={styles.partnerName}>{order.agentName}</Text>
+                    <Text style={styles.partnerName} numberOfLines={1}>{order.agentName}</Text>
                     {order.agentPhone && (
                       <Text style={styles.partnerPhone}>+91 {order.agentPhone}</Text>
                     )}
@@ -251,7 +256,7 @@ export default function TrackOrderScreen() {
                       )
                     }
                   >
-                    <Text style={styles.callIcon}>📞</Text>
+                    <Ionicons name="call-outline" size={18} color={Colors.white} />
                     <Text style={styles.callText}>Call Partner</Text>
                   </TouchableOpacity>
                 )}
@@ -260,7 +265,7 @@ export default function TrackOrderScreen() {
 
             {/* ─── COD Payment Notice ──────────────────────────────────────── */}
             <View style={styles.codCard}>
-              <Text style={styles.codIcon}>💵</Text>
+              <View style={styles.codIcon}><Ionicons name="cash-outline" size={24} color={Colors.successDark} /></View>
               <View style={styles.codContent}>
                 <Text style={styles.codTitle}>
                   {isDelivered ? 'Payment Received' : `Pay ₹${order.total} via Cash`}
@@ -347,7 +352,8 @@ export default function TrackOrderScreen() {
               style={styles.backHomeBtn}
               onPress={() => router.replace('/(customer)')}
             >
-              <Text style={styles.backHomeBtnText}>Back to Shop 🛒</Text>
+              <Ionicons name="storefront-outline" size={18} color={Colors.brand700} />
+              <Text style={styles.backHomeBtnText}>Back to Shop</Text>
             </TouchableOpacity>
           </>
         )}
@@ -359,7 +365,7 @@ export default function TrackOrderScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
   scroll: {
     flex: 1,
@@ -376,55 +382,64 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
-  cancelledCard: {
-    backgroundColor: '#FEF2F2',
+  bannerIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.card,
+    marginBottom: Spacing.sm,
+  },
+  bannerIconDanger: {
     borderWidth: 1,
-    borderColor: Colors.coral,
+    borderColor: Colors.dangerLine,
+  },
+  bannerIconSuccess: {
+    borderWidth: 1,
+    borderColor: Colors.successLine,
+  },
+  cancelledCard: {
+    backgroundColor: Colors.dangerSoft,
+    borderWidth: 1,
+    borderColor: Colors.dangerLine,
     borderRadius: Radius.card,
     padding: Spacing.xl,
     alignItems: 'center',
-  },
-  cancelledIcon: {
-    fontSize: 32,
-    marginBottom: 8,
   },
   cancelledTitle: {
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.coral,
+    fontFamily: Fonts.bold,
+    color: Colors.dangerDark,
   },
   cancelledSub: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 4,
+    marginTop: Spacing.xs,
     textAlign: 'center',
   },
   deliveredCard: {
-    backgroundColor: '#EAF8F0',
+    backgroundColor: Colors.successSoft,
     borderWidth: 1,
-    borderColor: Colors.green500,
+    borderColor: Colors.successLine,
     borderRadius: Radius.card,
     padding: Spacing.xl,
     alignItems: 'center',
   },
-  deliveredIcon: {
-    fontSize: 36,
-    marginBottom: 8,
-  },
   deliveredTitle: {
-    fontSize: FontSize.xl,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
+    fontSize: FontSize.lg,
+    fontFamily: Fonts.bold,
+    color: Colors.successDark,
   },
   deliveredSub: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
-    color: Colors.green700,
-    marginTop: 4,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
+    color: Colors.successDark,
+    marginTop: Spacing.xs,
     textAlign: 'center',
   },
   timerCard: {
@@ -438,7 +453,7 @@ const styles = StyleSheet.create({
   },
   timerLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -449,27 +464,27 @@ const styles = StyleSheet.create({
     height: 140,
     borderRadius: 70,
     borderWidth: 4,
-    borderColor: Colors.green500,
+    borderColor: Colors.brand500,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.brandSoft,
     marginBottom: Spacing.md,
   },
   timerDigits: {
-    fontSize: 34,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green900,
+    fontSize: FontSize.xxl,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand900,
   },
   timerSub: {
-    fontSize: 11,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   timerPromise: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green700,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
   },
   timelineCard: {
     backgroundColor: Colors.card,
@@ -481,7 +496,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
     marginBottom: Spacing.lg,
   },
@@ -497,46 +512,44 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.surface2,
     borderWidth: 2,
     borderColor: Colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepDotDone: {
-    borderColor: Colors.green500,
-    backgroundColor: '#EAF8F0',
+    borderColor: Colors.success,
+    backgroundColor: Colors.successSoft,
   },
   stepDotCurrent: {
-    borderColor: Colors.green700,
+    borderColor: Colors.brand700,
     borderWidth: 3,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: Colors.brandSoft,
     transform: [{ scale: 1.12 }],
     ...Shadow.card,
-  },
-  stepIcon: {
-    fontSize: 16,
   },
   timelineLine: {
     width: 2.5,
     height: 38,
     backgroundColor: Colors.line,
-    marginVertical: 3,
+    marginVertical: Spacing.xs,
   },
   timelineLineDone: {
-    backgroundColor: Colors.green500,
+    backgroundColor: Colors.success,
   },
   timelineContent: {
     flex: 1,
-    paddingTop: 2,
+    minWidth: 0,
+    paddingTop: Spacing.xxs,
     paddingBottom: Spacing.md,
     paddingLeft: Spacing.xs,
   },
   timelineContentActive: {
-    backgroundColor: '#F0FDF4',
-    borderWidth: 1.5,
-    borderColor: '#86EFAC',
-    borderRadius: 14,
+    backgroundColor: Colors.brandSoft,
+    borderWidth: 1,
+    borderColor: Colors.brandLine,
+    borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     marginBottom: Spacing.sm,
@@ -545,65 +558,68 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    gap: Spacing.sm,
   },
   stepLabel: {
+    flexShrink: 1,
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   stepLabelDone: {
     color: Colors.ink,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.medium,
   },
   stepLabelCurrent: {
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green900,
-    fontSize: FontSize.sm + 1,
+    fontFamily: Fonts.bold,
+    color: Colors.brand900,
+    fontSize: FontSize.md,
   },
   stepDesc: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   stepDescCurrent: {
     color: Colors.ink,
-    fontFamily: 'Manrope_600SemiBold',
   },
   activeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: '#DCFCE7',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    gap: Spacing.xs,
+    backgroundColor: Colors.card,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
     borderRadius: Radius.chip,
     borderWidth: 1,
-    borderColor: '#86EFAC',
+    borderColor: Colors.brandLine,
   },
   activeDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: Colors.green700,
+    backgroundColor: Colors.brand500,
   },
   activeBadgeText: {
-    fontSize: FontSize.xs - 3,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green900,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
     letterSpacing: 0.5,
   },
   doneBadge: {
-    backgroundColor: '#EAF8F0',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xxs,
+    backgroundColor: Colors.successSoft,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
     borderRadius: Radius.chip,
   },
   doneBadgeText: {
-    fontSize: FontSize.xs - 3,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.bold,
+    color: Colors.successDark,
   },
   partnerCard: {
     backgroundColor: Colors.card,
@@ -623,76 +639,78 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: Colors.infoSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  partnerAvatarText: {
-    fontSize: 24,
-  },
   partnerInfo: {
     flex: 1,
+    minWidth: 0,
   },
   partnerTitle: {
-    fontSize: 11,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
     textTransform: 'uppercase',
+    letterSpacing: 0.3,
   },
   partnerName: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   partnerPhone: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   callPartnerBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.green700,
-    paddingVertical: 10,
+    backgroundColor: Colors.brand700,
+    minHeight: TouchTarget + 4,
     borderRadius: Radius.button,
-    gap: 6,
-  },
-  callIcon: {
-    fontSize: 14,
+    gap: Spacing.sm,
   },
   callText: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#ffffff',
+    fontSize: FontSize.md,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
   },
   codCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EAF8F0',
+    backgroundColor: Colors.successSoft,
     padding: Spacing.lg,
     borderRadius: Radius.card,
     gap: Spacing.md,
     borderWidth: 1,
-    borderColor: Colors.green500,
+    borderColor: Colors.successLine,
   },
   codIcon: {
-    fontSize: 28,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   codContent: {
     flex: 1,
+    minWidth: 0,
   },
   codTitle: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
+    fontFamily: Fonts.heavy,
+    color: Colors.successDark,
   },
   codSub: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
-    color: Colors.green700,
-    marginTop: 2,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
+    color: Colors.successDark,
+    marginTop: Spacing.xxs,
   },
   detailsCard: {
     backgroundColor: Colors.card,
@@ -712,21 +730,22 @@ const styles = StyleSheet.create({
   },
   itemRowLeft: {
     flex: 1,
+    minWidth: 0,
     marginRight: Spacing.md,
   },
   itemName: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   itemUnit: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   itemQtyPrice: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   billDivider: {
@@ -737,16 +756,16 @@ const styles = StyleSheet.create({
   billRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   billLabel: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   billValue: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   billRowTotal: {
@@ -756,51 +775,54 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   billTotalLabel: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontSize: FontSize.md,
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   billTotalValue: {
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand900,
   },
   addressSnapshotBox: {
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.surface2,
     padding: Spacing.md,
     borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: Colors.line,
   },
   addressSnapshotLabel: {
-    fontSize: 10,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
     textTransform: 'uppercase',
-    marginBottom: 2,
+    letterSpacing: 0.3,
+    marginBottom: Spacing.xxs,
   },
   addressSnapshotText: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
     color: Colors.ink,
-    lineHeight: 18,
+    lineHeight: 20,
   },
   cancelWrap: {
     marginTop: Spacing.sm,
   },
   backHomeBtn: {
-    paddingVertical: 14,
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    minHeight: TouchTarget + 4,
     borderRadius: Radius.button,
-    borderWidth: 1,
-    borderColor: Colors.green700,
+    borderWidth: 1.5,
+    borderColor: Colors.brand700,
     backgroundColor: Colors.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: Spacing.sm,
   },
   backHomeBtnText: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green700,
+    fontSize: FontSize.md,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
 });

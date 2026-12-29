@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, Tabs, usePathname, useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useSession } from '../../hooks/useSession';
-import { Colors, FontSize, Spacing, Radius } from '../../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, FontSize, Fonts, Spacing, Radius } from '../../theme';
 import { listenAdminOrders } from '../../services/orders';
 import type { Order } from '../../types';
 
@@ -32,18 +33,16 @@ export default function AdminLayout() {
     PanResponder.create({
       onStartShouldSetPanResponder: () => false,
       onStartShouldSetPanResponderCapture: () => false,
+      // Bubble phase only (no capture): horizontal lists, sliders, swipe-to-confirm
+      // and bottom sheets inside a screen get the gesture first. Only a clear,
+      // mostly-horizontal swipe on empty space changes tab.
       onMoveShouldSetPanResponder: (_, gestureState) => {
         return (
-          Math.abs(gestureState.dx) > 35 &&
-          Math.abs(gestureState.dx) > Math.abs(gestureState.dy) * 2
+          Math.abs(gestureState.dx) > 60 &&
+          Math.abs(gestureState.dx) > Math.abs(gestureState.dy) * 3
         );
       },
-      onMoveShouldSetPanResponderCapture: (_, gestureState) => {
-        return (
-          Math.abs(gestureState.dx) > 35 &&
-          Math.abs(gestureState.dx) > Math.abs(gestureState.dy) * 2
-        );
-      },
+      onMoveShouldSetPanResponderCapture: () => false,
       onPanResponderRelease: (_, gestureState) => {
         const threshold = 40;
         const curTab = currentTabRef.current;
@@ -113,7 +112,7 @@ export default function AdminLayout() {
   };
 
   // ── Auth guard (strictly after all hooks) ─────────────────────────────────
-  if (isLoading) return <View style={{ flex: 1, backgroundColor: Colors.green900 }} />;
+  if (isLoading) return <View style={{ flex: 1, backgroundColor: Colors.brand900 }} />;
   if (!uid || role !== 'admin') return <Redirect href="/auth/login" />;
 
 
@@ -124,11 +123,11 @@ export default function AdminLayout() {
     <View style={{ flex: 1 }} {...panResponder.panHandlers}>
       <Tabs id="admin-tabs" screenOptions={{
         headerShown:             false,
-        tabBarActiveTintColor:   Colors.amber,
-        tabBarInactiveTintColor: 'rgba(255,255,255,0.6)',
+        tabBarActiveTintColor:   Colors.white,
+        tabBarInactiveTintColor: Colors.onBrandSoft,
         tabBarStyle: {
-          backgroundColor: Colors.green900,
-          borderTopColor: Colors.green700,
+          backgroundColor: Colors.brand900,
+          borderTopColor: Colors.brand900,
           height: tabHeight,
           paddingBottom: bottomInset,
           paddingTop: 8,
@@ -136,17 +135,17 @@ export default function AdminLayout() {
           paddingRight: Math.max(insets.right, 4),
         },
         tabBarLabelStyle: {
-          fontSize: 11,
-          fontFamily: 'Manrope_700Bold',
+          fontSize: FontSize.xxs,
+          fontFamily: Fonts.bold,
           marginTop: 2,
         },
       }}>
-        <Tabs.Screen name="alerts"    options={{ tabBarLabel: 'Dashboard', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 24 }}>📊</Text> }} />
-        <Tabs.Screen name="analytics" options={{ tabBarLabel: 'Analytics',  tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 24 }}>📈</Text> }} />
-        <Tabs.Screen name="profiles"  options={{ tabBarLabel: 'Profiles',   tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 24 }}>👥</Text> }} />
-        <Tabs.Screen name="inventory" options={{ tabBarLabel: 'Inventory',  tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 24 }}>📦</Text> }} />
-        <Tabs.Screen name="cans"      options={{ tabBarLabel: 'Cans',       tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 24 }}>💧</Text> }} />
-        <Tabs.Screen name="qr"        options={{ tabBarLabel: 'QR',         tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 24 }}>📱</Text> }} />
+        <Tabs.Screen name="alerts" options={{ tabBarLabel: 'Dashboard', tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'grid' : 'grid-outline'} size={22} color={color} /> }} />
+        <Tabs.Screen name="analytics" options={{ tabBarLabel: 'Analytics', tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'bar-chart' : 'bar-chart-outline'} size={22} color={color} /> }} />
+        <Tabs.Screen name="profiles" options={{ tabBarLabel: 'Profiles', tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'people' : 'people-outline'} size={22} color={color} /> }} />
+        <Tabs.Screen name="inventory" options={{ tabBarLabel: 'Inventory', tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'cube' : 'cube-outline'} size={22} color={color} /> }} />
+        <Tabs.Screen name="cans" options={{ tabBarLabel: 'Cans', tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'water' : 'water-outline'} size={22} color={color} /> }} />
+        <Tabs.Screen name="qr" options={{ tabBarLabel: 'QR', tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'qr-code' : 'qr-code-outline'} size={22} color={color} /> }} />
         <Tabs.Screen name="agents"    options={{ href: null }} />
         <Tabs.Screen name="offers"    options={{ href: null }} />
         <Tabs.Screen name="settings"  options={{ href: null }} />
@@ -162,14 +161,16 @@ export default function AdminLayout() {
         >
           <View style={s.overlay}>
             <View style={s.card}>
-              <Text style={s.bell}>🔔</Text>
+              <View style={s.bellCircle}>
+                <Ionicons name="notifications" size={32} color={Colors.brand700} />
+              </View>
               <Text style={s.alertTitle}>New order!</Text>
               <Text style={s.alertMsg}>
                 {newOrderAlert.orderNo ?? `Order #${newOrderAlert.id.slice(-4)}`}
                 {' — '}{newOrderAlert.customerName}
               </Text>
-              <Text style={s.alertSub}>Rs {newOrderAlert.total}</Text>
-              <TouchableOpacity style={s.btn} onPress={() => { dismiss(); router.navigate('/admin/alerts'); }}>
+              <Text style={s.alertSub}>₹{newOrderAlert.total}</Text>
+              <TouchableOpacity style={s.btn} accessibilityRole="button" onPress={() => { dismiss(); router.navigate('/admin/alerts'); }}>
                 <Text style={s.btnTxt}>View orders</Text>
               </TouchableOpacity>
             </View>
@@ -181,12 +182,12 @@ export default function AdminLayout() {
 }
 
 const s = StyleSheet.create({
-  overlay:    { flex: 1, backgroundColor: 'rgba(18,53,36,0.85)', justifyContent: 'center', alignItems: 'center', padding: Spacing.xl },
-  card:       { backgroundColor: Colors.card, borderRadius: Radius.card, padding: Spacing.xxl, width: '100%', alignItems: 'center' },
-  bell:       { fontSize: 56, marginBottom: Spacing.md },
-  alertTitle: { fontSize: FontSize.xl, fontFamily: 'Manrope_800ExtraBold', color: Colors.ink, marginBottom: Spacing.sm },
-  alertMsg:   { fontSize: FontSize.md, fontFamily: 'Manrope_600SemiBold', color: Colors.ink, textAlign: 'center' },
-  alertSub:   { fontSize: FontSize.sm, fontFamily: 'Manrope_500Medium', color: Colors.inkSoft, marginTop: 4, marginBottom: Spacing.xl },
-  btn:        { backgroundColor: Colors.amber, borderRadius: Radius.button, paddingVertical: 14, paddingHorizontal: Spacing.xl, width: '100%', alignItems: 'center' },
-  btnTxt:     { color: '#fff', fontSize: FontSize.md, fontFamily: 'Manrope_800ExtraBold' },
+  overlay:    { flex: 1, backgroundColor: Colors.overlay, justifyContent: 'center', alignItems: 'center', padding: Spacing.xl },
+  card:       { backgroundColor: Colors.card, borderRadius: Radius.card, padding: Spacing.xl, width: '100%', alignItems: 'center' },
+  bellCircle: { width: 64, height: 64, borderRadius: Radius.chip, backgroundColor: Colors.brandSoft, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
+  alertTitle: { fontSize: FontSize.lg, fontFamily: Fonts.heavy, color: Colors.ink, marginBottom: Spacing.xs },
+  alertMsg:   { fontSize: FontSize.md, fontFamily: Fonts.medium, color: Colors.ink, textAlign: 'center' },
+  alertSub:   { fontSize: FontSize.lg, fontFamily: Fonts.heavy, color: Colors.brand700, marginTop: Spacing.xs, marginBottom: Spacing.xl },
+  btn:        { backgroundColor: Colors.brand700, borderRadius: Radius.button, minHeight: 52, justifyContent: 'center', paddingHorizontal: Spacing.xl, width: '100%', alignItems: 'center' },
+  btnTxt:     { color: Colors.white, fontSize: FontSize.md, fontFamily: Fonts.bold },
 });

@@ -41,13 +41,6 @@ export function generateUPIUri(params: {
 }
 
 /**
- * Get standard rendered QR Code Image URL from UPI URI (supports offline-first caching)
- */
-export function getQRCodeImageUrl(upiUri: string, size = 320): string {
-  return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(upiUri)}`;
-}
-
-/**
  * Listen to all QR codes in real-time
  */
 export function listenQRCodes(

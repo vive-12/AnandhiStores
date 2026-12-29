@@ -4,13 +4,13 @@ import React from 'react';
 import { Redirect, Stack } from 'expo-router';
 import { View } from 'react-native';
 import { useSession } from '../../hooks/useSession';
-import { Colors } from '../../theme';
+import { Colors, Fonts, FontSize } from '../../theme';
 
 export default function AgentLayout() {
   const { uid, role, isLoading } = useSession();
 
   // Wait for session restoration before deciding
-  if (isLoading) return <View style={{ flex: 1, backgroundColor: Colors.green900 }} />;
+  if (isLoading) return <View style={{ flex: 1, backgroundColor: Colors.brand900 }} />;
   // Not an agent → redirect to login (works correctly on both iOS & Android)
   if (!uid || role !== 'agent') return <Redirect href="/auth/login" />;
 
@@ -18,10 +18,10 @@ export default function AgentLayout() {
     <Stack
       id="agent-stack"
       screenOptions={{
-        headerStyle:      { backgroundColor: Colors.green900 },
-        headerTintColor:  '#fff',
-        headerTitleStyle: { fontFamily: 'Manrope_800ExtraBold', fontSize: 18 },
-        contentStyle:     { backgroundColor: Colors.cream },
+        headerStyle:      { backgroundColor: Colors.brand900 },
+        headerTintColor:  Colors.white,
+        headerTitleStyle: { fontFamily: Fonts.heavy, fontSize: FontSize.lg },
+        contentStyle:     { backgroundColor: Colors.bg },
       }}
     />
   );

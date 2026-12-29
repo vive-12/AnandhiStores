@@ -14,11 +14,11 @@ import {
 import { db } from '../config/firebase';
 import { getISTDateKey } from './stats';
 import { normalizeSettings } from './settings';
-import { canUseSlot } from '../utils/compute';
+import { canUseSlot, computeTotals } from '../utils/compute';
 import type {
   Order, OrderStatus, OrderItem, Actor,
   AddressSnapshot, OrderSlot, OrderSource,
-  AppNotification, NotificationType, PaymentMethod,
+  AppNotification, NotificationType, PaymentMethod, Item,
 } from '../types';
 import { log } from '../utils/logger';
 import { getAdminRecipients } from './notifications';
@@ -26,6 +26,7 @@ import { getAdminRecipients } from './notifications';
 const ORDERS_COL       = 'orders';
 const COUNTERS_COL     = 'counters';
 const NOTIFICATIONS_COL = 'notifications';
+const ITEMS_COL        = 'items';
 const STATS_COL        = 'stats_daily';
 
 // ─── Status Machine ──────────────────────────────────────────────────────────
@@ -201,7 +202,45 @@ export async function createOrder(params: {
     const actorSnap = await tx.get(doc(db, 'users', params.actor.uid));
     if (!actorSnap.exists() || actorSnap.data().role !== params.actor.role || !['approved', 'active'].includes(actorSnap.data().status) || !['customer', 'admin'].includes(params.actor.role)) throw new Error('This account is not approved to create orders.');
     const settingsSnap = params.actor.role === 'customer' ? await tx.get(doc(db, 'settings', 'store')) : null;
-    if (settingsSnap && !canUseSlot(normalizeSettings(settingsSnap.exists() ? settingsSnap.data() : null), params.slot.label)) throw new Error('That delivery window changed. Choose an available window.');
+    const liveSettings = settingsSnap ? normalizeSettings(settingsSnap.exists() ? settingsSnap.data() : null) : null;
+    if (liveSettings && !canUseSlot(liveSettings, params.slot.label)) throw new Error('That delivery window changed. Choose an available window.');
+
+    // Work out the money on the order from the item lines, never from the
+    // screen's totals alone. For customer checkout, re-read every item and the
+    // store settings inside the transaction so a changed price, stock status or
+    // delivery charge cannot produce an order whose lines do not add up.
+    let orderItems: OrderItem[] = params.items;
+    let subtotal = 0;
+    let deliveryFee = params.deliveryFee;
+    if (params.type !== 'recovery') {
+      if (!params.items.length) throw new Error('Add items before placing order.');
+      if (liveSettings) {
+        const itemSnaps = await Promise.all(params.items.map(line => tx.get(doc(db, ITEMS_COL, line.itemId))));
+        const liveItems: Record<string, Item> = {};
+        orderItems = params.items.map((line, i) => {
+          const snap = itemSnaps[i];
+          const live = snap.exists() ? ({ ...snap.data(), id: line.itemId } as Item) : null;
+          if (!live || live.isDeleted || !live.inStock) throw new Error('Your cart changed. Remove unavailable items before ordering.');
+          if (!Number.isInteger(line.qty) || line.qty <= 0) throw new Error('Item quantities must be whole numbers above zero.');
+          liveItems[line.itemId] = live;
+          const price = Number(live.price);
+          return { ...line, name: live.name ?? line.name, unit: live.unit ?? line.unit, price, lineTotal: price * line.qty };
+        });
+        const live = computeTotals(params.items.map(({ itemId, qty }) => ({ itemId, qty })), liveItems, liveSettings);
+        if (!live.meetsMinimum) throw new Error(`Minimum order value is Rs ${liveSettings.minOrderValue}.`);
+        subtotal = live.subtotal;
+        deliveryFee = live.deliveryFee;
+        if (Math.abs(live.total - params.total) > 0.001) {
+          throw new Error(`Prices or delivery charge changed. Your new total is Rs ${live.total}. Please review your cart and place the order again.`);
+        }
+      } else {
+        // Admin manual order: admin chooses the delivery fee, but the subtotal
+        // always equals the sum of the item lines.
+        orderItems = params.items.map(line => ({ ...line, lineTotal: line.price * line.qty }));
+        subtotal = orderItems.reduce((sum, line) => sum + line.lineTotal, 0);
+      }
+    }
+    const total = params.type === 'recovery' ? 0 : subtotal + deliveryFee;
     const customerSnap = recoveryCustomerRef ? await tx.get(recoveryCustomerRef) : null;
     if (recoveryCustomerRef) {
       const qty = Number(params.pendingCansToCollect || 0);
@@ -225,10 +264,10 @@ export async function createOrder(params: {
       customerName:    params.customerName,
       customerPhone:   params.customerPhone,
       addressSnapshot: params.addressSnapshot,
-      items:           params.type === 'recovery' ? [] : params.items,
-      subtotal:        params.type === 'recovery' ? 0 : params.subtotal,
-      deliveryFee:     params.type === 'recovery' ? 0 : params.deliveryFee,
-      total:           params.type === 'recovery' ? 0 : params.total,
+      items:           params.type === 'recovery' ? [] : orderItems,
+      subtotal:        params.type === 'recovery' ? 0 : subtotal,
+      deliveryFee:     params.type === 'recovery' ? 0 : deliveryFee,
+      total,
       paymentMethod:   'COD',
       slot:            params.slot,
       notes:           params.notes,
@@ -259,13 +298,13 @@ export async function createOrder(params: {
       'order_placed',
       newOrderRef.id,
       `New order ${orderNo}`,
-      `${params.customerName} placed an order for Rs ${params.total}`,
+      `${params.customerName} placed an order for Rs ${total}`,
     ));
 
     log.orders.info(`Order created: ${orderNo}`, {
       orderId: newOrderRef.id,
       customer: params.customerName,
-      total: params.total,
+      total,
       type: params.type ?? 'order',
       source: params.source,
     });

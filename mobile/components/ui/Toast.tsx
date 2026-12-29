@@ -3,8 +3,9 @@
 // Usage: const { showToast } = useToast();  (from ToastProvider in root layout)
 import React, { createContext, useContext, useCallback, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Animated as RNAnimated } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors, FontSize, Radius, Spacing } from '../../theme';
+import { Colors, FontSize, Fonts, Motion, Radius, Shadow, Spacing } from '../../theme';
 
 type ToastType = 'success' | 'error' | 'info';
 
@@ -25,15 +26,15 @@ export function useToast() {
 }
 
 const COLORS: Record<ToastType, string> = {
-  success: Colors.green500,
-  error:   Colors.coral,
-  info:    Colors.green700,
+  success: Colors.successDark,
+  error:   Colors.dangerDark,
+  info:    Colors.brand900,
 };
 
-const ICONS: Record<ToastType, string> = {
-  success: '✓',
-  error:   '✕',
-  info:    'ℹ',
+const ICONS: Record<ToastType, React.ComponentProps<typeof Ionicons>['name']> = {
+  success: 'checkmark-circle',
+  error:   'alert-circle',
+  info:    'information-circle',
 };
 
 function ToastItem({ toast, onDone }: { toast: ToastMessage; onDone: (id: number) => void }) {
@@ -42,14 +43,19 @@ function ToastItem({ toast, onDone }: { toast: ToastMessage; onDone: (id: number
 
   React.useEffect(() => {
     RNAnimated.parallel([
-      RNAnimated.timing(opacity, { toValue: 1, duration: 250, useNativeDriver: true }),
-      RNAnimated.spring(translateY, { toValue: 0, useNativeDriver: true, damping: 15 }),
+      RNAnimated.timing(opacity, { toValue: 1, duration: Motion.normal, useNativeDriver: true }),
+      RNAnimated.spring(translateY, {
+        toValue: 0,
+        useNativeDriver: true,
+        damping: Motion.spring.damping,
+        stiffness: Motion.spring.stiffness,
+      }),
     ]).start();
 
     const timer = setTimeout(() => {
       RNAnimated.parallel([
-        RNAnimated.timing(opacity, { toValue: 0, duration: 200, useNativeDriver: true }),
-        RNAnimated.timing(translateY, { toValue: -20, duration: 200, useNativeDriver: true }),
+        RNAnimated.timing(opacity, { toValue: 0, duration: Motion.fast, useNativeDriver: true }),
+        RNAnimated.timing(translateY, { toValue: -20, duration: Motion.fast, useNativeDriver: true }),
       ]).start(() => onDone(toast.id));
     }, 2800);
 
@@ -59,9 +65,13 @@ function ToastItem({ toast, onDone }: { toast: ToastMessage; onDone: (id: number
   const bg = COLORS[toast.type];
 
   return (
-    <RNAnimated.View style={[styles.toast, { backgroundColor: bg, opacity, transform: [{ translateY }] }]}>
-      <Text style={styles.icon}>{ICONS[toast.type]}</Text>
-      <Text style={styles.msg} numberOfLines={2}>{toast.message}</Text>
+    <RNAnimated.View
+      style={[styles.toast, { backgroundColor: bg, opacity, transform: [{ translateY }] }]}
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+    >
+      <Ionicons name={ICONS[toast.type]} size={22} color={Colors.white} />
+      <Text style={styles.msg} numberOfLines={3}>{toast.message}</Text>
     </RNAnimated.View>
   );
 }
@@ -88,7 +98,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <View style={[styles.container, { top: insets.top + Spacing.md }]} pointerEvents="none">
+      <View style={[styles.container, { top: insets.top + Spacing.sm }]} pointerEvents="none">
         {toast ? <ToastItem key={toast.id} toast={toast} onDone={onDone} /> : null}
       </View>
     </ToastContext.Provider>
@@ -101,16 +111,25 @@ const styles = StyleSheet.create({
     left: Spacing.lg,
     right: Spacing.lg,
     zIndex: 9999,
+    elevation: 12,
     gap: Spacing.sm,
   },
   toast: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: Radius.button,
+    borderRadius: Radius.md,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
-    gap: Spacing.sm,
+    minHeight: 52,
+    gap: Spacing.md,
+    ...Shadow.elevated,
   },
-  icon: { color: '#fff', fontSize: FontSize.md, fontFamily: 'Manrope_800ExtraBold' },
-  msg: { color: '#fff', fontSize: FontSize.sm, fontFamily: 'Manrope_500Medium', flex: 1 },
+  msg: {
+    color: Colors.white,
+    fontSize: FontSize.sm,
+    lineHeight: 20,
+    fontFamily: Fonts.medium,
+    flex: 1,
+    minWidth: 0,
+  },
 });

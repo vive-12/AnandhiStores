@@ -2,7 +2,7 @@
 import React, { useCallback } from 'react';
 import { Text, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { Colors, Radius, FontSize, Spacing } from '../../theme';
+import { Colors, Radius, FontSize, Fonts, Spacing, Motion } from '../../theme';
 
 interface ChipProps {
   label: string;
@@ -17,8 +17,8 @@ export function Chip({ label, selected = false, onPress, style }: ChipProps) {
   const scale = useSharedValue(1);
   const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
-  const handlePressIn = useCallback(() => { scale.value = withSpring(0.94); }, [scale]);
-  const handlePressOut = useCallback(() => { scale.value = withSpring(1); }, [scale]);
+  const handlePressIn = useCallback(() => { scale.value = withSpring(Motion.pressScale, Motion.spring); }, [scale]);
+  const handlePressOut = useCallback(() => { scale.value = withSpring(1, Motion.spring); }, [scale]);
 
   return (
     <AnimatedTouchable
@@ -26,6 +26,9 @@ export function Chip({ label, selected = false, onPress, style }: ChipProps) {
       onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
       style={[
         styles.chip,
         selected ? styles.selected : styles.idle,
@@ -33,7 +36,7 @@ export function Chip({ label, selected = false, onPress, style }: ChipProps) {
         style,
       ]}
     >
-      <Text style={[styles.label, { color: selected ? '#fff' : Colors.inkSoft }]}>
+      <Text style={[styles.label, { color: selected ? Colors.white : Colors.ink }]}>
         {label}
       </Text>
     </AnimatedTouchable>
@@ -43,21 +46,22 @@ export function Chip({ label, selected = false, onPress, style }: ChipProps) {
 const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.xs + 2,
+    minHeight: 36,
+    justifyContent: 'center',
     borderRadius: Radius.chip,
     marginRight: Spacing.sm,
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
   idle: {
     backgroundColor: Colors.card,
     borderColor: Colors.line,
   },
   selected: {
-    backgroundColor: Colors.green700,
-    borderColor: Colors.green700,
+    backgroundColor: Colors.brand700,
+    borderColor: Colors.brand700,
   },
   label: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
   },
 });

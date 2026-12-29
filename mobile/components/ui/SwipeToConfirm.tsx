@@ -2,7 +2,8 @@
 // Swipe-right-to-confirm slider — used for "Mark Delivered".
 // Uses RNGH v2 Gesture API (compatible with Reanimated v4).
 import React, { useCallback } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
@@ -14,7 +15,7 @@ import Animated, {
   Extrapolation,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { Colors, FontSize, Radius, Spacing } from '../../theme';
+import { Colors, FontSize, Fonts, Motion, Radius, Spacing } from '../../theme';
 
 interface SwipeToConfirmProps {
   label?: string;
@@ -24,7 +25,8 @@ interface SwipeToConfirmProps {
 
 const TRACK_WIDTH = 280;
 const THUMB_SIZE = 52;
-const MAX_SWIPE = TRACK_WIDTH - THUMB_SIZE - 8;
+const TRACK_PAD = 4;
+const MAX_SWIPE = TRACK_WIDTH - THUMB_SIZE - TRACK_PAD * 2;
 const CONFIRM_THRESHOLD = MAX_SWIPE * 0.85;
 
 export function SwipeToConfirm({
@@ -53,11 +55,11 @@ export function SwipeToConfirm({
     .onEnd(() => {
       if (confirmed.value) return;
       if (x.value >= CONFIRM_THRESHOLD) {
-        x.value = withSpring(MAX_SWIPE);
+        x.value = withSpring(MAX_SWIPE, Motion.spring);
         confirmed.value = true;
         runOnJS(triggerConfirm)();
       } else {
-        x.value = withSpring(0, { damping: 14 });
+        x.value = withSpring(0, Motion.spring);
       }
     });
 
@@ -66,7 +68,7 @@ export function SwipeToConfirm({
     backgroundColor: interpolateColor(
       x.value,
       [0, MAX_SWIPE],
-      [Colors.amber, Colors.green500],
+      [Colors.brand700, Colors.success],
     ),
   }));
 
@@ -74,7 +76,7 @@ export function SwipeToConfirm({
     backgroundColor: interpolateColor(
       x.value,
       [0, MAX_SWIPE],
-      ['#E8A33D22', Colors.green500 + '33'],
+      [Colors.brandSoft, Colors.successSoft],
     ),
   }));
 
@@ -85,10 +87,10 @@ export function SwipeToConfirm({
   return (
     <View style={[styles.outer, disabled && { opacity: 0.5 }]}>
       <Animated.View style={[styles.track, trackStyle]}>
-        <Animated.Text style={[styles.label, labelOpacity]}>{label}</Animated.Text>
+        <Animated.Text style={[styles.label, labelOpacity]} numberOfLines={1}>{label}</Animated.Text>
         <GestureDetector gesture={panGesture}>
           <Animated.View style={[styles.thumb, thumbStyle]}>
-            <Text style={styles.arrow}>›</Text>
+            <Ionicons name="chevron-forward" size={28} color={Colors.white} />
           </Animated.View>
         </GestureDetector>
       </Animated.View>
@@ -100,36 +102,31 @@ const styles = StyleSheet.create({
   outer: { alignItems: 'center', paddingVertical: Spacing.sm },
   track: {
     width: TRACK_WIDTH,
-    height: THUMB_SIZE + 8,
+    height: THUMB_SIZE + TRACK_PAD * 2,
     borderRadius: Radius.chip,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingLeft: 4,
     borderWidth: 1.5,
-    borderColor: Colors.amber + '66',
+    borderColor: Colors.brandLine,
     overflow: 'hidden',
   },
   label: {
     position: 'absolute',
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.inkSoft,
-    letterSpacing: 0.3,
+    // Keep the label clear of the thumb's resting position so they never overlap.
+    left: THUMB_SIZE + TRACK_PAD + Spacing.sm,
+    right: Spacing.lg,
+    textAlign: 'center',
+    fontSize: FontSize.md,
+    fontFamily: Fonts.bold,
+    color: Colors.brand900,
   },
   thumb: {
     position: 'absolute',
-    left: 4,
+    left: TRACK_PAD,
     width: THUMB_SIZE,
     height: THUMB_SIZE,
     borderRadius: THUMB_SIZE / 2,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  arrow: {
-    color: '#fff',
-    fontSize: 28,
-    fontFamily: 'Manrope_800ExtraBold',
-    lineHeight: 32,
-    marginTop: -2,
   },
 });

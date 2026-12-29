@@ -23,7 +23,7 @@ import { useRouter } from 'expo-router';
 import RNBottomSheet from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Colors, Spacing, Radius, FontSize, Shadow } from '../../theme';
+import { Colors, Spacing, Radius, FontSize, Fonts, Shadow, TouchTarget } from '../../theme';
 import { getBannerPalette } from '../../utils/bannerPalette';
 import {
   buildItemBannerMatchMap,
@@ -33,6 +33,7 @@ import { useSession } from '../../hooks/useSession';
 import { useItems } from '../../hooks/useItems';
 import { useCart, useCartCount } from '../../hooks/useCart';
 import { useSettings } from '../../hooks/useSettings';
+import { supportPhoneFrom } from '../../hooks/useSupportPhone';
 import { useBanners, AppBanner } from '../../hooks/useBanners';
 import { useCustomerOrders } from '../../hooks/useOrders';
 import { computeTotals, isStoreOpen, storeOpenLabel, canUseSlot, isImmediateSlot } from '../../utils/compute';
@@ -72,13 +73,13 @@ const SORT_LABELS: Record<'popular' | 'price_asc' | 'price_desc' | 'offers' | 'r
 const QUICK_SORT_OPTIONS: Array<{
   id: 'popular' | 'price_asc' | 'price_desc' | 'offers' | 'recent';
   label: string;
-  icon: string;
+  icon: React.ComponentProps<typeof Ionicons>['name'];
 }> = [
-  { id: 'popular', label: 'Popular', icon: '🔥' },
-  { id: 'price_asc', label: 'Price: Low → High', icon: '💰' },
-  { id: 'price_desc', label: 'Price: High → Low', icon: '💎' },
-  { id: 'offers', label: 'Deals & Offers', icon: '🏷️' },
-  { id: 'recent', label: 'New Arrivals', icon: '✨' },
+  { id: 'popular', label: 'Popular', icon: 'flame-outline' },
+  { id: 'price_asc', label: 'Price: Low → High', icon: 'trending-up-outline' },
+  { id: 'price_desc', label: 'Price: High → Low', icon: 'trending-down-outline' },
+  { id: 'offers', label: 'Deals & Offers', icon: 'pricetag-outline' },
+  { id: 'recent', label: 'New Arrivals', icon: 'sparkles-outline' },
 ];
 
 export default function CustomerHomeScreen() {
@@ -91,6 +92,7 @@ export default function CustomerHomeScreen() {
   const { items, loading: itemsLoading, error: itemsError, refresh: refreshItems } = useItems();
   const { banners, loading: bannersLoading } = useBanners();
   const { settings, loading: settingsLoading } = useSettings();
+  const supportPhone = supportPhoneFrom(settings?.supportPhone);
   const { orders, loading: ordersLoading } = useCustomerOrders(uid);
 
   // Cart hook
@@ -316,7 +318,7 @@ export default function CustomerHomeScreen() {
       setSearchQuery('');
       setSortBy('offers');
       Haptics.selectionAsync();
-      showToast('🎉 Viewing all current Deals & Offers!', 'info');
+      showToast('Showing all current deals and offers.', 'info');
     }
   };
 
@@ -441,7 +443,7 @@ export default function CustomerHomeScreen() {
       clearCart();
       cartSheetRef.current?.close();
 
-      showToast('Order placed successfully! 🎉', 'success');
+      showToast('Order placed successfully!', 'success');
 
       // Navigate to tracking
       router.push(`/track/${newOrderId}`);
@@ -458,16 +460,17 @@ export default function CustomerHomeScreen() {
       {/* ─── Curved Top Header ────────────────────────────────────────────── */}
       <View style={[styles.header, { paddingTop: insets.top + Spacing.sm }]}>
         <View style={styles.headerTop}>
-          <View>
-            <Text style={styles.greeting}>
-              Hello, {name ? name.split(' ')[0] : 'Shopper'} 👋
+          <View style={styles.headerLeft}>
+            <Text style={styles.greeting} numberOfLines={1}>
+              Hello, {name ? name.split(' ')[0] : 'Shopper'}
             </Text>
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => router.push('/(customer)/account')}
               style={styles.addressChip}
+              hitSlop={{ top: 8, bottom: 8 }}
             >
-              <Text style={styles.addressIcon}>📍</Text>
+              <Ionicons name="location-outline" size={14} color={Colors.onBrandSoft} />
               <Text style={styles.addressText} numberOfLines={1}>
                 Delivering to Home • Tap to edit
               </Text>
@@ -479,18 +482,18 @@ export default function CustomerHomeScreen() {
 
         {/* Search Bar */}
         <View style={styles.searchBar}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Ionicons name="search-outline" size={18} color={Colors.inkMuted} style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search groceries, water cans..."
-            placeholderTextColor={Colors.inkSoft}
+            placeholderTextColor={Colors.inkMuted}
             value={searchQuery}
             onChangeText={setSearchQuery}
             clearButtonMode="while-editing"
           />
           {searchQuery.length > 0 && Platform.OS !== 'ios' && (
-            <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={8}>
-              <Text style={styles.clearSearch}>✕</Text>
+            <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={14} accessibilityLabel="Clear search">
+              <Ionicons name="close-circle" size={18} color={Colors.inkMuted} />
             </TouchableOpacity>
           )}
         </View>
@@ -523,8 +526,8 @@ export default function CustomerHomeScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={[Colors.green700]}
-            tintColor={Colors.green700}
+            colors={[Colors.brand700]}
+            tintColor={Colors.brand700}
           />
         }
       >
@@ -533,7 +536,7 @@ export default function CustomerHomeScreen() {
           {/* Store Closed Banner */}
           {!storeIsOpen && (
             <View style={styles.closedBanner}>
-              <Text style={styles.closedIcon}>⏳</Text>
+              <Ionicons name="time-outline" size={22} color={Colors.warningDark} />
               <View style={styles.closedTextWrap}>
                 <Text style={styles.closedTitle}>Instant delivery is unavailable</Text>
                 <Text style={styles.closedSub}>
@@ -551,12 +554,14 @@ export default function CustomerHomeScreen() {
               onPress={() => router.push(`/track/${activeOrder.id}`)}
             >
               <View style={styles.activeOrderLeft}>
-                <Text style={styles.activeOrderIcon}>🚴‍♂️</Text>
-                <View>
-                  <Text style={styles.activeOrderTitle}>
+                <View style={styles.activeOrderIcon}>
+                  <Ionicons name="bicycle-outline" size={22} color={Colors.brand700} />
+                </View>
+                <View style={styles.activeOrderTextWrap}>
+                  <Text style={styles.activeOrderTitle} numberOfLines={1}>
                     Order #{activeOrder.orderNo}
                   </Text>
-                  <Text style={styles.activeOrderSub}>Tap to view live tracking</Text>
+                  <Text style={styles.activeOrderSub} numberOfLines={1}>Tap to view live tracking</Text>
                 </View>
               </View>
               <StatusPill status={activeOrder.status} />
@@ -604,11 +609,13 @@ export default function CustomerHomeScreen() {
                               </Text>
                             ) : null}
                             <View style={styles.bannerTapPrompt}>
+                              <Ionicons name="flash" size={12} color={Colors.white} />
                               <Text style={styles.bannerTapText} numberOfLines={1}>
                                 {item.linkedItemName
-                                  ? `⚡ Special Offer on ${item.linkedItemName} • Tap to view & add ➔`
-                                  : '⚡ Special Offer • Tap to view deal ➔'}
+                                  ? `Special Offer on ${item.linkedItemName} • Tap to view & add`
+                                  : 'Special Offer • Tap to view deal'}
                               </Text>
+                              <Ionicons name="arrow-forward" size={12} color={Colors.white} />
                             </View>
                           </View>
 
@@ -631,7 +638,7 @@ export default function CustomerHomeScreen() {
                                 contentFit="cover"
                               />
                             ) : (
-                              <Text style={styles.bannerEmoji}>{palette.emoji}</Text>
+                              <Ionicons name={palette.icon as any} size={30} color={Colors.white} />
                             )}
                           </View>
                         </View>
@@ -692,6 +699,7 @@ export default function CustomerHomeScreen() {
             >
               <TouchableOpacity
                 style={styles.sortFilterBtn}
+                hitSlop={{ top: 4, bottom: 4 }}
                 onPress={() => {
                   Haptics.selectionAsync();
                   setShowSortModal(true);
@@ -711,6 +719,7 @@ export default function CustomerHomeScreen() {
                       styles.sortQuickChip,
                       isActive && styles.sortQuickChipActive,
                     ]}
+                    hitSlop={{ top: 4, bottom: 4 }}
                     onPress={() => {
                       Haptics.selectionAsync();
                       if (opt.id === 'offers') {
@@ -721,7 +730,7 @@ export default function CustomerHomeScreen() {
                     }}
                     activeOpacity={0.7}
                   >
-                    <Text style={styles.sortQuickChipIcon}>{opt.icon}</Text>
+                    <Ionicons name={opt.icon} size={14} color={isActive ? Colors.white : Colors.inkSoft} />
                     <Text
                       style={[
                         styles.sortQuickChipText,
@@ -734,8 +743,8 @@ export default function CustomerHomeScreen() {
                       <Ionicons
                         name="checkmark-circle"
                         size={14}
-                        color="#ffffff"
-                        style={{ marginLeft: 3 }}
+                        color={Colors.white}
+                        style={styles.sortQuickChipCheck}
                       />
                     )}
                   </TouchableOpacity>
@@ -753,7 +762,7 @@ export default function CustomerHomeScreen() {
                 <View style={styles.waBadge}>
                   <Text style={styles.waBadgeText}>QUICK ORDER</Text>
                 </View>
-                <Text style={styles.waTitle}>Have a grocery list? 📝</Text>
+                <Text style={styles.waTitle} numberOfLines={1}>Have a grocery list?</Text>
               </View>
               <Text style={styles.waSub}>
                 Send photo or voice note directly to our store
@@ -761,30 +770,30 @@ export default function CustomerHomeScreen() {
             </View>
             <View style={styles.waButtons}>
               <TouchableOpacity
-                style={[styles.waBtn, { backgroundColor: '#25D366' }]}
+                style={[styles.waBtn, { backgroundColor: Colors.whatsapp }]}
                 onPress={() =>
                   Linking.openURL(
-                    'whatsapp://send?phone=919003115101&text=Hi%20Anandhi%20Stores,%20I%20would%20like%20to%20place%20an%20order.',
+                    `whatsapp://send?phone=91${supportPhone}&text=Hi%20Anandhi%20Stores,%20I%20would%20like%20to%20place%20an%20order.`,
                   ).catch(() =>
                     Alert.alert('Error', 'WhatsApp is not installed on this device'),
                   )
                 }
                 activeOpacity={0.8}
               >
-                <Ionicons name="logo-whatsapp" size={15} color="#ffffff" />
+                <Ionicons name="logo-whatsapp" size={16} color={Colors.white} />
                 <Text style={styles.waBtnTxt}>WhatsApp</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.waBtn, { backgroundColor: Colors.green700 }]}
+                style={[styles.waBtn, { backgroundColor: Colors.brand700 }]}
                 onPress={() =>
-                  Linking.openURL('tel:9003115101').catch(() =>
+                  Linking.openURL(`tel:${supportPhone}`).catch(() =>
                     Alert.alert('Error', 'Calling not supported'),
                   )
                 }
                 activeOpacity={0.8}
               >
-                <Ionicons name="call" size={13} color="#ffffff" />
+                <Ionicons name="call" size={14} color={Colors.white} />
                 <Text style={styles.waBtnTxt}>Call</Text>
               </TouchableOpacity>
             </View>
@@ -794,17 +803,18 @@ export default function CustomerHomeScreen() {
         {/* Product Catalogue Header */}
         <View style={styles.catalogueHeader}>
           <View style={styles.catalogueHeaderLeft}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, flexWrap: 'wrap' }}>
-              <Text style={styles.catalogueTitle}>
+            <View style={styles.catalogueTitleRow}>
+              <Text style={styles.catalogueTitle} numberOfLines={1}>
                 {selectedCategory === 'All'
                   ? sortBy === 'offers'
-                    ? '🏷️ Deals & Offers'
+                    ? 'Deals & Offers'
                     : 'All Products'
                   : selectedCategory}
               </Text>
               {sortBy === 'offers' && (
                 <View style={styles.dealsActivePill}>
-                  <Text style={styles.dealsActivePillText}>⚡ Banner Offers First</Text>
+                  <Ionicons name="flash" size={11} color={Colors.warningDark} />
+                  <Text style={styles.dealsActivePillText}>Banner Offers First</Text>
                 </View>
               )}
             </View>
@@ -838,8 +848,8 @@ export default function CustomerHomeScreen() {
               }}
               activeOpacity={0.7}
             >
-              <Ionicons name="swap-vertical" size={14} color={Colors.green700} />
-              <Text style={styles.sortByBtnText}>
+              <Ionicons name="swap-vertical" size={14} color={Colors.brand700} />
+              <Text style={styles.sortByBtnText} numberOfLines={1}>
                 {SORT_LABELS[sortBy] || 'Sort'}
               </Text>
               <Ionicons name="chevron-down" size={13} color={Colors.inkSoft} />
@@ -908,7 +918,7 @@ export default function CustomerHomeScreen() {
                       {/* In-Cart Pill */}
                       {qty > 0 && (
                         <View style={styles.gridInCartIndicator}>
-                          <Ionicons name="cart" size={11} color={Colors.green700} />
+                          <Ionicons name="cart" size={12} color={Colors.brand700} />
                           <Text style={styles.gridInCartIndicatorText}>
                             {qty} in cart
                           </Text>
@@ -929,15 +939,18 @@ export default function CustomerHomeScreen() {
                           </View>
                         ) : isOffer ? (
                           <View style={styles.imgBadgeOffer}>
-                            <Text style={styles.imgBadgeText}>🔥 DEAL</Text>
+                            <Ionicons name="flame" size={11} color={Colors.white} />
+                            <Text style={styles.imgBadgeText}>DEAL</Text>
                           </View>
                         ) : isCan ? (
                           <View style={styles.imgBadgeCan}>
-                            <Text style={styles.imgBadgeText}>💧 20L</Text>
+                            <Ionicons name="water" size={11} color={Colors.white} />
+                            <Text style={styles.imgBadgeText}>20L</Text>
                           </View>
                         ) : isPopular ? (
                           <View style={styles.imgBadgePopular}>
-                            <Text style={styles.imgBadgeText}>⭐ TOP</Text>
+                            <Ionicons name="star" size={11} color={Colors.ink} />
+                            <Text style={[styles.imgBadgeText, styles.imgBadgeTextDark]}>TOP</Text>
                           </View>
                         ) : null}
                       </View>
@@ -960,7 +973,7 @@ export default function CustomerHomeScreen() {
                       {/* Price & Stepper Row */}
                       <View style={styles.gridBottomRow}>
                         <View style={styles.gridPriceWrap}>
-                          <Text style={styles.gridPrice}>₹{item.price}</Text>
+                          <Text style={styles.gridPrice} numberOfLines={1} adjustsFontSizeToFit>₹{item.price}</Text>
                         </View>
 
                         <View style={styles.gridActionWrap}>
@@ -1007,8 +1020,8 @@ export default function CustomerHomeScreen() {
                       {/* In-Cart Top Ribbon */}
                       {qty > 0 && (
                         <View style={styles.inCartIndicator}>
-                          <Ionicons name="cart" size={13} color={Colors.green700} />
-                          <Text style={styles.inCartIndicatorText}>
+                          <Ionicons name="cart" size={14} color={Colors.brand700} />
+                          <Text style={styles.inCartIndicatorText} numberOfLines={1}>
                             {qty} in cart • Subtotal ₹{item.price * qty}
                           </Text>
                         </View>
@@ -1029,15 +1042,18 @@ export default function CustomerHomeScreen() {
                             </View>
                           ) : isOffer ? (
                             <View style={styles.imgBadgeOffer}>
-                              <Text style={styles.imgBadgeText}>🔥 DEAL</Text>
+                              <Ionicons name="flame" size={11} color={Colors.white} />
+                              <Text style={styles.imgBadgeText}>DEAL</Text>
                             </View>
                           ) : isCan ? (
                             <View style={styles.imgBadgeCan}>
-                              <Text style={styles.imgBadgeText}>💧 20L</Text>
+                              <Ionicons name="water" size={11} color={Colors.white} />
+                              <Text style={styles.imgBadgeText}>20L</Text>
                             </View>
                           ) : isPopular ? (
                             <View style={styles.imgBadgePopular}>
-                              <Text style={styles.imgBadgeText}>⭐ TOP</Text>
+                              <Ionicons name="star" size={11} color={Colors.ink} />
+                              <Text style={[styles.imgBadgeText, styles.imgBadgeTextDark]}>TOP</Text>
                             </View>
                           ) : null}
                         </View>
@@ -1045,11 +1061,14 @@ export default function CustomerHomeScreen() {
                         {/* Middle: Details */}
                         <View style={styles.productInfo}>
                           <View style={styles.productMetaRow}>
-                            <Text style={styles.categoryBadge}>
+                            <Text style={styles.categoryBadge} numberOfLines={1}>
                               {item.category.toUpperCase()}
                             </Text>
                             {inStock && (
-                              <Text style={styles.deliverySpeedTag}>⚡ In Stock</Text>
+                              <View style={styles.deliverySpeedTag}>
+                                <Ionicons name="checkmark-circle" size={12} color={Colors.success} />
+                                <Text style={styles.deliverySpeedTagText}>In Stock</Text>
+                              </View>
                             )}
                           </View>
 
@@ -1067,7 +1086,7 @@ export default function CustomerHomeScreen() {
                       <View style={styles.productBottomRow}>
                         <View style={styles.productPriceWrap}>
                           <Text style={styles.productPrice}>₹{item.price}</Text>
-                          <Text style={styles.productPriceSub}>
+                          <Text style={styles.productPriceSub} numberOfLines={1}>
                             {item.unit ? ` per ${item.unit}` : ''}
                           </Text>
                         </View>
@@ -1104,7 +1123,7 @@ export default function CustomerHomeScreen() {
                 }}
                 activeOpacity={0.8}
               >
-                <ActivityIndicator size="small" color={Colors.green700} />
+                <ActivityIndicator size="small" color={Colors.brand700} />
                 <Text style={styles.loadMoreText}>
                   Loaded {displayedItems.length} of {filteredItems.length} products • Tap to show more
                 </Text>
@@ -1160,8 +1179,9 @@ export default function CustomerHomeScreen() {
                 </View>
               ) : (
                 <View style={styles.freeDeliveryUnlocked}>
+                  <Ionicons name="checkmark-circle" size={16} color={Colors.success} />
                   <Text style={styles.freeDeliveryUnlockedText}>
-                    🎉 Free delivery unlocked!
+                    Free delivery unlocked!
                   </Text>
                 </View>
               )}
@@ -1181,7 +1201,7 @@ export default function CustomerHomeScreen() {
                         transition={150}
                       />
                       <View style={styles.cartRowLeft}>
-                        <Text style={styles.cartRowName}>{item.name}</Text>
+                        <Text style={styles.cartRowName} numberOfLines={2}>{item.name}</Text>
                         <Text style={styles.cartRowUnit}>
                           {item.unit} • ₹{item.price}
                         </Text>
@@ -1213,6 +1233,7 @@ export default function CustomerHomeScreen() {
                       style={[
                         styles.slotChip,
                         selectedSlot === slot && styles.slotChipActive,
+                        !canUseSlot(defaultSettings, slot) && styles.slotChipDisabled,
                       ]}
                       disabled={!canUseSlot(defaultSettings, slot)}
                       onPress={() => setSelectedSlot(slot)}
@@ -1256,7 +1277,7 @@ export default function CustomerHomeScreen() {
                   <Text style={styles.billLabel}>Delivery Fee</Text>
                   <Text style={styles.billValue}>
                     {cartTotals.deliveryFee === 0 ? (
-                      <Text style={{ color: Colors.green500 }}>FREE</Text>
+                      <Text style={styles.billFree}>FREE</Text>
                     ) : (
                       `₹${cartTotals.deliveryFee}`
                     )}
@@ -1266,7 +1287,7 @@ export default function CustomerHomeScreen() {
                 <View style={styles.billDivider} />
 
                 <View style={styles.billRowTotal}>
-                  <Text style={styles.billTotalLabel}>To Pay (Cash on Delivery)</Text>
+                  <Text style={styles.billTotalLabel} numberOfLines={1}>To Pay (Cash on Delivery)</Text>
                   <Text style={styles.billTotalValue}>₹{cartTotals.total}</Text>
                 </View>
               </View>
@@ -1274,8 +1295,9 @@ export default function CustomerHomeScreen() {
               {/* Minimum Order Warning */}
               {!cartTotals.meetsMinimum && (
                 <View style={styles.minOrderWarning}>
+                  <Ionicons name="alert-circle-outline" size={18} color={Colors.warningDark} />
                   <Text style={styles.minOrderWarningText}>
-                    ⚠️ Minimum order amount is ₹{defaultSettings.minOrderValue}. Add
+                    Minimum order amount is ₹{defaultSettings.minOrderValue}. Add
                     more items to place order.
                   </Text>
                 </View>
@@ -1336,7 +1358,9 @@ export default function CustomerHomeScreen() {
               activeOpacity={0.7}
             >
               <View style={styles.sortOptionLeft}>
-                <Text style={styles.sortOptionIcon}>🔥</Text>
+                <View style={styles.sortOptionIcon}>
+                  <Ionicons name="flame-outline" size={20} color={Colors.brand700} />
+                </View>
                 <View style={styles.sortOptionTextWrap}>
                   <Text style={[styles.sortOptionTitle, sortBy === 'popular' && styles.sortOptionTitleActive]}>
                     Most Commonly Bought
@@ -1345,7 +1369,7 @@ export default function CustomerHomeScreen() {
                 </View>
               </View>
               {sortBy === 'popular' && (
-                <Ionicons name="checkmark-circle" size={22} color={Colors.green700} />
+                <Ionicons name="checkmark-circle" size={22} color={Colors.brand700} />
               )}
             </TouchableOpacity>
 
@@ -1359,7 +1383,9 @@ export default function CustomerHomeScreen() {
               activeOpacity={0.7}
             >
               <View style={styles.sortOptionLeft}>
-                <Text style={styles.sortOptionIcon}>💰</Text>
+                <View style={styles.sortOptionIcon}>
+                  <Ionicons name="trending-up-outline" size={20} color={Colors.brand700} />
+                </View>
                 <View style={styles.sortOptionTextWrap}>
                   <Text style={[styles.sortOptionTitle, sortBy === 'price_asc' && styles.sortOptionTitleActive]}>
                     Price: Low to High
@@ -1368,7 +1394,7 @@ export default function CustomerHomeScreen() {
                 </View>
               </View>
               {sortBy === 'price_asc' && (
-                <Ionicons name="checkmark-circle" size={22} color={Colors.green700} />
+                <Ionicons name="checkmark-circle" size={22} color={Colors.brand700} />
               )}
             </TouchableOpacity>
 
@@ -1382,7 +1408,9 @@ export default function CustomerHomeScreen() {
               activeOpacity={0.7}
             >
               <View style={styles.sortOptionLeft}>
-                <Text style={styles.sortOptionIcon}>💎</Text>
+                <View style={styles.sortOptionIcon}>
+                  <Ionicons name="trending-down-outline" size={20} color={Colors.brand700} />
+                </View>
                 <View style={styles.sortOptionTextWrap}>
                   <Text style={[styles.sortOptionTitle, sortBy === 'price_desc' && styles.sortOptionTitleActive]}>
                     Price: High to Low
@@ -1391,7 +1419,7 @@ export default function CustomerHomeScreen() {
                 </View>
               </View>
               {sortBy === 'price_desc' && (
-                <Ionicons name="checkmark-circle" size={22} color={Colors.green700} />
+                <Ionicons name="checkmark-circle" size={22} color={Colors.brand700} />
               )}
             </TouchableOpacity>
 
@@ -1407,7 +1435,9 @@ export default function CustomerHomeScreen() {
               activeOpacity={0.7}
             >
               <View style={styles.sortOptionLeft}>
-                <Text style={styles.sortOptionIcon}>🏷️</Text>
+                <View style={styles.sortOptionIcon}>
+                  <Ionicons name="pricetag-outline" size={20} color={Colors.brand700} />
+                </View>
                 <View style={styles.sortOptionTextWrap}>
                   <Text style={[styles.sortOptionTitle, sortBy === 'offers' && styles.sortOptionTitleActive]}>
                     Offers & Deals
@@ -1416,7 +1446,7 @@ export default function CustomerHomeScreen() {
                 </View>
               </View>
               {sortBy === 'offers' && (
-                <Ionicons name="checkmark-circle" size={22} color={Colors.green700} />
+                <Ionicons name="checkmark-circle" size={22} color={Colors.brand700} />
               )}
             </TouchableOpacity>
 
@@ -1430,7 +1460,9 @@ export default function CustomerHomeScreen() {
               activeOpacity={0.7}
             >
               <View style={styles.sortOptionLeft}>
-                <Text style={styles.sortOptionIcon}>✨</Text>
+                <View style={styles.sortOptionIcon}>
+                  <Ionicons name="sparkles-outline" size={20} color={Colors.brand700} />
+                </View>
                 <View style={styles.sortOptionTextWrap}>
                   <Text style={[styles.sortOptionTitle, sortBy === 'recent' && styles.sortOptionTitleActive]}>
                     Recently Added / Updated
@@ -1439,7 +1471,7 @@ export default function CustomerHomeScreen() {
                 </View>
               </View>
               {sortBy === 'recent' && (
-                <Ionicons name="checkmark-circle" size={22} color={Colors.green700} />
+                <Ionicons name="checkmark-circle" size={22} color={Colors.brand700} />
               )}
             </TouchableOpacity>
           </View>
@@ -1452,10 +1484,10 @@ export default function CustomerHomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
   header: {
-    backgroundColor: Colors.green900,
+    backgroundColor: Colors.brand900,
     paddingHorizontal: Spacing.lg,
     paddingBottom: Spacing.lg,
     borderBottomLeftRadius: Radius.card,
@@ -1466,63 +1498,53 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: Spacing.md,
     marginBottom: Spacing.md,
+  },
+  headerLeft: {
+    flex: 1,
+    minWidth: 0,
   },
   greeting: {
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#ffffff',
+    lineHeight: 26,
+    fontFamily: Fonts.heavy,
+    color: Colors.white,
   },
   addressChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 2,
-  },
-  addressIcon: {
-    fontSize: 12,
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    gap: Spacing.xs,
+    marginTop: Spacing.xxs,
   },
   addressText: {
+    flexShrink: 1,
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: 'rgba(255, 255, 255, 0.85)',
-    maxWidth: 240,
-  },
-  ordersIconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  ordersIcon: {
-    fontSize: 20,
+    fontFamily: Fonts.medium,
+    color: Colors.onBrandSoft,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
+    backgroundColor: Colors.card,
     borderRadius: Radius.button,
     paddingHorizontal: Spacing.md,
-    height: 46,
+    height: 48,
     borderWidth: 1,
     borderColor: Colors.line,
   },
   searchIcon: {
-    fontSize: 16,
     marginRight: Spacing.sm,
   },
   searchInput: {
     flex: 1,
-    fontFamily: 'Manrope_500Medium',
-    fontSize: FontSize.sm,
+    minWidth: 0,
+    height: '100%',
+    fontFamily: Fonts.regular,
+    fontSize: FontSize.md,
     color: Colors.ink,
-  },
-  clearSearch: {
-    fontSize: 14,
-    color: Colors.inkSoft,
-    padding: 4,
   },
   scroll: {
     flex: 1,
@@ -1533,61 +1555,72 @@ const styles = StyleSheet.create({
   closedBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF4E5',
+    backgroundColor: Colors.warningSoft,
     borderWidth: 1,
-    borderColor: Colors.amber,
+    borderColor: Colors.warningLine,
     borderRadius: Radius.md,
     padding: Spacing.md,
     marginBottom: Spacing.lg,
-    gap: Spacing.sm,
-  },
-  closedIcon: {
-    fontSize: 22,
+    gap: Spacing.md,
   },
   closedTextWrap: {
     flex: 1,
+    minWidth: 0,
   },
   closedTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#8A5800',
+    fontFamily: Fonts.bold,
+    color: Colors.warningDark,
   },
   closedSub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
-    color: '#8A5800',
-    marginTop: 2,
+    fontFamily: Fonts.regular,
+    color: Colors.warningDark,
+    marginTop: Spacing.xxs,
   },
   activeOrderCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: Spacing.sm,
+    minHeight: 64,
     backgroundColor: Colors.card,
     borderRadius: Radius.card,
     padding: Spacing.md,
     marginBottom: Spacing.lg,
     borderWidth: 1,
-    borderColor: Colors.line,
+    borderColor: Colors.brandLine,
     ...Shadow.card,
   },
   activeOrderLeft: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
   },
   activeOrderIcon: {
-    fontSize: 28,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Colors.brandSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  activeOrderTextWrap: {
+    flex: 1,
+    minWidth: 0,
   },
   activeOrderTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   activeOrderSub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
-    color: Colors.green700,
-    marginTop: 2,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
+    marginTop: Spacing.xxs,
   },
   bannerSection: {
     marginBottom: Spacing.lg,
@@ -1606,7 +1639,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderColor: Colors.white + '29',
   },
   bannerDecoCircleLarge: {
     position: 'absolute',
@@ -1615,7 +1648,7 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: Colors.white + '1F',
   },
   bannerDecoCircleSmall: {
     position: 'absolute',
@@ -1624,7 +1657,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: Colors.white + '14',
   },
   bannerInner: {
     flexDirection: 'row',
@@ -1635,18 +1668,19 @@ const styles = StyleSheet.create({
   },
   bannerContent: {
     flex: 1,
+    minWidth: 0,
     justifyContent: 'center',
   },
   bannerEmojiBadge: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: Colors.white + '38',
     borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.4)',
+    borderColor: Colors.white + '66',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000000',
+    shadowColor: Colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.12,
     shadowRadius: 4,
@@ -1658,129 +1692,129 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 26,
   },
-  bannerEmoji: {
-    fontSize: 26,
-  },
   bannerTitle: {
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#ffffff',
-    marginBottom: 2,
-    textShadowColor: 'rgba(0, 0, 0, 0.15)',
+    lineHeight: 26,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
+    marginBottom: Spacing.xxs,
+    textShadowColor: Colors.black + '26',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
   bannerSub: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
-    color: 'rgba(255, 255, 255, 0.95)',
-    lineHeight: 18,
+    fontFamily: Fonts.regular,
+    color: Colors.white + 'F2',
+    lineHeight: 20,
   },
   bannerTapPrompt: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
     marginTop: Spacing.sm,
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    maxWidth: '100%',
+    backgroundColor: Colors.white + '40',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.35)',
-    paddingHorizontal: 9,
-    paddingVertical: 3,
+    borderColor: Colors.white + '59',
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
     borderRadius: Radius.chip,
   },
   bannerTapText: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_700Bold',
-    color: '#ffffff',
+    flexShrink: 1,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
+    color: Colors.white,
   },
   bannerDots: {
     flexDirection: 'row',
     justifyContent: 'center',
     marginTop: Spacing.sm,
-    gap: 6,
+    gap: Spacing.xs,
   },
   dot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: Colors.line,
+    backgroundColor: Colors.lineStrong,
   },
   dotActive: {
-    backgroundColor: Colors.green700,
+    backgroundColor: Colors.brand700,
     width: 18,
   },
   stickyFilterContainer: {
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     marginHorizontal: -Spacing.lg,
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.xs,
-    paddingBottom: Spacing.xs,
+    paddingBottom: Spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: Colors.line,
     zIndex: 10,
     elevation: 3,
-    shadowColor: '#000',
+    shadowColor: Colors.brand900,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 2,
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.md,
   },
   categoriesSection: {
-    marginBottom: 6,
+    marginBottom: Spacing.sm,
   },
   categoryPillsList: {
     gap: Spacing.sm,
   },
   sortChipsSection: {
-    marginBottom: 2,
+    marginBottom: Spacing.xxs,
   },
   sortChipsList: {
-    gap: Spacing.xs,
+    gap: Spacing.sm,
     alignItems: 'center',
-    paddingVertical: 2,
+    paddingVertical: Spacing.xs,
   },
   sortFilterBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    minHeight: 36,
+    backgroundColor: Colors.card,
     borderWidth: 1,
-    borderColor: Colors.ink,
+    borderColor: Colors.lineStrong,
     borderRadius: Radius.chip,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    gap: 5,
-    marginRight: 4,
-    ...Shadow.card,
+    paddingHorizontal: Spacing.md,
+    gap: Spacing.xs,
   },
   sortFilterBtnText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   sortQuickChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.cream,
+    minHeight: 36,
+    backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.line,
     borderRadius: Radius.chip,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    gap: 4,
+    paddingHorizontal: Spacing.md,
+    gap: Spacing.xs,
   },
   sortQuickChipActive: {
-    backgroundColor: Colors.green700,
-    borderColor: Colors.green700,
+    backgroundColor: Colors.brand700,
+    borderColor: Colors.brand700,
   },
-  sortQuickChipIcon: {
-    fontSize: 13,
+  sortQuickChipCheck: {
+    marginLeft: Spacing.xxs,
   },
   sortQuickChipText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   sortQuickChipTextActive: {
-    color: '#FFFFFF',
-    fontFamily: 'Manrope_700Bold',
+    color: Colors.white,
   },
   waSection: {
     backgroundColor: Colors.card,
@@ -1799,133 +1833,148 @@ const styles = StyleSheet.create({
   },
   waTextContainer: {
     flex: 1,
+    minWidth: 0,
   },
   waTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 6,
-    marginBottom: 2,
+    gap: Spacing.xs,
+    marginBottom: Spacing.xxs,
   },
   waBadge: {
-    backgroundColor: '#E8F5E9',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
+    backgroundColor: Colors.brandSoft,
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: Spacing.xxs,
+    borderRadius: Radius.xs,
   },
   waBadgeText: {
-    fontSize: 9,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
     letterSpacing: 0.5,
   },
   waTitle: {
+    flexShrink: 1,
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   waSub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     lineHeight: 16,
   },
   waButtons: {
     flexDirection: 'row',
-    gap: 6,
+    gap: Spacing.xs,
   },
   waBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 11,
-    paddingVertical: 8,
+    minHeight: TouchTarget,
+    paddingHorizontal: Spacing.md,
     borderRadius: Radius.button,
-    gap: 4,
+    gap: Spacing.xs,
   },
   waBtnTxt: {
-    color: '#ffffff',
-    fontFamily: 'Manrope_700Bold',
+    color: Colors.white,
+    fontFamily: Fonts.bold,
     fontSize: FontSize.xs,
   },
   catalogueHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: Spacing.sm,
     marginBottom: Spacing.md,
   },
   catalogueHeaderLeft: {
     flex: 1,
+    minWidth: 0,
+  },
+  catalogueTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    flexWrap: 'wrap',
   },
   dealsActivePill: {
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xxs,
+    backgroundColor: Colors.warningSoft,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
     borderRadius: Radius.chip,
     borderWidth: 1,
-    borderColor: '#FCD34D',
+    borderColor: Colors.warningLine,
   },
   dealsActivePillText: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_700Bold',
-    color: '#B45309',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
+    color: Colors.warningDark,
   },
   catalogueTitle: {
+    flexShrink: 1,
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
+    lineHeight: 26,
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   itemCountBadge: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   catalogueHeaderRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: Spacing.sm,
   },
   viewToggleBtn: {
-    width: 36,
-    height: 34,
+    width: TouchTarget,
+    height: TouchTarget,
     borderRadius: Radius.button,
-    backgroundColor: '#ffffff',
+    backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.line,
     justifyContent: 'center',
     alignItems: 'center',
-    ...Shadow.card,
   },
   sortByBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
+    minHeight: TouchTarget,
+    maxWidth: 180,
+    backgroundColor: Colors.card,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 7,
     borderRadius: Radius.button,
     borderWidth: 1,
     borderColor: Colors.line,
-    gap: 5,
-    ...Shadow.card,
+    gap: Spacing.xs,
   },
   sortByBtnText: {
+    flexShrink: 1,
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'flex-end',
   },
   sortModalSheet: {
-    backgroundColor: '#ffffff',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: Colors.card,
+    borderTopLeftRadius: Radius.sheet,
+    borderTopRightRadius: Radius.sheet,
     padding: Spacing.xl,
     paddingBottom: Platform.OS === 'ios' ? 36 : Spacing.xl,
-    ...Shadow.card,
+    ...Shadow.elevated,
   },
   sortModalHeader: {
     flexDirection: 'row',
@@ -1937,51 +1986,60 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.line,
   },
   sortModalTitle: {
-    fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontSize: FontSize.lg,
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   sortOptionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: Spacing.sm,
+    minHeight: 64,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.md,
     marginBottom: Spacing.sm,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.line,
   },
   sortOptionRowActive: {
-    backgroundColor: '#E8F5E9',
-    borderColor: Colors.green700,
+    backgroundColor: Colors.brandSoft,
+    borderColor: Colors.brand500,
   },
   sortOptionLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
     flex: 1,
+    minWidth: 0,
   },
   sortOptionIcon: {
-    fontSize: 22,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: Colors.surface2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sortOptionTextWrap: {
     flex: 1,
+    minWidth: 0,
   },
   sortOptionTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   sortOptionTitleActive: {
-    color: Colors.green700,
+    color: Colors.brand700,
   },
   sortOptionSub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   skeletonsContainer: {
     gap: Spacing.md,
@@ -2006,32 +2064,31 @@ const styles = StyleSheet.create({
     ...Shadow.card,
   },
   gridCardInCart: {
-    borderColor: Colors.green500,
+    borderColor: Colors.brand500,
     borderWidth: 1.5,
-    backgroundColor: '#FAFCF9',
   },
   gridInCartIndicator: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E8F5E9',
+    backgroundColor: Colors.brandSoft,
     alignSelf: 'flex-start',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-    marginBottom: 6,
-    gap: 3,
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: Spacing.xxs,
+    borderRadius: Radius.xs,
+    marginBottom: Spacing.xs,
+    gap: Spacing.xs,
   },
   gridInCartIndicatorText: {
-    fontSize: 9,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
   },
   gridImgWrapper: {
     position: 'relative',
     width: '100%',
     height: 114,
     borderRadius: Radius.md,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.surface2,
     borderWidth: 1,
     borderColor: Colors.line,
     overflow: 'hidden',
@@ -2046,37 +2103,39 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xs,
   },
   gridProductName: {
-    fontSize: FontSize.xs + 1,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
     color: Colors.ink,
     lineHeight: 18,
-    marginTop: 2,
-    marginBottom: 4,
+    marginTop: Spacing.xxs,
+    marginBottom: Spacing.xs,
     minHeight: 36,
   },
   gridBottomRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Spacing.xs,
     paddingTop: Spacing.xs,
     borderTopWidth: 1,
     borderTopColor: Colors.line,
   },
   gridPriceWrap: {
     flex: 1,
+    minWidth: 0,
   },
   gridPrice: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
+    fontFamily: Fonts.heavy,
+    color: Colors.ink,
   },
   gridActionWrap: {
     alignItems: 'flex-end',
   },
   gridOutOfStockBadge: {
-    backgroundColor: 'rgba(225, 96, 74, 0.1)',
-    paddingHorizontal: 6,
-    paddingVertical: 4,
+    backgroundColor: Colors.dangerSoft,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
   },
   productCard: {
@@ -2088,9 +2147,8 @@ const styles = StyleSheet.create({
     ...Shadow.card,
   },
   productCardInCart: {
-    borderColor: Colors.green500,
+    borderColor: Colors.brand500,
     borderWidth: 1.5,
-    backgroundColor: '#FAFCF9',
   },
   productCardOutOfStock: {
     opacity: 0.6,
@@ -2098,18 +2156,20 @@ const styles = StyleSheet.create({
   inCartIndicator: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E8F5E9',
+    backgroundColor: Colors.brandSoft,
     alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    maxWidth: '100%',
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
+    borderRadius: Radius.sm,
     marginBottom: Spacing.sm,
-    gap: 5,
+    gap: Spacing.xs,
   },
   inCartIndicatorText: {
+    flexShrink: 1,
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
   },
   productMainRow: {
     flexDirection: 'row',
@@ -2121,7 +2181,7 @@ const styles = StyleSheet.create({
     width: 82,
     height: 82,
     borderRadius: Radius.md,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.surface2,
     borderWidth: 1,
     borderColor: Colors.line,
     overflow: 'hidden',
@@ -2132,36 +2192,48 @@ const styles = StyleSheet.create({
   },
   imgBadgeOffer: {
     position: 'absolute',
-    top: 4,
-    left: 4,
-    backgroundColor: '#DC2626',
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    borderRadius: 4,
+    top: Spacing.xs,
+    left: Spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xxs,
+    backgroundColor: Colors.danger,
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: Spacing.xxs,
+    borderRadius: Radius.xs,
   },
   imgBadgeCan: {
     position: 'absolute',
-    top: 4,
-    left: 4,
-    backgroundColor: '#0284C7',
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    borderRadius: 4,
+    top: Spacing.xs,
+    left: Spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xxs,
+    backgroundColor: Colors.info,
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: Spacing.xxs,
+    borderRadius: Radius.xs,
   },
   imgBadgePopular: {
     position: 'absolute',
-    top: 4,
-    left: 4,
-    backgroundColor: '#D97706',
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    borderRadius: 4,
+    top: Spacing.xs,
+    left: Spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xxs,
+    backgroundColor: Colors.warning,
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: Spacing.xxs,
+    borderRadius: Radius.xs,
   },
   imgBadgeText: {
-    fontSize: 9,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#FFFFFF',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
     letterSpacing: 0.3,
+  },
+  imgBadgeTextDark: {
+    color: Colors.ink,
   },
   imgBadgeSoldOut: {
     position: 'absolute',
@@ -2169,142 +2241,157 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: Colors.black + '99',
     alignItems: 'center',
     justifyContent: 'center',
   },
   imgBadgeSoldOutText: {
-    fontSize: 10,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#FFFFFF',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
     letterSpacing: 0.5,
   },
   productInfo: {
     flex: 1,
+    minWidth: 0,
     justifyContent: 'space-between',
   },
   productMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 2,
+    gap: Spacing.sm,
+    marginBottom: Spacing.xxs,
   },
   categoryBadge: {
-    fontSize: 10,
-    fontFamily: 'Manrope_700Bold',
+    flexShrink: 1,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
     letterSpacing: 0.5,
   },
   deliverySpeedTag: {
-    fontSize: 10,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xxs,
+  },
+  deliverySpeedTagText: {
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
+    color: Colors.successDark,
   },
   productName: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
-    lineHeight: 20,
-    marginBottom: 4,
+    lineHeight: 22,
+    marginBottom: Spacing.xs,
   },
   unitBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: Colors.cream,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: Colors.line,
+    backgroundColor: Colors.surface2,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
+    borderRadius: Radius.xs,
   },
   unitBadgeText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   productBottomRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Spacing.sm,
     paddingTop: Spacing.sm,
     borderTopWidth: 1,
     borderTopColor: Colors.line,
   },
   productPriceWrap: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'baseline',
-    gap: 4,
+    gap: Spacing.xs,
   },
   productPrice: {
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
+    fontFamily: Fonts.heavy,
+    color: Colors.ink,
   },
   productPriceSub: {
+    flexShrink: 1,
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   productActionWrap: {
     alignItems: 'flex-end',
   },
   outOfStockBadge: {
-    backgroundColor: 'rgba(225, 96, 74, 0.1)',
+    backgroundColor: Colors.dangerSoft,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
   },
   outOfStockText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.coral,
+    fontFamily: Fonts.medium,
+    color: Colors.dangerDark,
   },
   loadMoreBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: TouchTarget + 4,
     backgroundColor: Colors.card,
     borderRadius: Radius.button,
-    paddingVertical: 14,
+    paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
     borderWidth: 1,
     borderColor: Colors.line,
-    marginTop: Spacing.xs,
-    gap: 8,
-    ...Shadow.card,
+    marginTop: Spacing.md,
+    gap: Spacing.sm,
   },
   loadMoreText: {
+    flexShrink: 1,
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
+    textAlign: 'center',
   },
   sheetContent: {
     padding: Spacing.lg,
   },
   freeDeliveryBanner: {
-    backgroundColor: '#EAF8F0',
+    backgroundColor: Colors.brandSoft,
     padding: Spacing.md,
     borderRadius: Radius.md,
     marginBottom: Spacing.lg,
   },
   freeDeliveryText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green700,
-    marginBottom: 6,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
+    marginBottom: Spacing.sm,
     textAlign: 'center',
   },
   progressBar: {
     height: 6,
-    backgroundColor: Colors.line,
+    backgroundColor: Colors.brandLine,
     borderRadius: 3,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    backgroundColor: Colors.green500,
+    backgroundColor: Colors.brand500,
   },
   freeDeliveryUnlocked: {
-    backgroundColor: '#EAF8F0',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: Spacing.xs,
+    backgroundColor: Colors.successSoft,
     padding: Spacing.sm,
     borderRadius: Radius.md,
     marginBottom: Spacing.lg,
@@ -2312,8 +2399,8 @@ const styles = StyleSheet.create({
   },
   freeDeliveryUnlockedText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
+    fontFamily: Fonts.bold,
+    color: Colors.successDark,
   },
   cartItemsList: {
     gap: Spacing.md,
@@ -2323,7 +2410,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: Spacing.xs,
+    paddingTop: Spacing.xs,
     borderBottomWidth: 1,
     borderBottomColor: Colors.line,
     paddingBottom: Spacing.sm,
@@ -2332,34 +2419,35 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: Radius.sm,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.surface2,
     borderWidth: 1,
     borderColor: Colors.line,
     marginRight: Spacing.sm,
   },
   cartRowLeft: {
     flex: 1,
-    marginRight: Spacing.md,
+    minWidth: 0,
+    marginRight: Spacing.sm,
   },
   cartRowName: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   cartRowUnit: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   cartRowRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.md,
+    gap: Spacing.sm,
   },
   cartRowTotal: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
     minWidth: 50,
     textAlign: 'right',
@@ -2369,43 +2457,49 @@ const styles = StyleSheet.create({
   },
   sheetSectionTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
     marginBottom: Spacing.sm,
   },
   slotChip: {
+    minHeight: TouchTarget,
+    justifyContent: 'center',
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
     borderRadius: Radius.button,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.line,
     marginRight: Spacing.sm,
   },
   slotChipActive: {
-    backgroundColor: Colors.green700,
-    borderColor: Colors.green700,
+    backgroundColor: Colors.brand700,
+    borderColor: Colors.brand700,
+  },
+  slotChipDisabled: {
+    opacity: 0.45,
   },
   slotChipText: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   slotChipTextActive: {
-    color: '#ffffff',
+    color: Colors.white,
   },
   notesInput: {
-    backgroundColor: Colors.cream,
+    minHeight: TouchTarget + 4,
+    backgroundColor: Colors.card,
     borderWidth: 1,
-    borderColor: Colors.line,
+    borderColor: Colors.lineStrong,
     borderRadius: Radius.button,
-    padding: Spacing.md,
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_500Medium',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    fontSize: FontSize.md,
+    fontFamily: Fonts.regular,
     color: Colors.ink,
   },
   billCard: {
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.surface2,
     borderRadius: Radius.md,
     padding: Spacing.md,
     marginBottom: Spacing.lg,
@@ -2414,24 +2508,28 @@ const styles = StyleSheet.create({
   },
   billTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
     marginBottom: Spacing.sm,
   },
   billRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 6,
+    marginBottom: Spacing.xs,
   },
   billLabel: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   billValue: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
     color: Colors.ink,
+  },
+  billFree: {
+    color: Colors.successDark,
+    fontFamily: Fonts.bold,
   },
   billDivider: {
     height: 1,
@@ -2442,28 +2540,36 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Spacing.sm,
   },
   billTotalLabel: {
+    flexShrink: 1,
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   billTotalValue: {
-    fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
+    fontSize: FontSize.lg,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand900,
   },
   minOrderWarning: {
-    backgroundColor: '#FFF4E5',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    backgroundColor: Colors.warningSoft,
+    borderWidth: 1,
+    borderColor: Colors.warningLine,
     padding: Spacing.md,
     borderRadius: Radius.sm,
     marginBottom: Spacing.md,
   },
   minOrderWarningText: {
+    flex: 1,
+    minWidth: 0,
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#8A5800',
-    textAlign: 'center',
+    fontFamily: Fonts.medium,
+    color: Colors.warningDark,
   },
   checkoutBtnWrap: {
     marginTop: Spacing.sm,

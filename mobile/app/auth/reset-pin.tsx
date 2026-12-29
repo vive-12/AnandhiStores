@@ -10,7 +10,7 @@ import { useSession } from '../../hooks/useSession';
 import { changePin, loginWithPhone } from '../../services/auth';
 import { isValidPin } from '../../utils/compute';
 import { AccountSupport } from '../../components/ui/AccountSupport';
-import { Colors, FontSize, Spacing, Radius } from '../../theme';
+import { Colors, FontSize, Spacing, Radius, Fonts } from '../../theme';
 
 export default function ResetPinScreen() {
   const router = useRouter();
@@ -66,7 +66,7 @@ export default function ResetPinScreen() {
           <TextInput
             style={styles.input}
             placeholder="• • • •"
-            placeholderTextColor={Colors.inkSoft}
+            placeholderTextColor={Colors.inkMuted}
             keyboardType="number-pad"
             secureTextEntry
             maxLength={4}
@@ -80,7 +80,7 @@ export default function ResetPinScreen() {
           <TextInput
             style={[styles.input, newPinErr ? styles.inputErr : null]}
             placeholder="• • • •"
-            placeholderTextColor={Colors.inkSoft}
+            placeholderTextColor={Colors.inkMuted}
             keyboardType="number-pad"
             secureTextEntry
             maxLength={4}
@@ -95,7 +95,7 @@ export default function ResetPinScreen() {
           <TextInput
             style={[styles.input, confErr ? styles.inputErr : null]}
             placeholder="• • • •"
-            placeholderTextColor={Colors.inkSoft}
+            placeholderTextColor={Colors.inkMuted}
             keyboardType="number-pad"
             secureTextEntry
             maxLength={4}
@@ -122,17 +122,17 @@ export default function ResetPinScreen() {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: Colors.cream },
+  flex: { flex: 1, backgroundColor: Colors.bg },
   container: { flex: 1, padding: Spacing.xl, justifyContent: 'center' },
-  title: { fontSize: FontSize.xl, fontFamily: 'Manrope_800ExtraBold', color: Colors.green900, marginBottom: 4 },
-  subtitle: { fontSize: FontSize.sm, fontFamily: 'Manrope_500Medium', color: Colors.inkSoft, marginBottom: Spacing.xxl },
+  title: { fontSize: FontSize.xl, fontFamily: Fonts.heavy, color: Colors.brand900, lineHeight: 32, marginBottom: Spacing.xs },
+  subtitle: { fontSize: FontSize.sm, fontFamily: Fonts.regular, color: Colors.inkSoft, marginBottom: Spacing.xxl },
   field: { marginBottom: Spacing.lg },
-  label: { fontSize: FontSize.sm, fontFamily: 'Manrope_600SemiBold', color: Colors.ink, marginBottom: Spacing.xs },
+  label: { fontSize: FontSize.sm, fontFamily: Fonts.medium, color: Colors.ink, marginBottom: Spacing.xs },
   input: {
-    height: 52, borderWidth: 1.5, borderColor: Colors.line, borderRadius: Radius.button,
-    paddingHorizontal: Spacing.lg, fontSize: FontSize.md, fontFamily: 'Manrope_500Medium',
+    height: 52, borderWidth: 1.5, borderColor: Colors.lineStrong, borderRadius: Radius.button,
+    paddingHorizontal: Spacing.lg, fontSize: FontSize.md, fontFamily: Fonts.regular,
     color: Colors.ink, backgroundColor: Colors.card, letterSpacing: 8,
   },
-  inputErr: { borderColor: Colors.coral },
-  errTxt: { fontSize: FontSize.xs, color: Colors.coral, fontFamily: 'Manrope_500Medium', marginTop: 4 },
+  inputErr: { borderColor: Colors.danger, backgroundColor: Colors.dangerSoft },
+  errTxt: { fontSize: FontSize.xs, color: Colors.dangerDark, fontFamily: Fonts.regular, marginTop: Spacing.xs },
 });

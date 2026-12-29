@@ -7,8 +7,10 @@ import RNBottomSheet, {
   BottomSheetBackdrop,
   BottomSheetScrollView,
   BottomSheetBackdropProps,
+  useBottomSheetSpringConfigs,
 } from '@gorhom/bottom-sheet';
-import { Colors, Radius, Spacing, FontSize } from '../../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Radius, Spacing, FontSize, Fonts, Motion, TouchTarget } from '../../theme';
 
 interface BottomSheetProps {
   title?: string;
@@ -21,6 +23,11 @@ export const BottomSheet = forwardRef<RNBottomSheet, BottomSheetProps>(
   ({ title, snapPoints = ['50%', '90%'], children, onClose }, ref) => {
     const [isOpen, setIsOpen] = useState(false);
     const innerRef = useRef<RNBottomSheet>(null);
+    const animationConfigs = useBottomSheetSpringConfigs({
+      damping: Motion.spring.damping,
+      stiffness: Motion.spring.stiffness,
+      overshootClamping: true,
+    });
 
     useImperativeHandle(
       ref,
@@ -82,6 +89,7 @@ export const BottomSheet = forwardRef<RNBottomSheet, BottomSheetProps>(
         ref={innerRef}
         index={0}
         snapPoints={snapPoints}
+        animationConfigs={animationConfigs}
         enablePanDownToClose
         backdropComponent={renderBackdrop}
         handleIndicatorStyle={styles.handle}
@@ -91,9 +99,15 @@ export const BottomSheet = forwardRef<RNBottomSheet, BottomSheetProps>(
         <BottomSheetScrollView contentContainerStyle={styles.content}>
           {title ? (
             <View style={styles.header}>
-              <Text style={styles.title}>{title}</Text>
-              <TouchableOpacity onPress={handleClose} hitSlop={12}>
-                <Text style={styles.closeBtn}>✕</Text>
+              <Text style={styles.title} numberOfLines={2}>{title}</Text>
+              <TouchableOpacity
+                onPress={handleClose}
+                hitSlop={8}
+                style={styles.closeBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Close"
+              >
+                <Ionicons name="close" size={22} color={Colors.inkSoft} />
               </TouchableOpacity>
             </View>
           ) : null}
@@ -109,13 +123,13 @@ BottomSheet.displayName = 'BottomSheet';
 const styles = StyleSheet.create({
   handle: {
     backgroundColor: Colors.line,
-    width: 36,
+    width: 40,
     height: 4,
   },
   background: {
     backgroundColor: Colors.card,
-    borderTopLeftRadius: Radius.card,
-    borderTopRightRadius: Radius.card,
+    borderTopLeftRadius: Radius.sheet,
+    borderTopRightRadius: Radius.sheet,
   },
   content: {
     paddingHorizontal: Spacing.lg,
@@ -125,18 +139,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: Spacing.lg,
+    gap: Spacing.md,
+    paddingVertical: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: Colors.line,
     marginBottom: Spacing.lg,
   },
   title: {
+    flex: 1,
+    minWidth: 0,
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
+    lineHeight: 26,
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   closeBtn: {
-    fontSize: FontSize.md,
-    color: Colors.inkSoft,
+    width: TouchTarget,
+    height: TouchTarget,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.surface2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

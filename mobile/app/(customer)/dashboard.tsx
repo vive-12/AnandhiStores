@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, View, Text, StyleSheet, TouchableOpacity, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, FontSize, Radius, Spacing } from '../../theme';
+import { Colors, Fonts, FontSize, Radius, Spacing, TouchTarget } from '../../theme';
 import { useSession } from '../../hooks/useSession';
 import { useCustomerOrders } from '../../hooks/useOrders';
 import { useItems } from '../../hooks/useItems';
@@ -141,9 +141,9 @@ export default function CustomerDashboardScreen() {
         <ScrollView
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.green700} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.brand700} />}
         >
-          <Text style={{ color: Colors.inkSoft }}>Based on the most recent loaded purchases, not a complete annual statement. Empty-can collections are excluded.</Text>
+          <Text style={styles.intro}>Based on the most recent loaded purchases, not a complete annual statement. Empty-can collections are excluded.</Text>
           <View style={styles.rangeRow}>
             {(['week', 'month', 'year'] as Range[]).map(value => (
               <TouchableOpacity key={value} onPress={() => setRange(value)} style={[styles.rangeChip, range === value && styles.rangeChipActive]}>
@@ -157,7 +157,7 @@ export default function CustomerDashboardScreen() {
           ) : (
             <>
               <View style={styles.hero}>
-                <View style={styles.heroIcon}><Ionicons name="wallet-outline" size={22} color={Colors.green700} /></View>
+                <View style={styles.heroIcon}><Ionicons name="wallet-outline" size={22} color={Colors.brand700} /></View>
                 <Text style={styles.eyebrow}>{range === 'week' ? 'RECENT SPEND · 7 DAYS' : range === 'month' ? 'RECENT SPEND · THIS MONTH' : 'RECENT SPEND · THIS YEAR'}</Text>
                 <Text style={styles.total}>₹{report.total.toLocaleString('en-IN')}</Text>
                 <Text style={styles.heroFoot}>{report.orders} delivered {report.orders === 1 ? 'order' : 'orders'}</Text>
@@ -165,8 +165,8 @@ export default function CustomerDashboardScreen() {
 
               <Card style={styles.card}>
                 <View style={styles.sectionHeader}>
-                  <View><Text style={styles.sectionTitle}>Spending trend</Text><Text style={styles.sectionHint}>{range === 'week' ? 'Daily, last 7 days' : range === 'month' ? 'Daily, this month' : 'Monthly, this year'}</Text></View>
-                  <Ionicons name="bar-chart-outline" size={21} color={Colors.green700} />
+                  <View style={styles.sectionHeaderText}><Text style={styles.sectionTitle}>Spending trend</Text><Text style={styles.sectionHint}>{range === 'week' ? 'Daily, last 7 days' : range === 'month' ? 'Daily, this month' : 'Monthly, this year'}</Text></View>
+                  <Ionicons name="bar-chart-outline" size={21} color={Colors.brand700} />
                 </View>
                 <View style={styles.chart}>
                   {report.bars.map(bar => (
@@ -181,7 +181,7 @@ export default function CustomerDashboardScreen() {
               </Card>
 
               <Card style={styles.card}>
-                <View style={styles.sectionHeader}><View><Text style={styles.sectionTitle}>Where your money goes</Text><Text style={styles.sectionHint}>Spend by grocery category</Text></View><Ionicons name="pie-chart-outline" size={21} color={Colors.green700} /></View>
+                <View style={styles.sectionHeader}><View style={styles.sectionHeaderText}><Text style={styles.sectionTitle}>Where your money goes</Text><Text style={styles.sectionHint}>Spend by grocery category</Text></View><Ionicons name="pie-chart-outline" size={21} color={Colors.brand700} /></View>
                 {report.categoryRows.length === 0 ? <Text style={styles.muted}>No item breakdown available yet.</Text> : report.categoryRows.slice(0, 5).map(row => (
                   <View key={row.name} style={styles.categoryRow}>
                     <View style={styles.categoryTop}><Text style={styles.rowName}>{row.name}</Text><Text style={styles.rowAmount}>₹{row.spend.toLocaleString('en-IN')}</Text></View>
@@ -191,7 +191,7 @@ export default function CustomerDashboardScreen() {
               </Card>
 
               <Card style={styles.card}>
-                <View style={styles.sectionHeader}><View><Text style={styles.sectionTitle}>Your top products</Text><Text style={styles.sectionHint}>Ranked by spend in this period</Text></View><Ionicons name="sparkles-outline" size={21} color={Colors.green700} /></View>
+                <View style={styles.sectionHeader}><View style={styles.sectionHeaderText}><Text style={styles.sectionTitle}>Your top products</Text><Text style={styles.sectionHint}>Ranked by spend in this period</Text></View><Ionicons name="sparkles-outline" size={21} color={Colors.brand700} /></View>
                 {report.productRows.length === 0 ? <Text style={styles.muted}>No delivered products in this period.</Text> : report.productRows.map((product, index) => (
                   <View key={product.id} style={styles.productRow}>
                     <View style={styles.rank}><Text style={styles.rankText}>{index + 1}</Text></View>
@@ -210,37 +210,39 @@ export default function CustomerDashboardScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.cream },
+  container: { flex: 1, backgroundColor: Colors.bg },
   content: { padding: Spacing.lg, paddingBottom: 110, gap: Spacing.md },
+  intro: { color: Colors.inkSoft, fontSize: FontSize.sm, lineHeight: 20, fontFamily: Fonts.regular },
   rangeRow: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.xs },
-  rangeChip: { flex: 1, paddingVertical: 11, borderRadius: Radius.chip, backgroundColor: Colors.card, alignItems: 'center', borderWidth: 1, borderColor: Colors.line },
-  rangeChipActive: { backgroundColor: Colors.green900, borderColor: Colors.green900 },
-  rangeText: { color: Colors.inkSoft, fontSize: FontSize.xs, fontFamily: 'Manrope_700Bold' },
-  rangeTextActive: { color: '#fff' },
-  hero: { padding: Spacing.xl, backgroundColor: '#E8F5E9', borderRadius: Radius.card, alignItems: 'center', borderWidth: 1, borderColor: '#C7E8CC' },
-  heroIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
-  eyebrow: { color: Colors.green700, fontSize: 10, letterSpacing: 1, fontFamily: 'Manrope_800ExtraBold' },
-  total: { color: Colors.green900, fontSize: 34, fontFamily: 'Manrope_800ExtraBold', marginTop: 4 },
-  heroFoot: { color: Colors.inkSoft, fontSize: FontSize.xs, fontFamily: 'Manrope_600SemiBold', marginTop: 2 },
+  rangeChip: { flex: 1, minHeight: TouchTarget, paddingHorizontal: Spacing.sm, borderRadius: Radius.chip, backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: Colors.line },
+  rangeChipActive: { backgroundColor: Colors.brand700, borderColor: Colors.brand700 },
+  rangeText: { color: Colors.inkSoft, fontSize: FontSize.sm, fontFamily: Fonts.medium },
+  rangeTextActive: { color: Colors.white },
+  hero: { padding: Spacing.xl, backgroundColor: Colors.brandSoft, borderRadius: Radius.card, alignItems: 'center', borderWidth: 1, borderColor: Colors.brandLine },
+  heroIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
+  eyebrow: { color: Colors.brand700, fontSize: FontSize.xxs, letterSpacing: 1, fontFamily: Fonts.bold },
+  total: { color: Colors.brand900, fontSize: FontSize.xxl, lineHeight: 38, fontFamily: Fonts.heavy, marginTop: Spacing.xs },
+  heroFoot: { color: Colors.inkSoft, fontSize: FontSize.xs, fontFamily: Fonts.regular, marginTop: Spacing.xxs },
   card: { padding: Spacing.lg },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg },
-  sectionTitle: { color: Colors.ink, fontSize: FontSize.md, fontFamily: 'Manrope_800ExtraBold' },
-  sectionHint: { color: Colors.inkSoft, fontSize: 11, fontFamily: 'Manrope_500Medium', marginTop: 2 },
-  chart: { height: 142, flexDirection: 'row', alignItems: 'stretch', gap: 5 },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.lg },
+  sectionHeaderText: { flex: 1, minWidth: 0 },
+  sectionTitle: { color: Colors.ink, fontSize: FontSize.md, fontFamily: Fonts.bold },
+  sectionHint: { color: Colors.inkSoft, fontSize: FontSize.xs, fontFamily: Fonts.regular, marginTop: Spacing.xxs },
+  chart: { height: 142, flexDirection: 'row', alignItems: 'stretch', gap: Spacing.xs },
   barColumn: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
-  barTrack: { height: 112, width: '100%', justifyContent: 'flex-end', backgroundColor: '#F2F5F1', borderRadius: 7, overflow: 'hidden' },
-  bar: { width: '100%', minHeight: 0, backgroundColor: Colors.green500, borderRadius: 7 },
-  barLabel: { height: 20, marginTop: 7, color: Colors.inkSoft, fontSize: 9, fontFamily: 'Manrope_600SemiBold' },
+  barTrack: { height: 112, width: '100%', justifyContent: 'flex-end', backgroundColor: Colors.surface2, borderRadius: Radius.sm, overflow: 'hidden' },
+  bar: { width: '100%', minHeight: 0, backgroundColor: Colors.brand500, borderRadius: Radius.sm },
+  barLabel: { height: 20, marginTop: Spacing.sm, color: Colors.inkSoft, fontSize: FontSize.xxs, fontFamily: Fonts.medium },
   categoryRow: { marginBottom: Spacing.md },
-  categoryTop: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-  rowName: { flex: 1, color: Colors.ink, fontSize: FontSize.sm, fontFamily: 'Manrope_700Bold' },
-  rowAmount: { color: Colors.green900, fontSize: FontSize.sm, fontFamily: 'Manrope_800ExtraBold' },
-  progressTrack: { height: 7, borderRadius: 4, backgroundColor: '#EEF1EC', overflow: 'hidden' },
-  progressFill: { height: '100%', borderRadius: 4, backgroundColor: Colors.green500 },
-  productRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: 10, borderTopWidth: 1, borderTopColor: Colors.line },
-  rank: { height: 30, width: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E8F5E9' },
-  rankText: { color: Colors.green700, fontFamily: 'Manrope_800ExtraBold' },
-  productInfo: { flex: 1 },
-  muted: { color: Colors.inkSoft, fontSize: FontSize.sm, fontFamily: 'Manrope_500Medium' },
-  disclaimer: { textAlign: 'center', color: Colors.inkSoft, fontSize: 10, lineHeight: 15, paddingHorizontal: Spacing.md },
+  categoryTop: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.sm, marginBottom: Spacing.xs },
+  rowName: { flex: 1, minWidth: 0, color: Colors.ink, fontSize: FontSize.sm, fontFamily: Fonts.medium },
+  rowAmount: { color: Colors.brand900, fontSize: FontSize.sm, fontFamily: Fonts.heavy },
+  progressTrack: { height: 8, borderRadius: Radius.xs, backgroundColor: Colors.surface2, overflow: 'hidden' },
+  progressFill: { height: '100%', borderRadius: Radius.xs, backgroundColor: Colors.brand500 },
+  productRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md, borderTopWidth: 1, borderTopColor: Colors.line },
+  rank: { height: 30, width: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.brandSoft },
+  rankText: { color: Colors.brand700, fontSize: FontSize.sm, fontFamily: Fonts.bold },
+  productInfo: { flex: 1, minWidth: 0 },
+  muted: { color: Colors.inkSoft, fontSize: FontSize.sm, fontFamily: Fonts.regular },
+  disclaimer: { textAlign: 'center', color: Colors.inkSoft, fontSize: FontSize.xxs, lineHeight: 16, fontFamily: Fonts.regular, paddingHorizontal: Spacing.md },
 });

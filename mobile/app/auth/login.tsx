@@ -7,6 +7,7 @@ import {
   KeyboardAvoidingView, ScrollView, Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../../components/ui/Button';
 import { useToast } from '../../components/ui/Toast';
 import { useSession } from '../../hooks/useSession';
@@ -14,7 +15,7 @@ import { loginWithPhone, prepareDevelopmentAccounts } from '../../services/auth'
 import { getDemoCredentials } from '../../config/demoCredentials';
 import { isValidPhone, isValidPin, normalisePhone } from '../../utils/compute';
 import { AccountSupport } from '../../components/ui/AccountSupport';
-import { Colors, FontSize, Spacing, Radius } from '../../theme';
+import { Colors, FontSize, Spacing, Radius, Fonts, TouchTarget, Shadow } from '../../theme';
 
 export default function LoginScreen() {
   const router          = useRouter();
@@ -62,7 +63,9 @@ export default function LoginScreen() {
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.emoji}>🛒</Text>
+          <View style={styles.logoCircle}>
+            <Ionicons name="storefront" size={36} color={Colors.white} />
+          </View>
           <Text style={styles.title}>Anandhi Stores</Text>
           <Text style={styles.subtitle}>Sign in to your account</Text>
         </View>
@@ -74,7 +77,7 @@ export default function LoginScreen() {
             style={[styles.input, phoneErr ? styles.inputErr : null]}
             testID="login-phone"
             placeholder="9xxxxxxxxx"
-            placeholderTextColor={Colors.inkSoft}
+            placeholderTextColor={Colors.inkMuted}
             keyboardType="phone-pad"
             maxLength={10}
             value={phone}
@@ -93,7 +96,7 @@ export default function LoginScreen() {
             style={[styles.input, pinErr ? styles.inputErr : null]}
             testID="login-pin"
             placeholder="• • • •"
-            placeholderTextColor={Colors.inkSoft}
+            placeholderTextColor={Colors.inkMuted}
             keyboardType="number-pad"
             secureTextEntry
             maxLength={4}
@@ -156,36 +159,36 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  flex:       { flex: 1, backgroundColor: Colors.cream },
+  flex:       { flex: 1, backgroundColor: Colors.bg },
   container:  { flexGrow: 1, padding: Spacing.xl, justifyContent: 'center' },
   header:     { alignItems: 'center', marginBottom: Spacing.xl },
-  emoji:      { fontSize: 52, marginBottom: Spacing.sm },
-  title:      { fontSize: FontSize.xl, fontFamily: 'Manrope_800ExtraBold', color: Colors.green900 },
-  subtitle:   { fontSize: FontSize.sm, fontFamily: 'Manrope_500Medium', color: Colors.inkSoft, marginTop: 4 },
+  logoCircle: { width: 72, height: 72, borderRadius: Radius.card, backgroundColor: Colors.brand700, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md, ...Shadow.elevated },
+  title:      { fontSize: FontSize.xl, lineHeight: 32, fontFamily: Fonts.heavy, color: Colors.brand900, textAlign: 'center' },
+  subtitle:   { fontSize: FontSize.sm, fontFamily: Fonts.regular, color: Colors.inkSoft, marginTop: Spacing.xs, textAlign: 'center' },
   field:      { marginBottom: Spacing.lg },
-  label:      { fontSize: FontSize.sm, fontFamily: 'Manrope_600SemiBold', color: Colors.ink, marginBottom: Spacing.xs },
+  label:      { fontSize: FontSize.sm, fontFamily: Fonts.medium, color: Colors.ink, marginBottom: Spacing.xs },
   input: {
     height: 52,
     borderWidth: 1.5,
-    borderColor: Colors.line,
+    borderColor: Colors.lineStrong,
     borderRadius: Radius.button,
     paddingHorizontal: Spacing.lg,
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.ink,
     backgroundColor: Colors.card,
   },
-  inputErr:   { borderColor: Colors.coral },
-  errTxt:     { fontSize: FontSize.xs, fontFamily: 'Manrope_500Medium', color: Colors.coral, marginTop: 4 },
-  adminLink:  { marginTop: Spacing.lg, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  adminLinkTxt: { fontSize: FontSize.sm, fontFamily: 'Manrope_600SemiBold', color: Colors.green700 },
-  link:       { marginTop: Spacing.sm, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  linkTxt:    { fontSize: FontSize.sm, fontFamily: 'Manrope_500Medium', color: Colors.inkSoft },
-  linkBold:   { fontFamily: 'Manrope_600SemiBold', color: Colors.green700 },
-  demoBox:    { marginTop: Spacing.lg, padding: Spacing.md, borderRadius: Radius.button, backgroundColor: '#EAF3ED', borderWidth: 1, borderColor: Colors.line },
-  demoTitle:  { fontSize: FontSize.sm, fontFamily: 'Manrope_600SemiBold', color: Colors.green900 },
-  demoHint:   { fontSize: FontSize.xs, fontFamily: 'Manrope_500Medium', color: Colors.inkSoft, marginTop: 3, marginBottom: Spacing.xs },
-  demoRow:    { paddingVertical: Spacing.sm, borderTopWidth: 1, borderTopColor: Colors.line },
-  demoRole:   { fontSize: FontSize.sm, fontFamily: 'Manrope_600SemiBold', color: Colors.green700 },
-  demoCredentials: { fontSize: FontSize.xs, fontFamily: 'Manrope_500Medium', color: Colors.ink, marginTop: 2 },
+  inputErr:   { borderColor: Colors.danger, backgroundColor: Colors.dangerSoft },
+  errTxt:     { fontSize: FontSize.xs, fontFamily: Fonts.regular, color: Colors.dangerDark, marginTop: Spacing.xs },
+  adminLink:  { marginTop: Spacing.lg, minHeight: TouchTarget, alignItems: 'center', justifyContent: 'center' },
+  adminLinkTxt: { fontSize: FontSize.sm, fontFamily: Fonts.medium, color: Colors.brand700 },
+  link:       { marginTop: Spacing.sm, minHeight: TouchTarget, alignItems: 'center', justifyContent: 'center' },
+  linkTxt:    { fontSize: FontSize.sm, fontFamily: Fonts.regular, color: Colors.inkSoft },
+  linkBold:   { fontFamily: Fonts.bold, color: Colors.brand700 },
+  demoBox:    { marginTop: Spacing.lg, padding: Spacing.md, borderRadius: Radius.button, backgroundColor: Colors.brandSoft, borderWidth: 1, borderColor: Colors.brandLine, gap: Spacing.xs },
+  demoTitle:  { fontSize: FontSize.sm, fontFamily: Fonts.bold, color: Colors.brand900 },
+  demoHint:   { fontSize: FontSize.xs, fontFamily: Fonts.regular, color: Colors.inkSoft, marginTop: Spacing.xxs, marginBottom: Spacing.xs },
+  demoRow:    { minHeight: TouchTarget, justifyContent: 'center', paddingVertical: Spacing.sm, borderTopWidth: 1, borderTopColor: Colors.brandLine },
+  demoRole:   { fontSize: FontSize.sm, fontFamily: Fonts.medium, color: Colors.brand700 },
+  demoCredentials: { fontSize: FontSize.xs, fontFamily: Fonts.regular, color: Colors.ink, marginTop: Spacing.xxs },
 });

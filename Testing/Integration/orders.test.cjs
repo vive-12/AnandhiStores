@@ -38,6 +38,8 @@ async function main() {
   store.set(key('users', agentA.uid), { role: 'agent', status: 'approved', isOnline: true, activeOrderCount: 0 });
   store.set(key('users', agentB.uid), { role: 'agent', status: 'approved', isOnline: true, activeOrderCount: 0 });
   store.set(key('settings', 'store'), { minOrderValue: 99, deliveryFee: 20, freeDeliveryAbove: 299, openTime: '07:00', closeTime: '21:00', isStoreOpenOverride: true, instantDeliveryEnabled: true, slots: ['5 min', 'Evening'], agentFeePerDelivery: 25 });
+  store.set(key('items', 'water-can'), { name: '20L Water Can', category: 'Water', unit: 'can', isWaterCan: true, price: 40, inStock: true, isDeleted: false, sortOrder: 1 });
+  store.set(key('items', 'rice'), { name: 'Rice', category: 'Grocery', unit: 'bag', price: 100, inStock: true, isDeleted: false, sortOrder: 2 });
   console.log('1. Place order: order + sequence + admin notification, no sales/can mutations');
   const beforePlace = dump();
   const orderId = await createOrder(base);
@@ -104,11 +106,11 @@ async function main() {
   check(JSON.stringify(beforeDuplicate) === JSON.stringify(dump()), 'stale transition produces no database diff');
 
   console.log('\n5. Concurrent duplicate taps and bounded role-based listeners');
-  const raceId = await createOrder({ ...base, items: [], subtotal: 200, total: 220 });
+  const raceId = await createOrder(base);
   let raceOrder = await getOrder(raceId);
   await assignAgent({ orderId: raceId, order: raceOrder, agent: { ...agentA, phone: '9000000002' }, agentFee: 25, customerId: customer.uid, adminUid: admin.uid, oldAgentUid: null });
   raceOrder = await getOrder(raceId);
-  await transitionOrder({ orderId: raceId, order: raceOrder, toStatus: 'out_for_delivery', actor: agentA, adminUid: admin.uid });
+  await transitionOrder({ orderId: raceId, order: raceOrder, toStatus: 'out_for_delivery', actor: agentA, adminUid: admin.uid, checkedItems: { 0: true, 1: true } });
   raceOrder = await getOrder(raceId);
   const beforeRace = dump();
   const raceResults = await Promise.allSettled([
@@ -152,7 +154,7 @@ async function main() {
   let openOrder = await getOrder(recoveryId);
   check(openOrder.status === 'delivered', 'completed recovery is no longer open for reassignment');
   await expectReject(assignAgent({ orderId: recoveryId, order: openOrder, agent: { ...agentA, phone: '9000000002' }, agentFee: 0, customerId: customer.uid, adminUid: admin.uid, oldAgentUid: agentB.uid }), 'completed recovery cannot be reassigned');
-  const cancelId = await createOrder({ ...base, items: [], subtotal: 0, deliveryFee: 0, total: 0 });
+  const cancelId = await createOrder(base);
   const cancelBefore = dump();
   await transitionOrder({ orderId: cancelId, order: await getOrder(cancelId), toStatus: 'cancelled', actor: customer, cancelReason: 'Changed my mind', adminUid: admin.uid });
   const cancelled = await getOrder(cancelId);

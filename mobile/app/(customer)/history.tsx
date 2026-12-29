@@ -10,7 +10,8 @@ import {
   RefreshControl,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Colors, Spacing, Radius, FontSize, Shadow } from '../../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Spacing, Radius, FontSize, Fonts, Shadow, TouchTarget } from '../../theme';
 import { useSession } from '../../hooks/useSession';
 import { useCustomerOrders } from '../../hooks/useOrders';
 import { useCart } from '../../hooks/useCart';
@@ -76,7 +77,7 @@ export default function OrderHistoryScreen() {
       addedCount += item.qty;
     }
 
-    showToast(`Added ${addedCount} items from order ${order.orderNo} to cart! 🛒`, 'success');
+    showToast(`Added ${addedCount} items from order ${order.orderNo} to cart.`, 'success');
 
     // Navigate to Home to review cart
     router.push('/(customer)');
@@ -145,12 +146,12 @@ export default function OrderHistoryScreen() {
           <RefreshControl
             refreshing={loading}
             onRefresh={onRefresh}
-            colors={[Colors.green700]}
-            tintColor={Colors.green700}
+            colors={[Colors.brand700]}
+            tintColor={Colors.brand700}
           />
         }
       >
-        <View style={{ flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.md }}><Button label="Purchases" onPress={() => setView('purchases')} /><Button label="Empty cans" variant="secondary" onPress={() => setView('recovery')} /></View>
+        <View style={styles.segmentRow}><Button label="Purchases" variant={view === 'purchases' ? 'primary' : 'secondary'} style={styles.segmentBtn} onPress={() => setView('purchases')} /><Button label="Empty cans" variant={view === 'recovery' ? 'primary' : 'secondary'} style={styles.segmentBtn} onPress={() => setView('recovery')} /></View>
         {view === 'recovery' && <RecoveryList orders={orders} balance={user?.pendingCans} />}
         {error && <ErrorState message="Could not load order history." onRetry={refresh} />}
         {/* Loading Skeletons */}
@@ -172,7 +173,7 @@ export default function OrderHistoryScreen() {
           />
         )}
 
-        <Button label="Load older completed history" variant="secondary" onPress={loadMore} />
+        <Button label="Load older completed history" variant="ghost" style={styles.loadMoreBtn} onPress={loadMore} />
         {/* Orders List */}
         {!loading && view === 'purchases' && purchases.length > 0 && (
           <View style={styles.ordersList}>
@@ -187,8 +188,8 @@ export default function OrderHistoryScreen() {
                 <View key={order.id} style={styles.orderCard}>
                   {/* Card Header: Order No + Date + Status */}
                   <View style={styles.cardHeader}>
-                    <View>
-                      <Text style={styles.orderNo}>Order #{order.orderNo}</Text>
+                    <View style={styles.cardHeaderText}>
+                      <Text style={styles.orderNo} numberOfLines={1}>Order #{order.orderNo}</Text>
                       <Text style={styles.orderDate}>{formatDate(order)}</Text>
                     </View>
                     <StatusPill status={order.status} />
@@ -237,8 +238,8 @@ export default function OrderHistoryScreen() {
                   {/* Partner Info if Assigned */}
                   {order.agentName && (
                     <View style={styles.agentBox}>
-                      <Text style={styles.agentIcon}>🚴‍♂️</Text>
-                      <Text style={styles.agentText}>
+                      <Ionicons name="bicycle-outline" size={16} color={Colors.infoDark} />
+                      <Text style={styles.agentText} numberOfLines={1}>
                         Delivery partner: <Text style={styles.agentName}>{order.agentName}</Text>
                       </Text>
                     </View>
@@ -260,9 +261,10 @@ export default function OrderHistoryScreen() {
                       style={[styles.actionBtn, styles.trackBtn]}
                       onPress={() => router.push(`/track/${order.id}`)}
                     >
-                      <Text style={styles.trackBtnText}>
-                        {isActive ? 'Live Tracking ➔' : 'View Details'}
+                      <Text style={styles.trackBtnText} numberOfLines={1}>
+                        {isActive ? 'Live Tracking' : 'View Details'}
                       </Text>
+                      {isActive && <Ionicons name="arrow-forward" size={14} color={Colors.white} />}
                     </TouchableOpacity>
 
                     {/* Reorder Button */}
@@ -270,7 +272,8 @@ export default function OrderHistoryScreen() {
                       style={[styles.actionBtn, styles.reorderBtn]}
                       onPress={() => handleReorder(order)}
                     >
-                      <Text style={styles.reorderBtnText}>Reorder 🔄</Text>
+                      <Ionicons name="refresh" size={14} color={Colors.brand700} />
+                      <Text style={styles.reorderBtnText} numberOfLines={1}>Reorder</Text>
                     </TouchableOpacity>
 
                     {/* Cancel Button (Placed only) */}
@@ -280,7 +283,7 @@ export default function OrderHistoryScreen() {
                         disabled={isThisCancelling}
                         onPress={() => handleCancelOrder(order)}
                       >
-                        <Text style={styles.cancelBtnText}>
+                        <Text style={styles.cancelBtnText} numberOfLines={1}>
                           {isThisCancelling ? 'Cancelling...' : 'Cancel'}
                         </Text>
                       </TouchableOpacity>
@@ -299,7 +302,7 @@ export default function OrderHistoryScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
   scroll: {
     flex: 1,
@@ -307,6 +310,20 @@ const styles = StyleSheet.create({
   content: {
     padding: Spacing.lg,
     paddingBottom: Spacing.xxl,
+  },
+  segmentRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  segmentBtn: {
+    flex: 1,
+    height: TouchTarget,
+    paddingHorizontal: Spacing.md,
+  },
+  loadMoreBtn: {
+    height: TouchTarget,
+    marginVertical: Spacing.md,
   },
   skeletonsContainer: {
     gap: Spacing.md,
@@ -326,17 +343,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    gap: Spacing.sm,
+  },
+  cardHeaderText: {
+    flex: 1,
+    minWidth: 0,
   },
   orderNo: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   orderDate: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   divider: {
     height: 1,
@@ -344,7 +366,7 @@ const styles = StyleSheet.create({
     marginVertical: Spacing.md,
   },
   itemsBox: {
-    gap: 6,
+    gap: Spacing.xs,
     marginBottom: Spacing.md,
   },
   itemRow: {
@@ -353,81 +375,83 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   itemName: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
     color: Colors.ink,
     flex: 1,
+    minWidth: 0,
     marginRight: Spacing.md,
   },
   itemQtyPrice: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   metaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.surface2,
     padding: Spacing.md,
     borderRadius: Radius.sm,
     marginBottom: Spacing.md,
   },
   metaLeft: {
     flex: 1,
+    minWidth: 0,
     marginRight: Spacing.md,
   },
   metaLabel: {
-    fontSize: 10,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
     textTransform: 'uppercase',
+    letterSpacing: 0.3,
   },
   metaValue: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
     color: Colors.ink,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   metaRight: {
     alignItems: 'flex-end',
   },
   metaTotal: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
-    marginTop: 2,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand900,
+    marginTop: Spacing.xxs,
   },
   agentBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#EFF6FF',
+    gap: Spacing.sm,
+    backgroundColor: Colors.infoSoft,
     padding: Spacing.sm,
     borderRadius: Radius.sm,
     marginBottom: Spacing.md,
   },
-  agentIcon: {
-    fontSize: 14,
-  },
   agentText: {
+    flex: 1,
+    minWidth: 0,
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
-    color: '#1D4ED8',
+    fontFamily: Fonts.regular,
+    color: Colors.infoDark,
   },
   agentName: {
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
   },
   cancelBox: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.dangerSoft,
     padding: Spacing.sm,
     borderRadius: Radius.sm,
     marginBottom: Spacing.md,
   },
   cancelText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
-    color: Colors.coral,
+    fontFamily: Fonts.regular,
+    color: Colors.dangerDark,
   },
   actionsRow: {
     flexDirection: 'row',
@@ -435,38 +459,44 @@ const styles = StyleSheet.create({
   },
   actionBtn: {
     flex: 1,
-    paddingVertical: 10,
+    minHeight: TouchTarget,
+    paddingHorizontal: Spacing.sm,
     borderRadius: Radius.button,
+    flexDirection: 'row',
+    gap: Spacing.xs,
     alignItems: 'center',
     justifyContent: 'center',
   },
   trackBtn: {
-    backgroundColor: Colors.green700,
+    backgroundColor: Colors.brand700,
   },
   trackBtnText: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#ffffff',
+    flexShrink: 1,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
   },
   reorderBtn: {
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.brandSoft,
     borderWidth: 1,
-    borderColor: Colors.green700,
+    borderColor: Colors.brandLine,
   },
   reorderBtnText: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green700,
+    flexShrink: 1,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
   cancelBtn: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.dangerSoft,
     borderWidth: 1,
-    borderColor: Colors.coral,
+    borderColor: Colors.dangerLine,
     flex: 0.8,
   },
   cancelBtnText: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.coral,
+    flexShrink: 1,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
+    color: Colors.dangerDark,
   },
 });

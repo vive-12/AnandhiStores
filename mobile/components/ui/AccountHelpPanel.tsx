@@ -4,7 +4,7 @@ import { listenAccountHelp, clearPinFailures, AccountHelp } from '../../services
 import { findUserByPhone } from '../../services/users';
 import { adminResetPin } from '../../services/auth';
 import { Button } from './Button';
-import { Colors, Spacing, FontSize } from '../../theme';
+import { Colors, Spacing, FontSize, Fonts, Radius, TouchTarget } from '../../theme';
 export function AccountHelpPanel() {
   const [rows, setRows] = useState<AccountHelp[]>([]);
   const [error, setError] = useState('');
@@ -25,11 +25,11 @@ export function AccountHelpPanel() {
     finally { setBusy(false); }
   };
   return <ScrollView style={{ maxHeight: 260 }} contentContainerStyle={{ padding: Spacing.md, gap: Spacing.sm }}>
-    <Text style={{ color: Colors.ink, fontSize: FontSize.md }}>PIN help requests ({rows.length})</Text>
-    {error ? <Text style={{ color: Colors.coral }}>{error}</Text> : null}
-    {rows.length === 0 && <Text style={{ color: Colors.inkSoft }}>No unresolved requests.</Text>}
-    {rows.map(row => <View key={row.id} style={{ gap: Spacing.sm, paddingVertical: Spacing.sm }}>
-      <Text style={{ color: Colors.ink }}>{row.name || row.phone} · {row.phone} · {row.attempts} attempts · {row.context === 'login' ? 'Sign-in' : 'Change PIN'}</Text>
+    <Text style={{ color: Colors.ink, fontSize: FontSize.md, fontFamily: Fonts.bold }}>PIN help requests ({rows.length})</Text>
+    {error ? <Text style={{ color: Colors.dangerDark, fontFamily: Fonts.regular, fontSize: FontSize.sm }}>{error}</Text> : null}
+    {rows.length === 0 && <Text style={{ color: Colors.inkSoft, fontFamily: Fonts.regular, fontSize: FontSize.sm }}>No unresolved requests.</Text>}
+    {rows.map(row => <View key={row.id} style={{ gap: Spacing.sm, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: Colors.line }}>
+      <Text style={{ color: Colors.ink, fontFamily: Fonts.regular, fontSize: FontSize.sm, lineHeight: 20 }}>{row.name || row.phone} · {row.phone} · {row.attempts} attempts · {row.context === 'login' ? 'Sign-in' : 'Change PIN'}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
         <Button label="Call" onPress={() => { Linking.openURL('tel:+91' + row.phone).catch(() => {}); }} />
         <Button label="Set temporary PIN" onPress={() => { setSelected(row.phone); setPin(''); }} />
@@ -37,8 +37,8 @@ export function AccountHelpPanel() {
       </View>
     </View>)}
     {selected && <View style={{ gap: Spacing.sm }}>
-      <Text style={{ color: Colors.ink }}>Temporary PIN for {selected}. Share it directly; their orders remain linked.</Text>
-      <TextInput accessibilityLabel="Temporary PIN" secureTextEntry maxLength={4} keyboardType="number-pad" value={pin} onChangeText={setPin} style={{ borderWidth: 1, borderColor: Colors.line, padding: Spacing.md, color: Colors.ink }} />
+      <Text style={{ color: Colors.ink, fontFamily: Fonts.regular, fontSize: FontSize.sm, lineHeight: 20 }}>Temporary PIN for {selected}. Share it directly; their orders remain linked.</Text>
+      <TextInput accessibilityLabel="Temporary PIN" secureTextEntry maxLength={4} keyboardType="number-pad" value={pin} onChangeText={setPin} style={{ borderWidth: 1, borderColor: Colors.lineStrong, borderRadius: Radius.md, backgroundColor: Colors.card, minHeight: TouchTarget, paddingHorizontal: Spacing.md, color: Colors.ink, fontFamily: Fonts.medium, fontSize: FontSize.md }} placeholderTextColor={Colors.inkMuted} />
       <Button label="Reset PIN" loading={busy} disabled={pin.length !== 4 || busy} onPress={reset} />
     </View>}
   </ScrollView>;

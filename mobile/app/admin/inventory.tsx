@@ -21,7 +21,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { preparePhoto } from '../../services/photos';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { Colors, Spacing, Radius, FontSize, Shadow, StatusColors } from '../../theme';
+import { Colors, Spacing, Radius, FontSize, Shadow, StatusColors, Fonts, TouchTarget } from '../../theme';
 import { useItems } from '../../hooks/useItems';
 import {
   createItem,
@@ -162,11 +162,11 @@ export default function InventoryScreen() {
       'Product Photo',
       'Choose an option for the product image:',
       [
-        { text: '📷 Take Photo', onPress: () => pickImage(true) },
-        { text: '🖼️ Choose from Gallery', onPress: () => pickImage(false) },
+        { text: 'Take Photo', onPress: () => pickImage(true) },
+        { text: 'Choose from Gallery', onPress: () => pickImage(false) },
         imageUrl
           ? {
-              text: '✕ Revert to Auto-Preset',
+              text: 'Revert to Auto-Preset',
               style: 'destructive',
               onPress: () => {
                 setImageUrl(null);
@@ -268,7 +268,7 @@ export default function InventoryScreen() {
           setName('');
           setPrice('');
           setImageUrl(null);
-          setSuccessBanner(`✓ "${trimmedName}" saved! Enter next product.`);
+          setSuccessBanner(`"${trimmedName}" saved. Enter the next product.`);
           showToast(`"${trimmedName}" saved! Enter next product.`, 'success');
           setTimeout(() => {
             nameInputRef.current?.focus();
@@ -296,12 +296,12 @@ export default function InventoryScreen() {
           transition={200}
         />
         <View style={s.itemInfo}>
-          <Text style={s.itemName}>{item.name}</Text>
+          <Text style={s.itemName} numberOfLines={2}>{item.name}</Text>
           <View style={s.itemMetaRow}>
             <View style={s.categoryBadge}>
-              <Text style={s.categoryBadgeTxt}>{item.category}</Text>
+              <Text style={s.categoryBadgeTxt} numberOfLines={1}>{item.category}</Text>
             </View>
-            <Text style={s.unitTxt}>per {item.unit}</Text>
+            <Text style={s.unitTxt} numberOfLines={1}>per {item.unit}</Text>
           </View>
           <Text style={s.priceTxt}>₹{item.price}</Text>
         </View>
@@ -319,8 +319,8 @@ export default function InventoryScreen() {
           <Switch
             value={item.inStock}
             onValueChange={() => handleToggleStock(item)}
-            trackColor={{ false: Colors.line, true: Colors.green500 }}
-            thumbColor="#FFFFFF"
+            trackColor={{ false: Colors.line, true: Colors.brand500 }}
+            thumbColor={Colors.white}
           />
         </View>
       </View>
@@ -329,20 +329,22 @@ export default function InventoryScreen() {
       <View style={s.cardFooter}>
         <TouchableOpacity
           style={s.footerBtn}
+          hitSlop={{ top: 4, bottom: 4 }}
           onPress={() => openEdit(item)}
           activeOpacity={0.7}
         >
-          <Ionicons name="create-outline" size={15} color={Colors.green700} />
+          <Ionicons name="create-outline" size={15} color={Colors.brand700} />
           <Text style={s.footerBtnTxt}>Edit Item</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[s.footerBtn, { borderColor: Colors.coral }]}
+          style={[s.footerBtn, { borderColor: Colors.dangerLine, backgroundColor: Colors.dangerSoft }]}
+          hitSlop={{ top: 4, bottom: 4 }}
           onPress={() => handleDelete(item)}
           activeOpacity={0.7}
         >
-          <Ionicons name="trash-outline" size={15} color={Colors.coral} />
-          <Text style={[s.footerBtnTxt, { color: Colors.coral }]}>Remove</Text>
+          <Ionicons name="trash-outline" size={15} color={Colors.danger} />
+          <Text style={[s.footerBtnTxt, { color: Colors.danger }]}>Remove</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -372,7 +374,7 @@ export default function InventoryScreen() {
           <Ionicons
             name="cube-outline"
             size={16}
-            color={activeSection === 'products' ? Colors.green700 : Colors.inkSoft}
+            color={activeSection === 'products' ? Colors.brand700 : Colors.inkSoft}
           />
           <Text
             style={[
@@ -395,7 +397,7 @@ export default function InventoryScreen() {
           <Ionicons
             name="pricetag-outline"
             size={16}
-            color={activeSection === 'offers' ? Colors.green700 : Colors.inkSoft}
+            color={activeSection === 'offers' ? Colors.brand700 : Colors.inkSoft}
           />
           <Text
             style={[
@@ -436,7 +438,7 @@ export default function InventoryScreen() {
               }}
               activeOpacity={0.7}
             >
-              <Text style={[s.summaryVal, { color: Colors.green700 }]}>
+              <Text style={[s.summaryVal, { color: Colors.successDark }]}>
                 {summary.inStockCount}
               </Text>
               <Text style={s.summaryLabel}>In Stock</Text>
@@ -452,11 +454,11 @@ export default function InventoryScreen() {
               }}
               activeOpacity={0.7}
             >
-              <Text style={[s.summaryVal, { color: Colors.coral }]}>
+              <Text style={[s.summaryVal, { color: Colors.danger }]}>
                 {summary.outOfStockCount}
               </Text>
-              <Text style={[s.summaryLabel, summary.outOfStockCount > 0 && { color: Colors.coral, fontFamily: 'Manrope_700Bold' }]}>
-                {summary.outOfStockCount > 0 ? 'Out of Stock ⚠️' : 'Out of Stock'}
+              <Text style={[s.summaryLabel, summary.outOfStockCount > 0 && { color: Colors.danger, fontFamily: Fonts.bold }]}>
+                Out of Stock
               </Text>
             </TouchableOpacity>
           </View>
@@ -464,23 +466,28 @@ export default function InventoryScreen() {
           {/* Search & Add Action Bar */}
           <View style={s.actionBar}>
             <View style={s.searchWrap}>
-              <Ionicons name="search" size={16} color={Colors.inkSoft} style={{ marginRight: 6 }} />
+              <Ionicons name="search" size={16} color={Colors.inkSoft} style={{ marginRight: Spacing.xs }} />
               <TextInput
                 style={s.searchInput}
                 placeholder="Search items..."
-                placeholderTextColor={Colors.inkSoft}
+                placeholderTextColor={Colors.inkMuted}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
               />
               {searchQuery ? (
-                <TouchableOpacity onPress={() => setSearchQuery('')}>
+                <TouchableOpacity
+                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear search"
+                  onPress={() => setSearchQuery('')}
+                >
                   <Ionicons name="close-circle" size={16} color={Colors.inkSoft} />
                 </TouchableOpacity>
               ) : null}
             </View>
 
             <TouchableOpacity style={s.addBtn} onPress={openAdd} activeOpacity={0.8}>
-              <Ionicons name="add" size={18} color="#FFFFFF" />
+              <Ionicons name="add" size={18} color={Colors.white} />
               <Text style={s.addBtnTxt}>Add Item</Text>
             </TouchableOpacity>
           </View>
@@ -489,19 +496,26 @@ export default function InventoryScreen() {
           <View style={s.stockFilterRow}>
             <TouchableOpacity
               style={[s.stockChip, stockFilter === 'all' && s.stockChipActiveAll]}
+              hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => {
                 Haptics.selectionAsync();
                 setStockFilter('all');
               }}
               activeOpacity={0.7}
             >
+              <Ionicons
+                name="grid-outline"
+                size={13}
+                color={stockFilter === 'all' ? Colors.white : Colors.inkSoft}
+              />
               <Text style={[s.stockChipTxt, stockFilter === 'all' && s.stockChipTxtActiveAll]}>
-                📦 All ({summary.total})
+                All ({summary.total})
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={[s.stockChip, stockFilter === 'in_stock' && s.stockChipActiveIn]}
+              hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => {
                 Haptics.selectionAsync();
                 setStockFilter('in_stock');
@@ -511,7 +525,7 @@ export default function InventoryScreen() {
               <Ionicons
                 name="checkmark-circle"
                 size={13}
-                color={stockFilter === 'in_stock' ? '#FFFFFF' : Colors.green700}
+                color={stockFilter === 'in_stock' ? Colors.white : Colors.success}
               />
               <Text style={[s.stockChipTxt, stockFilter === 'in_stock' && s.stockChipTxtActiveIn]}>
                 In Stock ({summary.inStockCount})
@@ -520,6 +534,7 @@ export default function InventoryScreen() {
 
             <TouchableOpacity
               style={[s.stockChip, stockFilter === 'out_of_stock' && s.stockChipActiveOut]}
+              hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => {
                 Haptics.selectionAsync();
                 setStockFilter('out_of_stock');
@@ -529,7 +544,7 @@ export default function InventoryScreen() {
               <Ionicons
                 name="alert-circle"
                 size={13}
-                color={stockFilter === 'out_of_stock' ? '#FFFFFF' : Colors.coral}
+                color={stockFilter === 'out_of_stock' ? Colors.white : Colors.danger}
               />
               <Text style={[s.stockChipTxt, stockFilter === 'out_of_stock' && s.stockChipTxtActiveOut]}>
                 Out of Stock ({summary.outOfStockCount})
@@ -540,7 +555,7 @@ export default function InventoryScreen() {
           {/* Refill Prompt Banner when viewing Out of Stock */}
           {stockFilter === 'out_of_stock' && (
             <View style={s.refillBanner}>
-              <Ionicons name="refresh-circle" size={20} color="#B45309" />
+              <Ionicons name="refresh-circle" size={20} color={Colors.warningDark} />
               <View style={{ flex: 1 }}>
                 <Text style={s.refillBannerTitle}>
                   {summary.outOfStockCount > 0
@@ -569,6 +584,7 @@ export default function InventoryScreen() {
                   <TouchableOpacity
                     key={cat}
                     style={[s.categoryChip, isSelected && s.categoryChipActive]}
+                    hitSlop={{ top: 4, bottom: 4 }}
                     onPress={() => {
                       Haptics.selectionAsync();
                       setSelectedCategory(cat);
@@ -608,14 +624,14 @@ export default function InventoryScreen() {
             <RefreshControl
               refreshing={loading}
               onRefresh={refresh}
-              tintColor={Colors.green700}
+              tintColor={Colors.brand700}
             />
           }
           ListEmptyComponent={
             <EmptyState
               title={
                 stockFilter === 'out_of_stock'
-                  ? 'All Items In Stock! 🎉'
+                  ? 'All Items In Stock!'
                   : 'No Items Found'
               }
               subtitle={
@@ -655,10 +671,10 @@ export default function InventoryScreen() {
           <View style={s.modalContent}>
             {/* Top Modal Header with Quick Action Buttons */}
             <View style={s.modalHeader}>
-              <TouchableOpacity onPress={() => setModalVisible(false)} style={s.headerCancelBtn}>
+              <TouchableOpacity onPress={() => setModalVisible(false)} style={s.headerCancelBtn} hitSlop={{ top: 4, bottom: 4 }}>
                 <Text style={s.headerCancelTxt}>{editingItem ? 'Cancel' : 'Close'}</Text>
               </TouchableOpacity>
-              <Text style={s.modalTitle}>
+              <Text style={s.modalTitle} numberOfLines={1}>
                 {editingItem ? 'Edit Product' : 'Add Product'}
               </Text>
               <TouchableOpacity
@@ -667,7 +683,7 @@ export default function InventoryScreen() {
                 style={s.headerSaveBtn}
                 activeOpacity={0.8}
               >
-                <Text style={s.headerSaveTxt}>
+                <Text style={s.headerSaveTxt} numberOfLines={1}>
                   {saving ? 'Saving...' : editingItem ? 'Save' : 'Save & Close'}
                 </Text>
               </TouchableOpacity>
@@ -683,7 +699,7 @@ export default function InventoryScreen() {
                 {/* Rapid-entry success banner */}
                 {successBanner ? (
                   <View style={s.successBanner}>
-                    <Ionicons name="checkmark-circle" size={16} color={Colors.green700} />
+                    <Ionicons name="checkmark-circle" size={16} color={Colors.success} />
                     <Text style={s.successBannerTxt}>{successBanner}</Text>
                   </View>
                 ) : null}
@@ -697,7 +713,7 @@ export default function InventoryScreen() {
                     disabled={pickingImage}
                   >
                     {pickingImage ? (
-                      <ActivityIndicator size="small" color={Colors.green700} />
+                      <ActivityIndicator size="small" color={Colors.brand700} />
                     ) : (
                       <>
                         <Image
@@ -707,7 +723,7 @@ export default function InventoryScreen() {
                           transition={150}
                         />
                         <View style={s.photoEditBadge}>
-                          <Ionicons name="camera" size={13} color="#FFFFFF" />
+                          <Ionicons name="camera" size={13} color={Colors.white} />
                         </View>
                       </>
                     )}
@@ -716,8 +732,13 @@ export default function InventoryScreen() {
                   <View style={s.photoMeta}>
                     <View style={s.photoBadgeRow}>
                       <View style={[s.photoStatusPill, imageUrl ? s.photoStatusCustom : s.photoStatusAuto]}>
+                        <Ionicons
+                          name={imageUrl ? 'star' : 'sparkles'}
+                          size={11}
+                          color={imageUrl ? Colors.warningDark : Colors.brand700}
+                        />
                         <Text style={[s.photoStatusTxt, imageUrl ? s.photoStatusTxtCustom : s.photoStatusTxtAuto]}>
-                          {imageUrl ? '★ Custom Photo' : '✨ Auto-Matched Preset'}
+                          {imageUrl ? 'Custom Photo' : 'Auto-Matched Preset'}
                         </Text>
                       </View>
                     </View>
@@ -729,9 +750,10 @@ export default function InventoryScreen() {
                     <TouchableOpacity
                       onPress={handlePhotoAction}
                       style={s.photoActionLink}
+                      hitSlop={{ top: 6, bottom: 6 }}
                       activeOpacity={0.7}
                     >
-                      <Ionicons name="images-outline" size={14} color={Colors.green700} />
+                      <Ionicons name="images-outline" size={14} color={Colors.brand700} />
                       <Text style={s.photoActionLinkTxt}>
                         {imageUrl ? 'Change Photo' : 'Snap / Upload Photo'}
                       </Text>
@@ -746,7 +768,7 @@ export default function InventoryScreen() {
                     ref={nameInputRef}
                     style={s.textInput}
                     placeholder="e.g. Fresh Tomatoes"
-                    placeholderTextColor={Colors.inkSoft}
+                    placeholderTextColor={Colors.inkMuted}
                     value={name}
                     onChangeText={setName}
                     returnKeyType="next"
@@ -763,6 +785,7 @@ export default function InventoryScreen() {
                         <TouchableOpacity
                           key={c}
                           style={[s.pickerPill, isSel && s.pickerPillActive]}
+                          hitSlop={{ top: 4, bottom: 4 }}
                           onPress={() => setCategory(c)}
                         >
                           <Text
@@ -783,7 +806,7 @@ export default function InventoryScreen() {
                     <TextInput
                       style={s.textInput}
                       placeholder="0.00"
-                      placeholderTextColor={Colors.inkSoft}
+                      placeholderTextColor={Colors.inkMuted}
                       keyboardType="numeric"
                       value={price}
                       onChangeText={setPrice}
@@ -795,7 +818,7 @@ export default function InventoryScreen() {
                     <TextInput
                       style={s.textInput}
                       placeholder="kg, bunch, can"
-                      placeholderTextColor={Colors.inkSoft}
+                      placeholderTextColor={Colors.inkMuted}
                       value={unit}
                       onChangeText={setUnit}
                     />
@@ -804,7 +827,7 @@ export default function InventoryScreen() {
 
                 {/* In Stock Toggle */}
                 <View style={s.stockToggleRow}>
-                  <View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={s.stockToggleTitle}>Product In Stock</Text>
                     <Text style={s.stockToggleSub}>
                       Available for customer orders
@@ -813,8 +836,8 @@ export default function InventoryScreen() {
                   <Switch
                     value={inStock}
                     onValueChange={setInStock}
-                    trackColor={{ false: Colors.line, true: Colors.green500 }}
-                    thumbColor="#FFFFFF"
+                    trackColor={{ false: Colors.line, true: Colors.brand500 }}
+                    thumbColor={Colors.white}
                   />
                 </View>
               </View>
@@ -848,7 +871,7 @@ export default function InventoryScreen() {
                     onPress={() => setModalVisible(false)}
                     activeOpacity={0.7}
                   >
-                    <Text style={s.closeModalBtnTxt}>Done</Text>
+                    <Text style={s.closeModalBtnTxt} numberOfLines={1}>Done</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
@@ -857,8 +880,8 @@ export default function InventoryScreen() {
                     disabled={saving}
                     activeOpacity={0.8}
                   >
-                    <Ionicons name="add-circle" size={18} color="#FFFFFF" />
-                    <Text style={s.addNextBtnTxt}>
+                    <Ionicons name="add-circle-outline" size={18} color={Colors.brand700} />
+                    <Text style={s.addNextBtnTxt} numberOfLines={1}>
                       {saving ? 'Adding...' : 'Add & Next'}
                     </Text>
                   </TouchableOpacity>
@@ -869,7 +892,7 @@ export default function InventoryScreen() {
                     disabled={saving}
                     activeOpacity={0.8}
                   >
-                    <Text style={s.saveCloseBtnTxt}>Save & Close</Text>
+                    <Text style={s.saveCloseBtnTxt} numberOfLines={1}>Save & Close</Text>
                   </TouchableOpacity>
                 </>
               )}
@@ -886,17 +909,17 @@ export default function InventoryScreen() {
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
 
   // Section Switcher
   sectionSwitcher: {
     flexDirection: 'row',
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.surface2,
     marginHorizontal: Spacing.lg,
     marginTop: Spacing.sm,
     marginBottom: Spacing.sm,
-    padding: 3,
+    padding: Spacing.xxs,
     borderRadius: Radius.chip,
   },
   sectionTab: {
@@ -904,21 +927,23 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
+    minHeight: TouchTarget - Spacing.xs,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.chip,
-    gap: 6,
+    gap: Spacing.xs,
   },
   sectionTabActive: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     ...Shadow.card,
   },
   sectionTabTxt: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   sectionTabTxtActive: {
-    color: Colors.green700,
+    color: Colors.brand700,
+    fontFamily: Fonts.bold,
   },
 
   // Summary
@@ -932,30 +957,32 @@ const s = StyleSheet.create({
   },
   summaryItem: {
     flex: 1,
+    minHeight: TouchTarget,
+    justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 4,
-    paddingHorizontal: 2,
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.xxs,
     borderRadius: Radius.sm,
   },
   summaryItemActiveAll: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.surface2,
   },
   summaryItemActiveIn: {
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Colors.successSoft,
   },
   summaryItemActiveOut: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.dangerSoft,
   },
   summaryVal: {
-    fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontSize: FontSize.lg,
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   summaryLabel: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   summaryDiv: {
     width: 1,
@@ -967,17 +994,19 @@ const s = StyleSheet.create({
   // Stock Filter
   stockFilterRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     paddingHorizontal: Spacing.lg,
-    paddingVertical: 8,
-    gap: Spacing.xs,
-    backgroundColor: Colors.cream,
+    paddingVertical: Spacing.sm,
+    gap: Spacing.sm,
+    backgroundColor: Colors.bg,
   },
   stockChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: Spacing.xs,
+    minHeight: TouchTarget - Spacing.sm,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 7,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
     backgroundColor: Colors.card,
     borderWidth: 1,
@@ -988,26 +1017,26 @@ const s = StyleSheet.create({
     borderColor: Colors.ink,
   },
   stockChipActiveIn: {
-    backgroundColor: Colors.green700,
-    borderColor: Colors.green700,
+    backgroundColor: Colors.success,
+    borderColor: Colors.success,
   },
   stockChipActiveOut: {
-    backgroundColor: Colors.coral,
-    borderColor: Colors.coral,
+    backgroundColor: Colors.danger,
+    borderColor: Colors.danger,
   },
   stockChipTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_700Bold',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   stockChipTxtActiveAll: {
-    color: '#FFFFFF',
+    color: Colors.white,
   },
   stockChipTxtActiveIn: {
-    color: '#FFFFFF',
+    color: Colors.white,
   },
   stockChipTxtActiveOut: {
-    color: '#FFFFFF',
+    color: Colors.white,
   },
   refillBanner: {
     flexDirection: 'row',
@@ -1017,23 +1046,23 @@ const s = StyleSheet.create({
     marginTop: Spacing.xs,
     marginBottom: Spacing.xs,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 10,
-    backgroundColor: '#FEF3C7',
+    paddingVertical: Spacing.md,
+    backgroundColor: Colors.warningSoft,
     borderRadius: Radius.card,
     borderWidth: 1,
-    borderColor: '#FCD34D',
+    borderColor: Colors.warningLine,
   },
   refillBannerTitle: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#92400E',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
+    color: Colors.warningDark,
   },
   refillBannerSub: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
-    color: '#78350F',
-    marginTop: 1,
-    lineHeight: 15,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
+    color: Colors.warningDark,
+    marginTop: Spacing.xxs,
+    lineHeight: 16,
   },
 
   // Action bar
@@ -1053,27 +1082,28 @@ const s = StyleSheet.create({
     paddingHorizontal: Spacing.sm,
     borderWidth: 1,
     borderColor: Colors.line,
-    height: 40,
+    height: TouchTarget,
   },
   searchInput: {
     flex: 1,
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    minWidth: 0,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.regular,
     color: Colors.ink,
   },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.green700,
+    backgroundColor: Colors.brand700,
     paddingHorizontal: Spacing.md,
-    height: 40,
+    height: TouchTarget,
     borderRadius: Radius.button,
-    gap: 4,
+    gap: Spacing.xs,
   },
   addBtnTxt: {
-    color: '#FFFFFF',
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
+    color: Colors.white,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
   },
 
   // Categories
@@ -1083,29 +1113,32 @@ const s = StyleSheet.create({
   },
   categoryScroll: {
     paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.xs,
     paddingBottom: Spacing.sm,
     gap: Spacing.xs,
   },
   categoryChip: {
+    minHeight: TouchTarget - Spacing.sm,
+    justifyContent: 'center',
     paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
     backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.line,
   },
   categoryChipActive: {
-    backgroundColor: Colors.green900,
-    borderColor: Colors.green900,
+    backgroundColor: Colors.brand900,
+    borderColor: Colors.brand900,
   },
   categoryChipTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   categoryChipTxtActive: {
-    color: '#FFFFFF',
-    fontFamily: 'Manrope_800ExtraBold',
+    color: Colors.white,
+    fontFamily: Fonts.bold,
   },
 
   // Items list
@@ -1127,86 +1160,93 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Spacing.sm,
   },
   itemInfo: {
     flex: 1,
-    gap: 2,
+    minWidth: 0,
+    gap: Spacing.xxs,
   },
   itemName: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   itemMetaRow: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginTop: 2,
+    gap: Spacing.xs,
+    marginTop: Spacing.xxs,
   },
   categoryBadge: {
-    backgroundColor: Colors.cream,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    maxWidth: '70%',
+    backgroundColor: Colors.surface2,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
     borderRadius: Radius.chip,
   },
   categoryBadgeTxt: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   unitTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_500Medium',
+    flexShrink: 1,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   priceTxt: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
-    marginTop: 2,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand700,
+    marginTop: Spacing.xxs,
   },
   switchGroup: {
+    flexShrink: 0,
     alignItems: 'flex-end',
-    gap: 4,
+    gap: Spacing.xs,
   },
   stockLabel: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_700Bold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.bold,
   },
   stockLabelIn: {
-    color: Colors.green700,
+    color: Colors.successDark,
   },
   stockLabelOut: {
-    color: Colors.coral,
+    color: Colors.danger,
   },
 
   cardFooter: {
     flexDirection: 'row',
     gap: Spacing.sm,
-    paddingTop: Spacing.xs,
+    paddingTop: Spacing.sm,
     borderTopWidth: 1,
     borderTopColor: Colors.line,
   },
   footerBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 5,
-    paddingHorizontal: Spacing.sm,
+    minHeight: TouchTarget - Spacing.sm,
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.md,
     borderRadius: Radius.chip,
     borderWidth: 1,
     borderColor: Colors.line,
-    gap: 4,
+    gap: Spacing.xs,
   },
   footerBtnTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green700,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
   },
 
   // Modal
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(18, 53, 36, 0.75)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: Spacing.lg,
@@ -1221,6 +1261,7 @@ const s = StyleSheet.create({
     ...Shadow.card,
   },
   modalHeader: {
+    gap: Spacing.sm,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -1229,77 +1270,87 @@ const s = StyleSheet.create({
     borderBottomColor: Colors.line,
   },
   headerCancelBtn: {
-    paddingVertical: 6,
-    paddingHorizontal: 8,
+    minHeight: TouchTarget - Spacing.sm,
+    justifyContent: 'center',
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.xs,
   },
   headerCancelTxt: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   headerSaveBtn: {
-    backgroundColor: Colors.green700,
+    minHeight: TouchTarget,
+    justifyContent: 'center',
+    flexShrink: 1,
+    backgroundColor: Colors.brand700,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.button,
   },
   headerSaveTxt: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.white,
   },
   modalTitle: {
-    fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    flex: 1,
+    textAlign: 'center',
+    fontSize: FontSize.lg,
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   formGap: {
     gap: Spacing.md,
   },
   inputGroup: {
-    gap: 4,
+    gap: Spacing.xs,
   },
   inputLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   textInput: {
+    minHeight: TouchTarget,
     borderWidth: 1,
-    borderColor: Colors.line,
+    borderColor: Colors.lineStrong,
     borderRadius: Radius.button,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.md,
+    fontFamily: Fonts.regular,
     color: Colors.ink,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.card,
   },
   pickerRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: Spacing.sm,
   },
   pickerPill: {
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 5,
+    minHeight: TouchTarget - Spacing.sm,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderWidth: 1,
     borderColor: Colors.line,
   },
   pickerPillActive: {
-    backgroundColor: Colors.green900,
-    borderColor: Colors.green900,
+    backgroundColor: Colors.brand900,
+    borderColor: Colors.brand900,
   },
   pickerPillTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   pickerPillTxtActive: {
-    color: '#FFFFFF',
-    fontFamily: 'Manrope_700Bold',
+    color: Colors.white,
+    fontFamily: Fonts.bold,
   },
   rowTwo: {
     flexDirection: 'row',
@@ -1309,20 +1360,21 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: Colors.cream,
-    padding: Spacing.sm,
+    gap: Spacing.md,
+    backgroundColor: Colors.bg,
+    padding: Spacing.md,
     borderRadius: Radius.button,
   },
   stockToggleTitle: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   stockToggleSub: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 1,
+    marginTop: Spacing.xxs,
   },
   modalBtnRow: {
     flexDirection: 'row',
@@ -1337,31 +1389,33 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
-    backgroundColor: '#E8F5E9',
-    paddingVertical: Spacing.xs + 2,
+    backgroundColor: Colors.successSoft,
+    paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.sm,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: '#C8E6C9',
+    borderColor: Colors.successLine,
   },
   successBannerTxt: {
+    flex: 1,
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green900,
+    fontFamily: Fonts.medium,
+    color: Colors.successDark,
   },
   closeModalBtn: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    minHeight: TouchTarget,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
     borderRadius: Radius.button,
     borderWidth: 1,
     borderColor: Colors.line,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeModalBtnTxt: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.inkSoft,
   },
   addNextBtn: {
@@ -1369,30 +1423,35 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
+    gap: Spacing.xs,
+    minHeight: TouchTarget,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.sm,
     borderRadius: Radius.button,
-    backgroundColor: '#E65100',
+    backgroundColor: Colors.brandSoft,
+    borderWidth: 1,
+    borderColor: Colors.brandLine,
   },
   addNextBtnTxt: {
+    flexShrink: 1,
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
   saveCloseBtn: {
     flex: 1.2,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 12,
+    minHeight: TouchTarget,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.sm,
     borderRadius: Radius.button,
-    backgroundColor: Colors.green700,
+    backgroundColor: Colors.brand700,
   },
   saveCloseBtnTxt: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.white,
   },
 
   // Item List Thumbnail
@@ -1400,7 +1459,7 @@ const s = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: Radius.md,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderWidth: 1,
     borderColor: Colors.line,
     marginRight: Spacing.sm,
@@ -1421,7 +1480,7 @@ const s = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: Radius.md,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderWidth: 1,
     borderColor: Colors.line,
     position: 'relative',
@@ -1435,10 +1494,10 @@ const s = StyleSheet.create({
   },
   photoEditBadge: {
     position: 'absolute',
-    bottom: 3,
-    right: 3,
-    backgroundColor: 'rgba(18, 53, 36, 0.85)',
-    borderRadius: 10,
+    bottom: Spacing.xs,
+    right: Spacing.xs,
+    backgroundColor: Colors.overlay,
+    borderRadius: Radius.chip,
     width: 20,
     height: 20,
     alignItems: 'center',
@@ -1446,46 +1505,52 @@ const s = StyleSheet.create({
   },
   photoMeta: {
     flex: 1,
-    gap: 3,
+    minWidth: 0,
+    gap: Spacing.xxs,
   },
   photoBadgeRow: {
     flexDirection: 'row',
   },
   photoStatusPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
     borderRadius: Radius.chip,
   },
   photoStatusAuto: {
-    backgroundColor: '#E8F5E9',
+    backgroundColor: Colors.brandSoft,
   },
   photoStatusCustom: {
-    backgroundColor: '#FFF3E0',
+    backgroundColor: Colors.warningSoft,
   },
   photoStatusTxt: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_700Bold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.bold,
   },
   photoStatusTxtAuto: {
-    color: Colors.green900,
+    color: Colors.brand900,
   },
   photoStatusTxtCustom: {
-    color: '#E65100',
+    color: Colors.warningDark,
   },
   photoHint: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   photoActionLink: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 2,
+    alignSelf: 'flex-start',
+    minHeight: 32,
+    gap: Spacing.xs,
+    marginTop: Spacing.xxs,
   },
   photoActionLinkTxt: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
 });

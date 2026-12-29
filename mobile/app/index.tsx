@@ -8,7 +8,7 @@ import { Colors } from '../theme';
 export default function IndexScreen() {
   return (
     <View style={styles.container}>
-      <ActivityIndicator size="large" color={Colors.amber} />
+      <ActivityIndicator size="large" color={Colors.white} />
     </View>
   );
 }
@@ -16,7 +16,7 @@ export default function IndexScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.green900,
+    backgroundColor: Colors.brand900,
     justifyContent: 'center',
     alignItems: 'center',
   },

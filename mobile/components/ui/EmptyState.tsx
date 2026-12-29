@@ -1,25 +1,35 @@
 // components/ui/EmptyState.tsx
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Button } from './Button';
-import { Colors, FontSize, Spacing } from '../../theme';
+import { Colors, FontSize, Fonts, Radius, Spacing } from '../../theme';
 
 interface EmptyStateProps {
-  icon?: string; // emoji
+  /** Legacy: emoji/text glyph. Still rendered if given and no iconName is set. */
+  icon?: string;
+  /** Preferred: Ionicons glyph name, e.g. "cart-outline". */
+  iconName?: React.ComponentProps<typeof Ionicons>['name'];
   title: string;
   subtitle?: string;
   actionLabel?: string;
   onAction?: () => void;
 }
 
-export function EmptyState({ icon = '📭', title, subtitle, actionLabel, onAction }: EmptyStateProps) {
+export function EmptyState({ icon, iconName, title, subtitle, actionLabel, onAction }: EmptyStateProps) {
   return (
     <View style={styles.container}>
-      <Text style={styles.icon}>{icon}</Text>
+      <View style={styles.iconCircle}>
+        {iconName || !icon ? (
+          <Ionicons name={iconName ?? 'file-tray-outline'} size={36} color={Colors.brand700} />
+        ) : (
+          <Text style={styles.emoji}>{icon}</Text>
+        )}
+      </View>
       <Text style={styles.title}>{title}</Text>
       {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       {actionLabel && onAction ? (
-        <View style={{ marginTop: Spacing.xl, width: 200 }}>
+        <View style={styles.action}>
           <Button label={actionLabel} onPress={onAction} variant="secondary" />
         </View>
       ) : null}
@@ -35,19 +45,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xxl,
     paddingVertical: Spacing.xxl,
   },
-  icon: { fontSize: 64, marginBottom: Spacing.lg },
+  iconCircle: {
+    width: 80,
+    height: 80,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.brandSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.lg,
+  },
+  emoji: { fontSize: FontSize.xxl },
   title: {
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
+    lineHeight: 26,
+    fontFamily: Fonts.bold,
     color: Colors.ink,
     textAlign: 'center',
     marginBottom: Spacing.sm,
   },
   subtitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     textAlign: 'center',
     lineHeight: 22,
   },
+  action: { marginTop: Spacing.xl, minWidth: 200, maxWidth: '100%' },
 });

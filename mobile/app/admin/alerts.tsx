@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import RNBottomSheet from '@gorhom/bottom-sheet';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { Colors, Spacing, Radius, FontSize, Shadow, StatusColors } from '../../theme';
+import { Colors, Spacing, Radius, FontSize, Shadow, StatusColors, Fonts, TouchTarget, Motion } from '../../theme';
 import { useSession } from '../../hooks/useSession';
 import { useAdminOrders, useRecoveryOrders } from '../../hooks/useOrders';
 import { useAgents } from '../../hooks/useAgents';
@@ -321,7 +321,7 @@ export default function AdminAlerts() {
       });
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      showToast(`Order #${order.orderNo} marked Ready for Pickup! 📦`, 'success');
+      showToast(`Order #${order.orderNo} marked Ready for Pickup.`, 'success');
     } catch (err: any) {
       console.error('Mark packed error:', err);
       showToast(err.message || 'Could not mark order packed.', 'error');
@@ -517,7 +517,7 @@ export default function AdminAlerts() {
         }
       }
 
-      showToast('Manual order created successfully! 📝', 'success');
+      showToast('Manual order created successfully.', 'success');
       setManualOrderVisible(false);
       setManualCart({});
       setManualSelectedCustomer(null);
@@ -545,13 +545,13 @@ export default function AdminAlerts() {
         >
           <View style={styles.storeTitleRow}>
             <Text style={styles.adminTitle}>Anandhi Stores</Text>
-            <Ionicons name="chevron-down" size={16} color={Colors.green900} style={{ marginLeft: 4 }} />
+            <Ionicons name="chevron-down" size={16} color={Colors.brand900} style={{ marginLeft: Spacing.xs }} />
           </View>
           <Text style={styles.adminSub}>Live Store Operations & Orders</Text>
         </TouchableOpacity>
 
         <View style={styles.bellWrap}>
-          <NotificationBell color={Colors.green900} size={22} />
+          <NotificationBell color={Colors.brand900} size={22} />
         </View>
       </View>
 
@@ -570,8 +570,8 @@ export default function AdminAlerts() {
           <RefreshControl
             refreshing={ordersLoading}
             onRefresh={onRefresh}
-            colors={[Colors.green700]}
-            tintColor={Colors.green700}
+            colors={[Colors.brand700]}
+            tintColor={Colors.brand700}
           />
         }
       >
@@ -584,7 +584,7 @@ export default function AdminAlerts() {
             accessibilityRole="button"
             accessibilityLabel={`Filter all orders, total ${stats.total}`}
           >
-            <Text style={[styles.statVal, { color: '#0ea5e9' }]}>{stats.total}</Text>
+            <Text style={[styles.statVal, { color: Colors.info }]}>{stats.total}</Text>
             <Text style={styles.statLabel}>Recent history + all active</Text>
           </TouchableOpacity>
 
@@ -595,7 +595,7 @@ export default function AdminAlerts() {
             accessibilityRole="button"
             accessibilityLabel={`Filter active orders, total ${stats.active}`}
           >
-            <Text style={[styles.statVal, { color: '#6366f1' }]}>{stats.active}</Text>
+            <Text style={[styles.statVal, { color: Colors.accent }]}>{stats.active}</Text>
             <Text style={styles.statLabel}>Active Orders</Text>
           </TouchableOpacity>
 
@@ -606,7 +606,7 @@ export default function AdminAlerts() {
             accessibilityRole="button"
             accessibilityLabel={`Filter delivered orders, total ${stats.deliveredToday}`}
           >
-            <Text style={[styles.statVal, { color: '#10b981' }]}>{stats.deliveredToday}</Text>
+            <Text style={[styles.statVal, { color: Colors.success }]}>{stats.deliveredToday}</Text>
             <Text style={styles.statLabel}>Today Delivered</Text>
           </TouchableOpacity>
 
@@ -617,7 +617,7 @@ export default function AdminAlerts() {
             accessibilityRole="button"
             accessibilityLabel={`Filter unassigned orders, total ${unassignedOrders.length}`}
           >
-            <Text style={[styles.statVal, { color: Colors.amber }]}>{unassignedOrders.length}</Text>
+            <Text style={[styles.statVal, { color: Colors.warning }]}>{unassignedOrders.length}</Text>
             <Text style={styles.statLabel}>Unassigned</Text>
           </TouchableOpacity>
         </View>
@@ -629,14 +629,14 @@ export default function AdminAlerts() {
             onPress={() => setSegment('unassigned')}
             activeOpacity={0.9}
           >
-            <Text style={styles.urgentIcon}>🚨</Text>
+            <Ionicons name="alert-circle" size={28} color={Colors.warningDark} />
             <View style={styles.urgentTextWrap}>
               <Text style={styles.urgentTitle}>
                 {unassignedOrders.length} Unassigned Order{unassignedOrders.length > 1 ? 's' : ''}
               </Text>
               <Text style={styles.urgentSub}>Tap to assign delivery agents immediately</Text>
             </View>
-            <Text style={styles.urgentArrow}>➔</Text>
+            <Ionicons name="chevron-forward" size={20} color={Colors.warningDark} />
           </TouchableOpacity>
         )}
 
@@ -649,7 +649,7 @@ export default function AdminAlerts() {
           >
             <View style={styles.cansQuickLeft}>
               <View style={styles.cansQuickIconBadge}>
-                <Ionicons name="water" size={18} color="#0284C7" />
+                <Ionicons name="water" size={18} color={Colors.info} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.cansQuickTitle}>
@@ -660,13 +660,13 @@ export default function AdminAlerts() {
                 </Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={16} color="#0284C7" />
+            <Ionicons name="chevron-forward" size={16} color={Colors.info} />
           </TouchableOpacity>
         )}
 
         {/* ─── Search Bar ─────────────────────────────────────────────────── */}
         <View style={styles.searchBar}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Ionicons name="search" size={18} color={Colors.inkSoft} style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search by Order #, Customer Name, Phone..."
@@ -677,7 +677,7 @@ export default function AdminAlerts() {
           />
           {searchQuery.length > 0 && Platform.OS !== 'ios' && (
             <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={8}>
-              <Text style={styles.clearSearch}>✕</Text>
+              <Ionicons name="close-circle" size={18} color={Colors.inkMuted} style={styles.clearSearch} />
             </TouchableOpacity>
           )}
         </View>
@@ -782,15 +782,19 @@ export default function AdminAlerts() {
                         style={styles.callBtn}
                         onPress={() => Linking.openURL(`tel:${order.customerPhone}`)}
                       >
-                        <Text style={styles.callBtnText}>📞 Call</Text>
+                        <View style={styles.iconRow}>
+                          <Ionicons name="call" size={14} color={Colors.brand700} />
+                          <Text style={styles.callBtnText}>Call</Text>
+                        </View>
                       </TouchableOpacity>
                     ) : null}
                   </View>
 
                   {/* Address Snapshot with Maps Launcher */}
                   <View style={styles.addressRow}>
+                    <Ionicons name="location-outline" size={15} color={Colors.inkSoft} style={styles.addressIcon} />
                     <Text style={styles.addressText} numberOfLines={2}>
-                      📍 {[
+                      {[
                         order.addressSnapshot?.door,
                         order.addressSnapshot?.street,
                         order.addressSnapshot?.locality,
@@ -834,11 +838,11 @@ export default function AdminAlerts() {
 
                     return (
                       <View style={styles.canBadgeRow}>
-                        <Ionicons name="water" size={13} color="#0284C7" />
+                        <Ionicons name="water" size={13} color={Colors.info} />
                         <Text style={styles.canBadgeTxt}>
                           {order.status === 'delivered'
                             ? `${cansDelivered} Cans Delivered • ${emptyReturned} Returned${
-                                unreturned > 0 ? ` • ⚠️ ${unreturned} Can Unreturned (Recovery Assigned)` : ' • All Returned'
+                                unreturned > 0 ? ` • ${unreturned} Can Unreturned (Recovery Assigned)` : ' • All Returned'
                               }`
                             : `${cansDelivered} Water Can${cansDelivered > 1 ? 's' : ''} to Deliver`}
                         </Text>
@@ -849,7 +853,11 @@ export default function AdminAlerts() {
                   {/* Delivery Partner Box */}
                   <View style={styles.agentBox}>
                     <View style={styles.agentBoxLeft}>
-                      <Text style={styles.agentIcon}>{order.agentName ? '🚴' : '⏳'}</Text>
+                      <Ionicons
+                        name={order.agentName ? 'bicycle' : 'hourglass-outline'}
+                        size={22}
+                        color={order.agentName ? Colors.brand700 : Colors.warningDark}
+                      />
                       <View>
                         <Text style={styles.agentLabel}>
                           {order.agentName ? 'Assigned Partner' : 'Partner Status'}
@@ -865,7 +873,7 @@ export default function AdminAlerts() {
                         style={styles.agentCallBtn}
                         onPress={() => Linking.openURL(`tel:${order.agentPhone}`)}
                       >
-                        <Text style={styles.agentCallText}>📞</Text>
+                        <Ionicons name="call" size={18} color={Colors.brand700} />
                       </TouchableOpacity>
                     )}
                   </View>
@@ -886,7 +894,7 @@ export default function AdminAlerts() {
                             isUnassigned ? styles.actionBtnTextUrgent : styles.actionBtnTextSecondary
                           }
                         >
-                          {order.agentId ? 'Reassign Agent' : 'Assign Agent ➔'}
+                          {order.agentId ? 'Reassign Agent' : 'Assign Agent'}
                         </Text>
                       </TouchableOpacity>
                     )}
@@ -897,7 +905,10 @@ export default function AdminAlerts() {
                         style={[styles.actionBtn, styles.actionBtnPacked]}
                         onPress={() => handleMarkPacked(order)}
                       >
-                        <Text style={styles.actionBtnTextPacked}>Ready for Pickup 📦</Text>
+                        <View style={styles.iconRow}>
+                          <Ionicons name="cube-outline" size={15} color={Colors.accentDark} />
+                          <Text style={styles.actionBtnTextPacked}>Ready for Pickup</Text>
+                        </View>
                       </TouchableOpacity>
                     )}
 
@@ -907,7 +918,10 @@ export default function AdminAlerts() {
                         style={[styles.actionBtn, styles.actionBtnCancel]}
                         onPress={() => handlePromptCancel(order)}
                       >
-                        <Text style={styles.actionBtnTextCancel}>Cancel ✕</Text>
+                        <View style={styles.iconRow}>
+                          <Ionicons name="close-circle-outline" size={15} color={Colors.danger} />
+                          <Text style={styles.actionBtnTextCancel}>Cancel</Text>
+                        </View>
                       </TouchableOpacity>
                     )}
 
@@ -969,7 +983,7 @@ export default function AdminAlerts() {
                   onPress={() => setAssigningAgentId(ag.id)}
                 >
                   <View style={styles.agentSelectLeft}>
-                    <Text style={styles.agentSelectAvatar}>{isOnline ? '🟢' : '⚪'}</Text>
+                    <View style={[styles.agentSelectAvatar, { backgroundColor: isOnline ? Colors.success : Colors.inkMuted }]} />
                     <View>
                       <Text style={styles.agentSelectName}>{ag.name}</Text>
                       <Text style={styles.agentSelectPhone}>+91 {ag.phone}</Text>
@@ -1053,7 +1067,7 @@ export default function AdminAlerts() {
                 <Text style={styles.detailTextBold}>{selectedOrder.customerName}</Text>
                 <Text style={styles.detailText}>+91 {selectedOrder.customerPhone}</Text>
                 <Text style={styles.detailText}>
-                  📍 {[
+                  {[
                     selectedOrder.addressSnapshot?.door,
                     selectedOrder.addressSnapshot?.street,
                     selectedOrder.addressSnapshot?.locality,
@@ -1108,8 +1122,8 @@ export default function AdminAlerts() {
 
                 return (
                   <View style={styles.detailSectionCard}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                      <Ionicons name="water" size={18} color="#0284C7" />
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.sm }}>
+                      <Ionicons name="water" size={18} color={Colors.info} />
                       <Text style={styles.detailSectionTitle}>Water Can Exchange & Balance</Text>
                     </View>
 
@@ -1119,7 +1133,7 @@ export default function AdminAlerts() {
                     </View>
                     <View style={styles.detailBillRow}>
                       <Text style={styles.detailBillLabel}>Empty Cans Returned by Customer</Text>
-                      <Text style={[styles.detailBillVal, { color: Colors.green700, fontWeight: '700' }]}>
+                      <Text style={[styles.detailBillVal, { color: Colors.brand700, fontWeight: '700' }]}>
                         {emptyReturned} Cans
                       </Text>
                     </View>
@@ -1128,7 +1142,7 @@ export default function AdminAlerts() {
                       <Text
                         style={[
                           styles.detailBillTotalVal,
-                          { color: unreturned > 0 ? Colors.coral : Colors.green700 },
+                          { color: unreturned > 0 ? Colors.danger : Colors.brand700 },
                         ]}
                       >
                         {unreturned} {unreturned === 1 ? 'can' : 'cans'}
@@ -1138,7 +1152,7 @@ export default function AdminAlerts() {
                     {unreturned > 0 && (
                       <View style={styles.recoveryNoticeCard}>
                         <Text style={styles.recoveryNoticeTxt}>
-                          ⚡ An automatic can recovery run was created for {unreturned} empty can{unreturned > 1 ? 's' : ''} and assigned to {selectedOrder.agentName || 'the delivery partner'}.
+                          An automatic can recovery run was created for {unreturned} empty can{unreturned > 1 ? 's' : ''} and assigned to {selectedOrder.agentName || 'the delivery partner'}.
                         </Text>
                         <TouchableOpacity
                           style={styles.openCansSectionBtn}
@@ -1147,7 +1161,10 @@ export default function AdminAlerts() {
                             router.navigate('/admin/cans');
                           }}
                         >
-                          <Text style={styles.openCansSectionBtnTxt}>View in Can Tracking Section ➔</Text>
+                          <View style={styles.iconRow}>
+                            <Text style={styles.openCansSectionBtnTxt}>View in Can Tracking</Text>
+                            <Ionicons name="chevron-forward" size={14} color={Colors.white} />
+                          </View>
                         </TouchableOpacity>
                       </View>
                     )}
@@ -1261,7 +1278,7 @@ export default function AdminAlerts() {
             onBack={() => setManualOrderVisible(false)}
             right={
               <TouchableOpacity onPress={() => setManualOrderVisible(false)}>
-                <Text style={{ color: '#fff', fontSize: 16 }}>Close</Text>
+                <Text style={{ color: Colors.white, fontSize: FontSize.md }}>Close</Text>
               </TouchableOpacity>
             }
           />
@@ -1299,7 +1316,7 @@ export default function AdminAlerts() {
                   onChangeText={setManualCustomerSearch}
                 />
 
-                <ScrollView style={{ maxHeight: 150, marginTop: 8 }}>
+                <ScrollView style={{ maxHeight: 150, marginTop: Spacing.sm }}>
                   {customers
                     .filter(
                       c =>
@@ -1326,14 +1343,14 @@ export default function AdminAlerts() {
               <View style={styles.formCard}>
                 <Text style={styles.formTitle}>Walk-in Customer Details</Text>
                 <TextInput
-                  style={[styles.input, { marginBottom: 8 }]}
+                  style={[styles.input, { marginBottom: Spacing.sm }]}
                   placeholder="Customer Full Name *"
                   placeholderTextColor={Colors.inkSoft}
                   value={manualWalkinName}
                   onChangeText={setManualWalkinName}
                 />
                 <TextInput
-                  style={[styles.input, { marginBottom: 8 }]}
+                  style={[styles.input, { marginBottom: Spacing.sm }]}
                   placeholder="Phone Number (10 digits) *"
                   placeholderTextColor={Colors.inkSoft}
                   keyboardType="numeric"
@@ -1341,14 +1358,14 @@ export default function AdminAlerts() {
                   onChangeText={setManualWalkinPhone}
                 />
                 <TextInput
-                  style={[styles.input, { marginBottom: 8 }]}
+                  style={[styles.input, { marginBottom: Spacing.sm }]}
                   placeholder="Door / Flat No."
                   placeholderTextColor={Colors.inkSoft}
                   value={manualWalkinDoor}
                   onChangeText={setManualWalkinDoor}
                 />
                 <TextInput
-                  style={[styles.input, { marginBottom: 8 }]}
+                  style={[styles.input, { marginBottom: Spacing.sm }]}
                   placeholder="Street / Road"
                   placeholderTextColor={Colors.inkSoft}
                   value={manualWalkinStreet}
@@ -1400,7 +1417,7 @@ export default function AdminAlerts() {
             {/* Bill & Options */}
             <View style={styles.formCard}>
               <Text style={styles.formTitle}>Delivery Fee & Slot</Text>
-              <View style={{ flexDirection: 'row', gap: 12, marginBottom: 12 }}>
+              <View style={{ flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md }}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.fieldLabel}>Delivery Fee (₹)</Text>
                   <TextInput
@@ -1431,7 +1448,7 @@ export default function AdminAlerts() {
             </View>
 
             {/* Create Button */}
-            <View style={{ marginTop: 8, marginBottom: 40 }}>
+            <View style={{ marginTop: Spacing.sm, marginBottom: 40 }}>
               <Button
                 label={manualPlacing ? 'Placing Order...' : 'Create Order (Cash on Delivery)'}
                 variant="primary"
@@ -1471,7 +1488,7 @@ export default function AdminAlerts() {
             {/* Store Header */}
             <View style={styles.menuHeader}>
               <View style={styles.menuStoreBadge}>
-                <Text style={{ fontSize: 24 }}>🏬</Text>
+                <Ionicons name="storefront" size={22} color={Colors.brand700} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.menuStoreTitle}>Anandhi Stores</Text>
@@ -1500,8 +1517,8 @@ export default function AdminAlerts() {
                 }}
                 activeOpacity={0.7}
               >
-                <View style={[styles.menuItemIcon, { backgroundColor: '#FEF3C7' }]}>
-                  <Ionicons name="add-circle-outline" size={20} color={Colors.amber} />
+                <View style={[styles.menuItemIcon, { backgroundColor: Colors.warningSoft }]}>
+                  <Ionicons name="add-circle-outline" size={20} color={Colors.warning} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.menuItemTitle}>Create Manual Order</Text>
@@ -1518,8 +1535,8 @@ export default function AdminAlerts() {
                 }}
                 activeOpacity={0.7}
               >
-                <View style={[styles.menuItemIcon, { backgroundColor: '#EAF8F0' }]}>
-                  <Ionicons name="settings-outline" size={20} color={Colors.green900} />
+                <View style={[styles.menuItemIcon, { backgroundColor: Colors.brandSoft }]}>
+                  <Ionicons name="settings-outline" size={20} color={Colors.brand900} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.menuItemTitle}>Store Settings & Hours</Text>
@@ -1538,14 +1555,14 @@ export default function AdminAlerts() {
                 }}
                 activeOpacity={0.7}
               >
-                <View style={[styles.menuItemIcon, { backgroundColor: '#FEE2E2' }]}>
-                  <Ionicons name="log-out-outline" size={20} color="#EF4444" />
+                <View style={[styles.menuItemIcon, { backgroundColor: Colors.dangerSoft }]}>
+                  <Ionicons name="log-out-outline" size={20} color={Colors.danger} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.menuItemTitle, { color: '#EF4444' }]}>Log Out</Text>
+                  <Text style={[styles.menuItemTitle, { color: Colors.danger }]}>Log Out</Text>
                   <Text style={styles.menuItemSub}>Sign out of Admin Dashboard safely</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color="#EF4444" />
+                <Ionicons name="chevron-forward" size={16} color={Colors.danger} />
               </TouchableOpacity>
             </View>
           </View>
@@ -1558,7 +1575,7 @@ export default function AdminAlerts() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
   topHeader: {
     flexDirection: 'row',
@@ -1580,12 +1597,12 @@ const styles = StyleSheet.create({
   },
   adminTitle: {
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green900,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand900,
   },
   adminSub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     marginTop: 1,
   },
@@ -1593,7 +1610,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderWidth: 1,
     borderColor: Colors.line,
     alignItems: 'center',
@@ -1601,14 +1618,14 @@ const styles = StyleSheet.create({
   },
   menuOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: Spacing.lg,
   },
   menuSheet: {
     backgroundColor: Colors.card,
-    borderRadius: 24,
+    borderRadius: Radius.sheet,
     padding: Spacing.lg,
     width: '100%',
     maxWidth: 420,
@@ -1627,26 +1644,26 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#EAF8F0',
+    backgroundColor: Colors.brandSoft,
     justifyContent: 'center',
     alignItems: 'center',
   },
   menuStoreTitle: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green900,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand900,
   },
   menuStoreSub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   menuCloseBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: Colors.cream,
+    borderRadius: Radius.card,
+    backgroundColor: Colors.bg,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1658,13 +1675,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
-    paddingVertical: 10,
+    paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.sm,
     borderRadius: Radius.card,
   },
   menuItemLogout: {
-    backgroundColor: '#FEF2F2',
-    marginTop: 4,
+    backgroundColor: Colors.dangerSoft,
+    marginTop: Spacing.xs,
   },
   menuItemIcon: {
     width: 38,
@@ -1675,12 +1692,12 @@ const styles = StyleSheet.create({
   },
   menuItemTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   menuItemSub: {
-    fontSize: 11,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     marginTop: 1,
   },
@@ -1713,51 +1730,43 @@ const styles = StyleSheet.create({
     ...Shadow.card,
   },
   statBoxActive: {
-    borderColor: Colors.green700,
-    backgroundColor: '#EAF8F0',
+    borderColor: Colors.brand700,
+    backgroundColor: Colors.brandSoft,
   },
   statVal: {
     fontSize: FontSize.xl,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
   },
   statLabel: {
-    fontSize: 10,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
     textAlign: 'center',
   },
   urgentBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF4E5',
+    backgroundColor: Colors.warningSoft,
     borderWidth: 1,
-    borderColor: Colors.amber,
+    borderColor: Colors.warning,
     borderRadius: Radius.card,
     padding: Spacing.md,
     gap: Spacing.md,
-  },
-  urgentIcon: {
-    fontSize: 24,
   },
   urgentTextWrap: {
     flex: 1,
   },
   urgentTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#8A5800',
+    fontFamily: Fonts.heavy,
+    color: Colors.warningDark,
   },
   urgentSub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
-    color: '#8A5800',
-    marginTop: 2,
-  },
-  urgentArrow: {
-    fontSize: 18,
-    color: '#8A5800',
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.regular,
+    color: Colors.warningDark,
+    marginTop: Spacing.xxs,
   },
   searchBar: {
     flexDirection: 'row',
@@ -1770,19 +1779,16 @@ const styles = StyleSheet.create({
     borderColor: Colors.line,
   },
   searchIcon: {
-    fontSize: 16,
     marginRight: Spacing.sm,
   },
   searchInput: {
     flex: 1,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     fontSize: FontSize.sm,
     color: Colors.ink,
   },
   clearSearch: {
-    fontSize: 14,
-    color: Colors.inkSoft,
-    padding: 4,
+    padding: Spacing.xs,
   },
   segmentsRow: {
     flexDirection: 'row',
@@ -1791,23 +1797,23 @@ const styles = StyleSheet.create({
   },
   segChip: {
     paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
     backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.line,
   },
   segChipActive: {
-    backgroundColor: Colors.green700,
-    borderColor: Colors.green700,
+    backgroundColor: Colors.brand700,
+    borderColor: Colors.brand700,
   },
   segChipText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   segChipTextActive: {
-    color: '#ffffff',
+    color: Colors.white,
   },
   skeletonsWrap: {
     gap: Spacing.md,
@@ -1825,7 +1831,7 @@ const styles = StyleSheet.create({
     ...Shadow.card,
   },
   orderCardUnassigned: {
-    borderColor: Colors.amber,
+    borderColor: Colors.warning,
     borderWidth: 1.5,
   },
   cardHeader: {
@@ -1836,29 +1842,29 @@ const styles = StyleSheet.create({
   orderNoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: Spacing.xs,
   },
   orderNo: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   manualBadge: {
-    backgroundColor: '#EFF6FF',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
+    backgroundColor: Colors.infoSoft,
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: Spacing.xxs,
+    borderRadius: Radius.xs,
   },
   manualBadgeText: {
-    fontSize: 10,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#1D4ED8',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
+    color: Colors.infoDark,
   },
   elapsedTime: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   divider: {
     height: 1,
@@ -1876,33 +1882,35 @@ const styles = StyleSheet.create({
   },
   customerName: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   customerPhone: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     marginTop: 1,
   },
   callBtn: {
-    backgroundColor: '#EAF8F0',
+    backgroundColor: Colors.brandSoft,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
     borderWidth: 1,
-    borderColor: Colors.green500,
+    borderColor: Colors.brandLine,
+    minHeight: 32,
+    justifyContent: 'center',
   },
   callBtnText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green700,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
   },
   addressRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     padding: Spacing.sm,
     borderRadius: Radius.sm,
     marginBottom: Spacing.sm,
@@ -1911,19 +1919,19 @@ const styles = StyleSheet.create({
   addressText: {
     flex: 1,
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.ink,
   },
   mapBtn: {
-    backgroundColor: '#EFF6FF',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
+    backgroundColor: Colors.infoSoft,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
+    borderRadius: Radius.xs,
   },
   mapBtnText: {
-    fontSize: 11,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#1D4ED8',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
+    color: Colors.infoDark,
   },
   itemsSummaryBox: {
     flexDirection: 'row',
@@ -1934,20 +1942,20 @@ const styles = StyleSheet.create({
   itemsSummaryText: {
     flex: 1,
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     marginRight: Spacing.md,
   },
   totalAmount: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand700,
   },
   agentBox: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     padding: Spacing.sm,
     borderRadius: Radius.sm,
     marginBottom: Spacing.md,
@@ -1957,29 +1965,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.sm,
   },
-  agentIcon: {
-    fontSize: 20,
-  },
   agentLabel: {
-    fontSize: 10,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     textTransform: 'uppercase',
   },
   agentName: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   agentCallBtn: {
-    padding: 6,
-    borderRadius: 14,
-    backgroundColor: '#fff',
+    width: TouchTarget,
+    height: TouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radius.md,
+    backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.line,
-  },
-  agentCallText: {
-    fontSize: 14,
   },
   actionsGrid: {
     flexDirection: 'row',
@@ -1990,48 +1995,48 @@ const styles = StyleSheet.create({
   actionBtn: {
     width: '48%',
     flexGrow: 1,
-    paddingVertical: 10,
+    paddingVertical: Spacing.md,
     borderRadius: Radius.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
   actionBtnAssignUrgent: {
-    backgroundColor: Colors.amber,
+    backgroundColor: Colors.warning,
   },
   actionBtnTextUrgent: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   actionBtnSecondary: {
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderWidth: 1,
     borderColor: Colors.line,
   },
   actionBtnTextSecondary: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   actionBtnPacked: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: Colors.accentSoft,
     borderWidth: 1,
-    borderColor: '#6366F1',
+    borderColor: Colors.accent,
   },
   actionBtnTextPacked: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#4F46E5',
+    fontFamily: Fonts.heavy,
+    color: Colors.accentDark,
   },
   actionBtnCancel: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.dangerSoft,
     borderWidth: 1,
-    borderColor: Colors.coral,
+    borderColor: Colors.danger,
   },
   actionBtnTextCancel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.coral,
+    fontFamily: Fonts.medium,
+    color: Colors.danger,
   },
   actionBtnDetails: {
     backgroundColor: Colors.card,
@@ -2040,32 +2045,32 @@ const styles = StyleSheet.create({
   },
   actionBtnTextDetails: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   sheetContent: {
     padding: Spacing.lg,
   },
   sheetOrderSummary: {
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     padding: Spacing.md,
     borderRadius: Radius.sm,
     marginBottom: Spacing.md,
   },
   sheetOrderNo: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   sheetCustomer: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   sheetSubtitle: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
     marginBottom: Spacing.sm,
   },
@@ -2079,14 +2084,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: Spacing.md,
     borderRadius: Radius.sm,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderWidth: 1,
     borderColor: Colors.line,
     marginBottom: Spacing.xs,
   },
   agentSelectRowActive: {
-    borderColor: Colors.green700,
-    backgroundColor: '#EAF8F0',
+    borderColor: Colors.brand700,
+    backgroundColor: Colors.brandSoft,
   },
   agentSelectRowOffline: {
     opacity: 0.5,
@@ -2097,38 +2102,48 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   agentSelectAvatar: {
-    fontSize: 14,
+    width: 10,
+    height: 10,
+    borderRadius: Radius.chip,
+  },
+  iconRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  addressIcon: {
+    marginRight: Spacing.xs,
   },
   agentSelectName: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   agentSelectPhone: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   agentSelectRight: {},
   freeBadge: {
-    backgroundColor: '#EAF8F0',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    backgroundColor: Colors.brandSoft,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
   },
   freeBadgeText: {
-    fontSize: 10,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green500,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.heavy,
+    color: Colors.success,
   },
   activeOrdersBadge: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#6366f1',
+    fontFamily: Fonts.medium,
+    color: Colors.accent,
   },
   offlineText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   sheetButtonsWrap: {
@@ -2143,17 +2158,17 @@ const styles = StyleSheet.create({
   },
   detailOrderNo: {
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   detailDate: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   detailSectionCard: {
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderRadius: Radius.sm,
     padding: Spacing.md,
     marginBottom: Spacing.md,
@@ -2162,112 +2177,112 @@ const styles = StyleSheet.create({
   },
   detailSectionTitle: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.inkSoft,
     textTransform: 'uppercase',
     marginBottom: Spacing.sm,
   },
   detailTextBold: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   detailText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.ink,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   detailItemRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   detailItemName: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   detailItemTotal: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   detailBillRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   detailBillLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   detailBillVal: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   detailBillRowTotal: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 4,
+    marginTop: Spacing.xs,
   },
   detailBillTotalLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   detailBillTotalVal: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand700,
   },
   historyRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: Spacing.sm,
-    marginBottom: 8,
+    marginBottom: Spacing.sm,
   },
   historyDot: {
-    fontSize: 10,
-    color: Colors.green700,
-    marginTop: 2,
+    fontSize: FontSize.xxs,
+    color: Colors.brand700,
+    marginTop: Spacing.xxs,
   },
   historyContent: {
     flex: 1,
   },
   historyStatus: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   historyTime: {
-    fontSize: 10,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   cancelledBox: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.dangerSoft,
     padding: Spacing.md,
     borderRadius: Radius.sm,
     marginBottom: Spacing.xl,
   },
   cancelledBoxTitle: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.coral,
+    fontFamily: Fonts.heavy,
+    color: Colors.danger,
   },
   cancelledBoxText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
-    color: Colors.coral,
-    marginTop: 2,
+    fontFamily: Fonts.regular,
+    color: Colors.danger,
+    marginTop: Spacing.xxs,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: Spacing.xl,
@@ -2282,24 +2297,24 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
   modalSub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     marginBottom: Spacing.md,
   },
   modalInput: {
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: Colors.line,
     padding: Spacing.md,
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.ink,
     textAlignVertical: 'top',
     minHeight: 80,
@@ -2311,33 +2326,33 @@ const styles = StyleSheet.create({
   },
   modalCancelBtn: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: Spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Radius.button,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
   modalCancelBtnText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   modalConfirmBtn: {
     flex: 1.5,
-    paddingVertical: 12,
+    paddingVertical: Spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Radius.button,
-    backgroundColor: Colors.coral,
+    backgroundColor: Colors.danger,
   },
   modalConfirmBtnText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#ffffff',
+    fontFamily: Fonts.heavy,
+    color: Colors.white,
   },
   manualModalContainer: {
     flex: 1,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
   manualScroll: {
     flex: 1,
@@ -2350,26 +2365,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: Colors.card,
     borderRadius: Radius.button,
-    padding: 4,
+    padding: Spacing.xs,
     borderWidth: 1,
     borderColor: Colors.line,
   },
   modeTab: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: Spacing.md,
     alignItems: 'center',
     borderRadius: Radius.sm,
   },
   modeTabActive: {
-    backgroundColor: Colors.green700,
+    backgroundColor: Colors.brand700,
   },
   modeTabText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   modeTabTextActive: {
-    color: '#ffffff',
+    color: Colors.white,
   },
   formCard: {
     backgroundColor: Colors.card,
@@ -2380,19 +2395,19 @@ const styles = StyleSheet.create({
   },
   formTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
     marginBottom: Spacing.md,
   },
   input: {
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: Colors.line,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 10,
+    paddingVertical: Spacing.md,
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.ink,
   },
   custRow: {
@@ -2401,16 +2416,16 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.line,
   },
   custRowActive: {
-    backgroundColor: '#EAF8F0',
+    backgroundColor: Colors.brandSoft,
   },
   custRowName: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   custRowPhone: {
-    fontSize: 10,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   manualItemRow: {
@@ -2423,19 +2438,19 @@ const styles = StyleSheet.create({
   },
   manualItemName: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   manualItemUnit: {
-    fontSize: 10,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   fieldLabel: {
-    fontSize: 11,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
   },
 
   // Can recovery tracking & summary styles
@@ -2443,11 +2458,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F0F9FF',
+    backgroundColor: Colors.infoSoft,
     borderRadius: Radius.card,
     padding: Spacing.md,
     borderWidth: 1,
-    borderColor: '#BAE6FD',
+    borderColor: Colors.infoLine,
     marginBottom: Spacing.sm,
   },
   cansQuickLeft: {
@@ -2460,64 +2475,64 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#E0F2FE',
+    backgroundColor: Colors.infoSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cansQuickTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
-    color: '#0369A1',
+    fontFamily: Fonts.bold,
+    color: Colors.infoDark,
   },
   cansQuickSub: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
-    color: '#0284C7',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
+    color: Colors.info,
     marginTop: 1,
   },
   canBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F0F9FF',
+    backgroundColor: Colors.infoSoft,
     paddingHorizontal: Spacing.sm,
-    paddingVertical: 5,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
     borderWidth: 1,
-    borderColor: '#BAE6FD',
-    gap: 4,
-    marginTop: 4,
+    borderColor: Colors.infoLine,
+    gap: Spacing.xs,
+    marginTop: Spacing.xs,
   },
   canBadgeTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#0369A1',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
+    color: Colors.infoDark,
   },
   recoveryNoticeCard: {
-    backgroundColor: '#F0F9FF',
+    backgroundColor: Colors.infoSoft,
     borderRadius: Radius.button,
     padding: Spacing.sm,
     borderWidth: 1,
-    borderColor: '#BAE6FD',
+    borderColor: Colors.infoLine,
     marginTop: Spacing.sm,
     gap: Spacing.xs,
   },
   recoveryNoticeTxt: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
-    color: '#0369A1',
+    fontFamily: Fonts.regular,
+    color: Colors.infoDark,
     lineHeight: 18,
   },
   openCansSectionBtn: {
     alignSelf: 'flex-start',
-    backgroundColor: '#0284C7',
+    backgroundColor: Colors.info,
     paddingHorizontal: Spacing.sm + 2,
-    paddingVertical: 6,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   openCansSectionBtnTxt: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.white,
   },
 });

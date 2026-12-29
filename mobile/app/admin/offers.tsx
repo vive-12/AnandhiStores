@@ -24,7 +24,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import { preparePhoto } from '../../services/photos';
 import { Image } from 'expo-image';
-import { Colors, Spacing, Radius, FontSize, Shadow } from '../../theme';
+import { Colors, Spacing, Radius, FontSize, Shadow, Fonts, TouchTarget } from '../../theme';
 import { getBannerPalette } from '../../utils/bannerPalette';
 import {
   listenAllBanners,
@@ -46,6 +46,10 @@ import {
   useToast,
 } from '../../components/ui';
 
+// STORED BANNER COLOURS — these hex values are content, not UI chrome.
+// The admin picks one, it is saved to Firestore with the banner and the customer
+// Home carousel renders it (via getBannerPalette). Do not swap them for theme
+// tokens or remove entries, or existing saved banners would lose their match.
 const PRESET_COLORS = [
   '#0EA5E9', // Water Can (Aqua -> Deep Blue)
   '#F87171', // Tomatoes (Soft Red -> Brick)
@@ -395,14 +399,14 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
         >
           <View style={s.previewDecoCircle} />
           <View style={s.previewContent}>
-            <Text style={s.previewTitle}>{item.title}</Text>
+            <Text style={s.previewTitle} numberOfLines={2}>{item.title}</Text>
             {item.subtitle ? (
-              <Text style={s.previewSub}>{item.subtitle}</Text>
+              <Text style={s.previewSub} numberOfLines={2}>{item.subtitle}</Text>
             ) : null}
             {item.linkedItemName && (
               <View style={s.previewLinkedBadge}>
-                <Ionicons name="pricetag" size={12} color="#FFFFFF" />
-                <Text style={s.previewLinkedTxt}>Offer: {item.linkedItemName}</Text>
+                <Ionicons name="pricetag" size={12} color={Colors.white} />
+                <Text style={s.previewLinkedTxt} numberOfLines={1}>Offer: {item.linkedItemName}</Text>
               </View>
             )}
           </View>
@@ -424,7 +428,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                 contentFit="cover"
               />
             ) : (
-              <Text style={s.previewEmojiTxt}>{palette.emoji}</Text>
+              <Ionicons name={palette.icon as any} size={26} color={Colors.white} />
             )}
           </View>
         </LinearGradient>
@@ -433,8 +437,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
       <View style={s.cardBody}>
         {item.linkedItemName && (
           <View style={s.linkedBadge}>
-            <Ionicons name="link" size={13} color={Colors.green700} />
-            <Text style={s.linkedBadgeTxt}>Links to Product: <Text style={{ fontFamily: 'Manrope_700Bold' }}>{item.linkedItemName}</Text></Text>
+            <Ionicons name="link" size={13} color={Colors.brand700} />
+            <Text style={s.linkedBadgeTxt} numberOfLines={2}>Links to Product: <Text style={{ fontFamily: Fonts.bold }}>{item.linkedItemName}</Text></Text>
           </View>
         )}
 
@@ -445,28 +449,30 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
           <Switch
             value={item.isActive}
             onValueChange={() => handleToggle(item)}
-            trackColor={{ false: Colors.line, true: Colors.green500 }}
-            thumbColor="#FFFFFF"
+            trackColor={{ false: Colors.line, true: Colors.brand500 }}
+            thumbColor={Colors.white}
           />
         </View>
 
         <View style={s.cardFooter}>
           <TouchableOpacity
             style={s.footerBtn}
+            hitSlop={{ top: 4, bottom: 4 }}
             onPress={() => openEdit(item)}
             activeOpacity={0.7}
           >
-            <Ionicons name="create-outline" size={15} color={Colors.green700} />
+            <Ionicons name="create-outline" size={15} color={Colors.brand700} />
             <Text style={s.footerBtnTxt}>Edit</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[s.footerBtn, { borderColor: Colors.coral }]}
+            style={[s.footerBtn, { borderColor: Colors.dangerLine, backgroundColor: Colors.dangerSoft }]}
+            hitSlop={{ top: 4, bottom: 4 }}
             onPress={() => handleDelete(item)}
             activeOpacity={0.7}
           >
-            <Ionicons name="trash-outline" size={15} color={Colors.coral} />
-            <Text style={[s.footerBtnTxt, { color: Colors.coral }]}>Delete</Text>
+            <Ionicons name="trash-outline" size={15} color={Colors.danger} />
+            <Text style={[s.footerBtnTxt, { color: Colors.danger }]}>Delete</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -498,7 +504,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
           onPress={openAdd}
           activeOpacity={banners.length >= MAX_BANNERS ? 1 : 0.8}
         >
-          <Ionicons name="add" size={18} color="#FFFFFF" />
+          <Ionicons name="add" size={18} color={Colors.white} />
           <Text style={s.addBtnTxt}>New Banner</Text>
         </TouchableOpacity>
       </View>
@@ -553,10 +559,11 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                       setModalVisible(false);
                     }}
                     style={s.headerCancelBtn}
+                    hitSlop={{ top: 4, bottom: 4 }}
                   >
                     <Text style={s.headerCancelTxt}>Cancel</Text>
                   </TouchableOpacity>
-                  <Text style={s.modalTitle}>
+                  <Text style={s.modalTitle} numberOfLines={1}>
                     {editingBanner ? 'Edit Banner' : 'Create Banner'}
                   </Text>
                   <TouchableOpacity
@@ -579,7 +586,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                     onPress={() => Keyboard.dismiss()}
                     activeOpacity={0.8}
                   >
-                    <Text style={s.keyboardDismissTxt}>✕ Tap or drag down to dismiss keyboard</Text>
+                    <Ionicons name="chevron-down" size={14} color={Colors.brand700} />
+                    <Text style={s.keyboardDismissTxt}>Tap or drag down to dismiss keyboard</Text>
                   </TouchableOpacity>
                 )}
 
@@ -608,16 +616,16 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                         >
                           <View style={s.previewDecoCircle} />
                           <View style={s.previewContent}>
-                            <Text style={s.previewTitle}>
+                            <Text style={s.previewTitle} numberOfLines={2}>
                               {title.trim() || 'Banner Headline'}
                             </Text>
-                            <Text style={s.previewSub}>
+                            <Text style={s.previewSub} numberOfLines={2}>
                               {subtitle.trim() || 'Sub-headline / special offer text'}
                             </Text>
                             {linkedItemName ? (
                               <View style={s.previewLinkedBadge}>
-                                <Ionicons name="pricetag" size={11} color="#FFFFFF" />
-                                <Text style={s.previewLinkedTxt}>Offer: {linkedItemName}</Text>
+                                <Ionicons name="pricetag" size={11} color={Colors.white} />
+                                <Text style={s.previewLinkedTxt} numberOfLines={1}>Offer: {linkedItemName}</Text>
                               </View>
                             ) : null}
                           </View>
@@ -639,7 +647,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                                 contentFit="cover"
                               />
                             ) : (
-                              <Text style={s.previewEmojiTxt}>{previewPalette.emoji}</Text>
+                              <Ionicons name={previewPalette.icon as any} size={26} color={Colors.white} />
                             )}
                           </View>
                         </LinearGradient>
@@ -650,13 +658,13 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                     <View style={s.inputGroup}>
                       <Text style={s.inputLabel}>Start with a template, then upload your photo</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
-                {[{ title: 'Fresh groceries', subtitle: 'Shop today’s available essentials', color: Colors.green700 }, { title: '20L water cans', subtitle: 'Order water for your home', color: Colors.green900 }, { title: 'Weekend picks', subtitle: 'Browse our latest arrivals', color: Colors.amber }].map(template => <Button key={template.title} label={template.title} variant="secondary" onPress={() => { setTitle(template.title); setSubtitle(template.subtitle); setSelectedColor(template.color); }} />)}
+                {[{ title: 'Fresh groceries', subtitle: 'Shop today’s available essentials', color: Colors.brand700 }, { title: '20L water cans', subtitle: 'Order water for your home', color: Colors.brand900 }, { title: 'Weekend picks', subtitle: 'Browse our latest arrivals', color: Colors.warning }].map(template => <Button key={template.title} label={template.title} variant="secondary" onPress={() => { setTitle(template.title); setSubtitle(template.subtitle); setSelectedColor(template.color); }} />)}
               </View>
               <Text style={s.inputLabel}>Banner Headline *</Text>
                       <TextInput
                         style={s.textInput}
                         placeholder="e.g. Free Delivery on First Order!"
-                        placeholderTextColor={Colors.inkSoft}
+                        placeholderTextColor={Colors.inkMuted}
                         value={title}
                         onChangeText={setTitle}
                       />
@@ -668,7 +676,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                       <TextInput
                         style={s.textInput}
                         placeholder="e.g. Fresh groceries delivered in 30 minutes"
-                        placeholderTextColor={Colors.inkSoft}
+                        placeholderTextColor={Colors.inkMuted}
                         value={subtitle}
                         onChangeText={setSubtitle}
                       />
@@ -701,13 +709,15 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                               contentFit="cover"
                             />
                           ) : (
-                            <Text style={{ fontSize: 26 }}>
-                              {getBannerPalette({ title, subtitle, linkedItemName, color: selectedColor }).emoji}
-                            </Text>
+                            <Ionicons
+                              name={getBannerPalette({ title, subtitle, linkedItemName, color: selectedColor }).icon as any}
+                              size={26}
+                              color={Colors.white}
+                            />
                           )}
                         </TouchableOpacity>
 
-                        <View style={{ flex: 1, gap: 5 }}>
+                        <View style={{ flex: 1, gap: Spacing.xs }}>
                           <TouchableOpacity
                             style={s.uploadBtn}
                             onPress={handlePhotoAction}
@@ -717,9 +727,9 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                             <Ionicons
                               name={imageUrl ? 'image-outline' : 'cloud-upload-outline'}
                               size={16}
-                              color={Colors.green700}
+                              color={Colors.brand700}
                             />
-                            <Text style={s.uploadBtnTxt}>
+                            <Text style={s.uploadBtnTxt} numberOfLines={1}>
                               {pickingImage ? 'Loading photo...' : imageUrl ? 'Change Picture' : 'Upload Custom Picture'}
                             </Text>
                           </TouchableOpacity>
@@ -735,9 +745,10 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                     {/* Link to Inventory Product — Editable Name + Browse Button */}
                     <View style={s.inputGroup}>
                       <View style={s.labelRow}>
-                        <Text style={s.inputLabel}>Linked Product in Inventory</Text>
+                        <Text style={[s.inputLabel, { flex: 1 }]} numberOfLines={2}>Linked Product in Inventory</Text>
                         <TouchableOpacity
                           style={s.browseCatalogBtn}
+                          hitSlop={{ top: 6, bottom: 6 }}
                           onPress={() => {
                             Keyboard.dismiss();
                             setPickerSearch('');
@@ -745,7 +756,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                           }}
                           activeOpacity={0.7}
                         >
-                          <Ionicons name="search" size={13} color={Colors.green700} />
+                          <Ionicons name="search" size={13} color={Colors.brand700} />
                           <Text style={s.browseCatalogBtnTxt}>Browse Inventory</Text>
                         </TouchableOpacity>
                       </View>
@@ -755,10 +766,10 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                         <View style={s.linkedCardBox}>
                           <View style={s.linkedCardRow}>
                             <View style={s.linkedIconBox}>
-                              <Ionicons name="pricetag" size={18} color={Colors.green700} />
+                              <Ionicons name="pricetag" size={18} color={Colors.brand700} />
                             </View>
-                            <View style={{ flex: 1 }}>
-                              <Text style={s.linkedCardTitle}>{linkedItemName}</Text>
+                            <View style={{ flex: 1, minWidth: 0 }}>
+                              <Text style={s.linkedCardTitle} numberOfLines={1}>{linkedItemName}</Text>
                               {(() => {
                                 const found = inventoryItems.find(i => i.id === linkedItemId);
                                 return found ? (
@@ -777,13 +788,16 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                               hitSlop={10}
                               style={s.unlinkActionBtn}
                             >
-                              <Ionicons name="close-circle" size={20} color={Colors.coral} />
+                              <Ionicons name="close-circle" size={20} color={Colors.danger} />
                               <Text style={s.unlinkActionTxt}>Remove</Text>
                             </TouchableOpacity>
                           </View>
-                          <Text style={s.inputHelper}>
-                            ⚡ Tapping this banner on Customer Home will automatically add {linkedItemName} to cart!
-                          </Text>
+                          <View style={s.helperRow}>
+                            <Ionicons name="flash-outline" size={13} color={Colors.brand700} />
+                            <Text style={[s.inputHelper, s.helperRowTxt]}>
+                              Tapping this banner on Customer Home will automatically add {linkedItemName} to cart!
+                            </Text>
+                          </View>
                         </View>
                       ) : (
                         /* Unlinked Search Box */
@@ -796,7 +810,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                           <TextInput
                             style={s.productNameTextInput}
                             placeholder="Type product name to link (e.g. Tomato)..."
-                            placeholderTextColor={Colors.inkSoft}
+                            placeholderTextColor={Colors.inkMuted}
                             value={linkedItemName || ''}
                             onFocus={() => setProductInputFocused(true)}
                             onChangeText={txt => {
@@ -818,7 +832,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                               hitSlop={10}
                               style={s.clearInputBtn}
                             >
-                              <Ionicons name="close-circle" size={20} color={Colors.coral} />
+                              <Ionicons name="close-circle" size={20} color={Colors.danger} />
                             </TouchableOpacity>
                           ) : null}
                         </View>
@@ -841,13 +855,14 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                               }}
                               activeOpacity={0.7}
                             >
-                              <Text style={{ fontSize: 16 }}>📦</Text>
-                              <View style={{ flex: 1 }}>
-                                <Text style={s.matchingItemName}>{item.name}</Text>
+                              <Ionicons name="cube-outline" size={18} color={Colors.inkSoft} />
+                              <View style={{ flex: 1, minWidth: 0 }}>
+                                <Text style={s.matchingItemName} numberOfLines={1}>{item.name}</Text>
                                 <Text style={s.matchingItemSub}>₹{item.price} • {item.unit}</Text>
                               </View>
                               <View style={s.matchingSelectPill}>
-                                <Text style={s.matchingSelectPillTxt}>+ Link</Text>
+                                <Ionicons name="add" size={12} color={Colors.brand700} />
+                                <Text style={s.matchingSelectPillTxt}>Link</Text>
                               </View>
                             </TouchableOpacity>
                           ))}
@@ -855,9 +870,12 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                       )}
 
                       {!linkedItemId && linkedItemName && matchingProducts.length === 0 && (
-                        <Text style={s.inputWarningHelper}>
-                          ⚠️ "{linkedItemName}" is not linked to any inventory item. Tap "Browse Inventory" to pick a product.
-                        </Text>
+                        <View style={s.helperRow}>
+                          <Ionicons name="warning-outline" size={13} color={Colors.warningDark} />
+                          <Text style={[s.inputWarningHelper, s.helperRowTxt]}>
+                            "{linkedItemName}" is not linked to any inventory item. Tap "Browse Inventory" to pick a product.
+                          </Text>
+                        </View>
                       )}
 
                       {!linkedItemId && !linkedItemName && (
@@ -877,10 +895,13 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                         <TouchableOpacity
                           key={c}
                           style={[s.colorCircle, { backgroundColor: c }, isSel && s.colorCircleActive]}
+                          hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Banner colour ${c}`}
                           onPress={() => setSelectedColor(c)}
                         >
                           {isSel && (
-                            <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                            <Ionicons name="checkmark" size={16} color={Colors.white} />
                           )}
                         </TouchableOpacity>
                       );
@@ -890,7 +911,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
 
                 {/* Active Toggle */}
                 <View style={s.activeToggleRow}>
-                  <View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={s.activeToggleTitle}>Visible on Home Carousel</Text>
                     <Text style={s.activeToggleSub}>
                       Live for all customer app sessions
@@ -899,8 +920,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                   <Switch
                     value={isActive}
                     onValueChange={setIsActive}
-                    trackColor={{ false: Colors.line, true: Colors.green500 }}
-                    thumbColor="#FFFFFF"
+                    trackColor={{ false: Colors.line, true: Colors.brand500 }}
+                    thumbColor={Colors.white}
                   />
                 </View>
               </View>
@@ -942,7 +963,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
         <View style={s.pickerOverlay}>
           <View style={s.pickerSheet}>
             <View style={s.pickerHeader}>
-              <Text style={s.pickerTitle}>Select Inventory Product</Text>
+              <Text style={s.pickerTitle} numberOfLines={1}>Select Inventory Product</Text>
               <TouchableOpacity
                 onPress={() => setPickerModalVisible(false)}
                 hitSlop={10}
@@ -957,13 +978,13 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
               <TextInput
                 style={s.pickerSearchInput}
                 placeholder="Search products by name or category..."
-                placeholderTextColor={Colors.inkSoft}
+                placeholderTextColor={Colors.inkMuted}
                 value={pickerSearch}
                 onChangeText={setPickerSearch}
                 autoCorrect={false}
               />
               {pickerSearch.length > 0 && (
-                <TouchableOpacity onPress={() => setPickerSearch('')}>
+                <TouchableOpacity onPress={() => setPickerSearch('')} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
                   <Ionicons name="close-circle" size={18} color={Colors.inkSoft} />
                 </TouchableOpacity>
               )}
@@ -984,10 +1005,10 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
               >
                 <View style={s.pickerItemLeft}>
                   <Ionicons name="ban-outline" size={20} color={Colors.inkSoft} />
-                  <Text style={s.pickerItemNone}>None (Informational banner only)</Text>
+                  <Text style={s.pickerItemNone} numberOfLines={2}>None (Informational banner only)</Text>
                 </View>
                 {!linkedItemId && (
-                  <Ionicons name="checkmark-circle" size={20} color={Colors.green700} />
+                  <Ionicons name="checkmark-circle" size={20} color={Colors.brand700} />
                 )}
               </TouchableOpacity>
 
@@ -1020,19 +1041,19 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                     >
                       <View style={s.pickerItemLeft}>
                         <View style={s.pickerItemBullet}>
-                          <Text style={{ fontSize: 16 }}>📦</Text>
+                          <Ionicons name="cube-outline" size={16} color={Colors.inkSoft} />
                         </View>
-                        <View>
-                          <Text style={s.pickerItemName}>{item.name}</Text>
-                          <Text style={s.pickerItemSub}>
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <Text style={s.pickerItemName} numberOfLines={1}>{item.name}</Text>
+                          <Text style={s.pickerItemSub} numberOfLines={1}>
                             ₹{item.price} • {item.unit} {item.category ? `• ${item.category}` : ''}
                           </Text>
                         </View>
                       </View>
                       {isSelected ? (
-                        <Ionicons name="checkmark-circle" size={22} color={Colors.green700} />
+                        <Ionicons name="checkmark-circle" size={22} color={Colors.brand700} />
                       ) : (
-                        <Ionicons name="chevron-forward" size={16} color={Colors.line} />
+                        <Ionicons name="chevron-forward" size={16} color={Colors.inkMuted} />
                       )}
                     </TouchableOpacity>
                   );
@@ -1059,7 +1080,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
             <View style={s.cropModalCard}>
               {/* Header */}
               <View style={s.cropModalHeader}>
-                <View>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={s.cropModalTitle}>Crop Round Icon</Text>
                   <Text style={s.cropModalSub}>Drag image to pan • Tap rotate • Zoom in & out</Text>
                 </View>
@@ -1102,20 +1123,21 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                   {/* Touch-to-Rotate Button on Circle */}
                   <TouchableOpacity
                     style={s.viewfinderRotatePill}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     onPress={() => {
                       Haptics.selectionAsync();
                       setTempRotation(prev => (prev + 90) % 360);
                     }}
                     activeOpacity={0.8}
                   >
-                    <Ionicons name="sync" size={13} color="#FFFFFF" />
+                    <Ionicons name="sync" size={13} color={Colors.white} />
                     <Text style={s.viewfinderRotatePillTxt}>{tempRotation}°</Text>
                   </TouchableOpacity>
                 </View>
                 <Text style={s.dragHintTxt}>
                   {tempScale <= 1.05
-                    ? '✨ Picture fills circle completely • Zoom in to reposition'
-                    : '👆 Touch & drag inside circle to pan • Edges locked to prevent gaps'}
+                    ? 'Picture fills circle completely • Zoom in to reposition'
+                    : 'Touch & drag inside circle to pan • Edges locked to prevent gaps'}
                 </Text>
               </View>
 
@@ -1125,13 +1147,14 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                   <Text style={s.sectionMiniLabel}>Rotation:</Text>
                   <TouchableOpacity
                     style={s.rotateActionBtn}
+                    hitSlop={{ top: 6, bottom: 6 }}
                     onPress={() => {
                       Haptics.selectionAsync();
                       setTempRotation(prev => (prev + 90) % 360);
                     }}
                     activeOpacity={0.8}
                   >
-                    <Ionicons name="refresh" size={15} color={Colors.green700} />
+                    <Ionicons name="refresh" size={15} color={Colors.brand700} />
                     <Text style={s.rotateActionTxt}>Rotate 90° ({tempRotation}°)</Text>
                   </TouchableOpacity>
                 </View>
@@ -1143,6 +1166,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                       <TouchableOpacity
                         key={angle}
                         style={[s.angleChip, isSel && s.angleChipActive]}
+                        hitSlop={{ top: 6, bottom: 6 }}
                         onPress={() => {
                           Haptics.selectionAsync();
                           setTempRotation(angle);
@@ -1165,7 +1189,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                     onPress={() => updateTempScale(tempScale - 0.2)}
                     disabled={tempScale <= 1}
                   >
-                    <Ionicons name="remove-circle-outline" size={20} color={tempScale <= 1 ? Colors.inkSoft : Colors.green700} />
+                    <Ionicons name="remove-circle-outline" size={20} color={tempScale <= 1 ? Colors.inkSoft : Colors.brand700} />
                     <Text style={[s.zoomStepTxt, tempScale <= 1 && { color: Colors.inkSoft }]}>Zoom Out</Text>
                   </TouchableOpacity>
 
@@ -1179,7 +1203,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                     onPress={() => updateTempScale(tempScale + 0.2)}
                     disabled={tempScale >= 3.5}
                   >
-                    <Ionicons name="add-circle-outline" size={20} color={tempScale >= 3.5 ? Colors.inkSoft : Colors.green700} />
+                    <Ionicons name="add-circle-outline" size={20} color={tempScale >= 3.5 ? Colors.inkSoft : Colors.brand700} />
                     <Text style={[s.zoomStepTxt, tempScale >= 3.5 && { color: Colors.inkSoft }]}>Zoom In</Text>
                   </TouchableOpacity>
                 </View>
@@ -1190,6 +1214,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                     <TouchableOpacity
                       key={val}
                       style={[s.presetChip, Math.abs(tempScale - val) < 0.05 && s.presetChipActive]}
+                      hitSlop={{ top: 4, bottom: 4 }}
                       onPress={() => {
                         Haptics.selectionAsync();
                         updateTempScale(val);
@@ -1202,17 +1227,19 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                   ))}
                   <TouchableOpacity
                     style={s.recenterBtn}
+                    hitSlop={{ top: 4, bottom: 4 }}
                     onPress={() => {
                       Haptics.selectionAsync();
                       setTempOffsetX(0);
                       setTempOffsetY(0);
                     }}
                   >
-                    <Ionicons name="locate" size={13} color={Colors.green700} />
+                    <Ionicons name="locate" size={13} color={Colors.brand700} />
                     <Text style={s.recenterBtnTxt}>Center</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={s.resetPositionBtn}
+                    hitSlop={{ top: 4, bottom: 4 }}
                     onPress={() => {
                       Haptics.selectionAsync();
                       setTempScale(1);
@@ -1247,7 +1274,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                     showToast('Round crop & zoom applied!', 'success');
                   }}
                 >
-                  <Ionicons name="checkmark-circle" size={18} color="#FFFFFF" />
+                  <Ionicons name="checkmark-circle" size={18} color={Colors.white} />
                   <Text style={s.cropApplyTxt}>Apply Round Crop</Text>
                 </TouchableOpacity>
               </View>
@@ -1294,8 +1321,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                   }}
                   activeOpacity={0.7}
                 >
-                  <View style={[s.uploadOptionIconBox, { backgroundColor: '#ECFDF5' }]}>
-                    <Ionicons name="camera" size={20} color={Colors.green700} />
+                  <View style={[s.uploadOptionIconBox, { backgroundColor: Colors.brandSoft }]}>
+                    <Ionicons name="camera" size={20} color={Colors.brand700} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.uploadOptionLabel}>Take Photo</Text>
@@ -1312,8 +1339,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                   }}
                   activeOpacity={0.7}
                 >
-                  <View style={[s.uploadOptionIconBox, { backgroundColor: '#EFF6FF' }]}>
-                    <Ionicons name="images" size={20} color="#2563EB" />
+                  <View style={[s.uploadOptionIconBox, { backgroundColor: Colors.infoSoft }]}>
+                    <Ionicons name="images" size={20} color={Colors.info} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.uploadOptionLabel}>Choose from Gallery</Text>
@@ -1337,8 +1364,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                       }}
                       activeOpacity={0.7}
                     >
-                      <View style={[s.uploadOptionIconBox, { backgroundColor: '#F3E8FF' }]}>
-                        <Ionicons name="crop" size={20} color="#7C3AED" />
+                      <View style={[s.uploadOptionIconBox, { backgroundColor: Colors.accentSoft }]}>
+                        <Ionicons name="crop" size={20} color={Colors.accent} />
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={s.uploadOptionLabel}>Adjust Round Crop & Zoom</Text>
@@ -1360,11 +1387,11 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                       }}
                       activeOpacity={0.7}
                     >
-                      <View style={[s.uploadOptionIconBox, { backgroundColor: '#FEE2E2' }]}>
-                        <Ionicons name="trash" size={20} color={Colors.coral} />
+                      <View style={[s.uploadOptionIconBox, { backgroundColor: Colors.dangerSoft }]}>
+                        <Ionicons name="trash" size={20} color={Colors.danger} />
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={[s.uploadOptionLabel, { color: Colors.coral }]}>Remove Picture</Text>
+                        <Text style={[s.uploadOptionLabel, { color: Colors.danger }]}>Remove Picture</Text>
                         <Text style={s.uploadOptionSub}>Switch back to category emoji icon</Text>
                       </View>
                       <Ionicons name="chevron-forward" size={16} color={Colors.inkSoft} />
@@ -1392,7 +1419,7 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
   actionBar: {
     flexDirection: 'row',
@@ -1400,28 +1427,30 @@ const s = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
+    gap: Spacing.md,
     backgroundColor: Colors.card,
     borderBottomWidth: 1,
     borderBottomColor: Colors.line,
   },
   bannerCountTxt: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.green700,
+    minHeight: TouchTarget,
+    backgroundColor: Colors.brand700,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 7,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.button,
-    gap: 4,
+    gap: Spacing.xs,
   },
   addBtnTxt: {
-    color: '#FFFFFF',
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_800ExtraBold',
+    color: Colors.white,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
   },
   listContent: {
     padding: Spacing.lg,
@@ -1453,13 +1482,13 @@ const s = StyleSheet.create({
     right: -15,
     width: 90,
     height: 90,
-    borderRadius: 45,
+    borderRadius: Radius.chip,
     backgroundColor: 'rgba(255, 255, 255, 0.15)',
   },
   previewEmojiBadge: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: Radius.sheet,
     backgroundColor: 'rgba(255, 255, 255, 0.22)',
     borderWidth: 1.5,
     borderColor: 'rgba(255, 255, 255, 0.45)',
@@ -1471,25 +1500,27 @@ const s = StyleSheet.create({
   previewBadgeImg: {
     width: '100%',
     height: '100%',
-    borderRadius: 24,
+    borderRadius: Radius.sheet,
   },
   bannerCountWrap: {
-    gap: 2,
+    flex: 1,
+    minWidth: 0,
+    gap: Spacing.xxs,
   },
   bannerLimitNotice: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.coral,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
+    color: Colors.danger,
   },
   addBtnDisabled: {
-    backgroundColor: Colors.inkSoft,
+    backgroundColor: Colors.inkMuted,
     opacity: 0.85,
   },
   imageUploadRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     padding: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: 1,
@@ -1498,10 +1529,10 @@ const s = StyleSheet.create({
   badgeUploadCircle: {
     width: 58,
     height: 58,
-    borderRadius: 29,
-    backgroundColor: '#FFFFFF',
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.card,
     borderWidth: 1.5,
-    borderColor: Colors.green700,
+    borderColor: Colors.brand700,
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
@@ -1510,36 +1541,39 @@ const s = StyleSheet.create({
   badgeUploadImg: {
     width: '100%',
     height: '100%',
-    borderRadius: 29,
+    borderRadius: Radius.chip,
   },
   uploadBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     borderWidth: 1,
-    borderColor: Colors.green700,
+    borderColor: Colors.brand700,
     borderRadius: Radius.button,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    gap: 6,
+    minHeight: TouchTarget,
+    maxWidth: '100%',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    gap: Spacing.xs,
     alignSelf: 'flex-start',
   },
   uploadBtnTxt: {
+    flexShrink: 1,
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
   uploadHintTxt: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    lineHeight: 14,
+    lineHeight: 16,
   },
 
   // Crop & Zoom Modal Styles
   cropModalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(18, 53, 36, 0.85)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: Spacing.lg,
@@ -1547,13 +1581,14 @@ const s = StyleSheet.create({
   cropModalCard: {
     width: '100%',
     maxWidth: 380,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     borderRadius: Radius.card,
     padding: Spacing.lg,
     gap: Spacing.md,
     ...Shadow.card,
   },
   cropModalHeader: {
+    gap: Spacing.sm,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
@@ -1562,18 +1597,20 @@ const s = StyleSheet.create({
     paddingBottom: Spacing.sm,
   },
   cropModalTitle: {
-    fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontSize: FontSize.lg,
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   cropModalSub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   cropCloseBtn: {
-    padding: 4,
+    padding: Spacing.xs,
+    marginTop: -Spacing.xs,
+    marginRight: -Spacing.xs,
   },
   viewfinderContainer: {
     alignItems: 'center',
@@ -1583,12 +1620,12 @@ const s = StyleSheet.create({
   viewfinderCircleOuter: {
     width: 200,
     height: 200,
-    borderRadius: 100,
+    borderRadius: Radius.chip,
     position: 'relative',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#1F2937',
-    shadowColor: '#000',
+    backgroundColor: Colors.ink,
+    shadowColor: Colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
@@ -1597,11 +1634,11 @@ const s = StyleSheet.create({
   viewfinderCircle: {
     width: 200,
     height: 200,
-    borderRadius: 100,
+    borderRadius: Radius.chip,
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#111827',
+    backgroundColor: Colors.ink,
   },
   viewfinderRing: {
     position: 'absolute',
@@ -1609,28 +1646,29 @@ const s = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    borderRadius: 100,
+    borderRadius: Radius.chip,
     borderWidth: 3,
-    borderColor: Colors.green500,
+    borderColor: Colors.brand500,
   },
   viewfinderImg: {
     width: 200,
     height: 200,
-    borderRadius: 100,
+    borderRadius: Radius.chip,
   },
   dragHintTxt: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 8,
+    textAlign: 'center',
+    marginTop: Spacing.sm,
   },
   zoomControlsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs + 2,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: Colors.line,
@@ -1638,130 +1676,135 @@ const s = StyleSheet.create({
   zoomStepBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
+    gap: Spacing.xs,
+    minHeight: TouchTarget,
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
   },
   zoomBtnDisabled: {
     opacity: 0.4,
   },
   zoomStepTxt: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
   currentZoomBadge: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: Colors.green700,
-    paddingHorizontal: 14,
-    paddingVertical: 4,
+    backgroundColor: Colors.card,
+    borderWidth: 1,
+    borderColor: Colors.brandLine,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
     alignItems: 'center',
     justifyContent: 'center',
   },
   currentZoomLabel: {
-    fontSize: FontSize.xs - 3,
-    fontFamily: 'Manrope_700Bold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   currentZoomTxt: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand700,
   },
   presetChipsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: Spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
   presetChip: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    minHeight: TouchTarget - Spacing.sm,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderWidth: 1,
     borderColor: Colors.line,
   },
   presetChipActive: {
-    backgroundColor: Colors.green700,
-    borderColor: Colors.green700,
+    backgroundColor: Colors.brand700,
+    borderColor: Colors.brand700,
   },
   presetChipTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   presetChipTxtActive: {
-    color: '#FFFFFF',
-    fontFamily: 'Manrope_700Bold',
+    color: Colors.white,
+    fontFamily: Fonts.bold,
   },
   recenterBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    gap: Spacing.xxs,
+    minHeight: TouchTarget - Spacing.sm,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     borderWidth: 1,
-    borderColor: Colors.green700,
+    borderColor: Colors.brand700,
   },
   recenterBtnTxt: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
   resetPositionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    gap: Spacing.xxs,
+    minHeight: TouchTarget - Spacing.sm,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.surface2,
   },
   resetPositionTxt: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   viewfinderRotatePill: {
     position: 'absolute',
-    top: 8,
-    right: 8,
-    backgroundColor: Colors.green700,
+    top: Spacing.sm,
+    right: Spacing.sm,
+    backgroundColor: Colors.brand700,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    gap: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
     borderWidth: 1.5,
-    borderColor: '#FFFFFF',
-    shadowColor: '#000',
+    borderColor: Colors.white,
+    shadowColor: Colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 3,
   },
   viewfinderRotatePillTxt: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#FFFFFF',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
   },
   rotateSection: {
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs + 3,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: Colors.line,
-    gap: 6,
+    gap: Spacing.xs,
   },
   rotateHeaderRow: {
     flexDirection: 'row',
@@ -1769,55 +1812,58 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
   },
   sectionMiniLabel: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_700Bold',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   rotateActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: '#FFFFFF',
+    gap: Spacing.xs,
+    backgroundColor: Colors.card,
     borderWidth: 1,
-    borderColor: Colors.green700,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    borderColor: Colors.brand700,
+    minHeight: TouchTarget - Spacing.md,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
   },
   rotateActionTxt: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
   angleChipsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: Spacing.sm,
   },
   angleChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+    minHeight: TouchTarget - Spacing.md,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.line,
   },
   angleChipActive: {
-    backgroundColor: Colors.green700,
-    borderColor: Colors.green700,
+    backgroundColor: Colors.brand700,
+    borderColor: Colors.brand700,
   },
   angleChipTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   angleChipTxtActive: {
-    color: '#FFFFFF',
-    fontFamily: 'Manrope_700Bold',
+    color: Colors.white,
+    fontFamily: Fonts.bold,
   },
   zoomSection: {
-    gap: 8,
+    gap: Spacing.sm,
   },
   cropActionsRow: {
     flexDirection: 'row',
@@ -1826,17 +1872,18 @@ const s = StyleSheet.create({
   },
   cropCancelBtn: {
     flex: 1,
-    paddingVertical: 10,
+    minHeight: TouchTarget,
+    paddingVertical: Spacing.md,
     borderRadius: Radius.button,
     borderWidth: 1,
     borderColor: Colors.line,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
   },
   cropCancelTxt: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.inkSoft,
   },
   cropApplyBtn: {
@@ -1844,18 +1891,16 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    backgroundColor: Colors.green700,
+    gap: Spacing.xs,
+    backgroundColor: Colors.brand700,
     borderRadius: Radius.button,
-    paddingVertical: 10,
+    minHeight: TouchTarget,
+    paddingVertical: Spacing.md,
   },
   cropApplyTxt: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
-    color: '#FFFFFF',
-  },
-  previewEmojiTxt: {
-    fontSize: 22,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
   },
   previewContent: {
     flex: 1,
@@ -1864,15 +1909,15 @@ const s = StyleSheet.create({
   },
   previewTitle: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.white,
     lineHeight: 22,
   },
   previewSub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
-    color: 'rgba(255,255,255,0.85)',
-    marginTop: 4,
+    fontFamily: Fonts.regular,
+    color: Colors.onBrandSoft,
+    marginTop: Spacing.xs,
   },
   cardBody: {
     padding: Spacing.md,
@@ -1882,13 +1927,15 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Spacing.md,
   },
   statusTxt: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
+    flex: 1,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
   },
   statusActive: {
-    color: Colors.green700,
+    color: Colors.successDark,
   },
   statusInactive: {
     color: Colors.inkSoft,
@@ -1896,30 +1943,31 @@ const s = StyleSheet.create({
   cardFooter: {
     flexDirection: 'row',
     gap: Spacing.sm,
-    paddingTop: Spacing.xs,
+    paddingTop: Spacing.sm,
     borderTopWidth: 1,
     borderTopColor: Colors.line,
   },
   footerBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 5,
-    paddingHorizontal: Spacing.sm,
+    minHeight: TouchTarget - Spacing.sm,
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.md,
     borderRadius: Radius.chip,
     borderWidth: 1,
     borderColor: Colors.line,
-    gap: 4,
+    gap: Spacing.xs,
   },
   footerBtnTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green700,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
   },
 
   // Modal
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(18, 53, 36, 0.75)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: Spacing.lg,
@@ -1934,6 +1982,7 @@ const s = StyleSheet.create({
     ...Shadow.card,
   },
   modalHeader: {
+    gap: Spacing.sm,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -1942,87 +1991,96 @@ const s = StyleSheet.create({
     borderBottomColor: Colors.line,
   },
   headerCancelBtn: {
-    paddingVertical: 6,
-    paddingHorizontal: 8,
+    minHeight: TouchTarget - Spacing.sm,
+    justifyContent: 'center',
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.xs,
   },
   headerCancelTxt: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   headerSaveBtn: {
-    backgroundColor: Colors.green700,
+    minHeight: TouchTarget,
+    justifyContent: 'center',
+    backgroundColor: Colors.brand700,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.button,
   },
   headerSaveTxt: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.white,
   },
   modalTitle: {
-    fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    flex: 1,
+    textAlign: 'center',
+    fontSize: FontSize.lg,
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   formGap: {
     gap: Spacing.md,
   },
   inputGroup: {
-    gap: 4,
+    gap: Spacing.xs,
   },
   inputLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   textInput: {
+    minHeight: TouchTarget,
     borderWidth: 1,
-    borderColor: Colors.line,
+    borderColor: Colors.lineStrong,
     borderRadius: Radius.button,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.md,
+    fontFamily: Fonts.regular,
     color: Colors.ink,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.card,
   },
   colorRow: {
     flexDirection: 'row',
-    gap: Spacing.sm,
-    marginTop: 4,
+    flexWrap: 'wrap',
+    gap: Spacing.md,
+    marginTop: Spacing.xs,
   },
   colorCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: Radius.chip,
     justifyContent: 'center',
     alignItems: 'center',
   },
   colorCircleActive: {
     borderWidth: 3,
-    borderColor: '#FFFFFF',
-    elevation: 4,
+    borderColor: Colors.white,
+    ...Shadow.elevated,
   },
   activeToggleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: Colors.cream,
-    padding: Spacing.sm,
+    gap: Spacing.md,
+    backgroundColor: Colors.bg,
+    padding: Spacing.md,
     borderRadius: Radius.button,
   },
   activeToggleTitle: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   activeToggleSub: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 1,
+    marginTop: Spacing.xxs,
   },
   modalBtnRow: {
     flexDirection: 'row',
@@ -2035,116 +2093,134 @@ const s = StyleSheet.create({
 
   // Linked Product Styles
   previewLinkedBadge: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(0,0,0,0.25)',
+    gap: Spacing.xs,
+    backgroundColor: Colors.overlay,
     alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
     borderRadius: Radius.chip,
-    marginTop: 6,
+    marginTop: Spacing.xs,
   },
   previewLinkedTxt: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_700Bold',
-    color: '#FFFFFF',
+    flexShrink: 1,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
   },
   linkedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: '#EAF8F0',
+    gap: Spacing.xs,
+    backgroundColor: Colors.brandSoft,
     paddingHorizontal: Spacing.sm,
-    paddingVertical: 5,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
     borderWidth: 1,
-    borderColor: '#C3ECD4',
+    borderColor: Colors.brandLine,
     alignSelf: 'flex-start',
+    maxWidth: '100%',
   },
   linkedBadgeTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_500Medium',
-    color: Colors.green700,
+    flexShrink: 1,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
+    color: Colors.brand700,
   },
   labelRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  helperRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.xs,
+    marginTop: Spacing.xxs,
+  },
+  helperRowTxt: {
+    flex: 1,
+    marginTop: 0,
   },
   optionalTag: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   browseCatalogBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#EAF8F0',
+    gap: Spacing.xs,
+    backgroundColor: Colors.brandSoft,
     borderWidth: 1,
-    borderColor: '#C3ECD4',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    borderColor: Colors.brandLine,
+    minHeight: TouchTarget - Spacing.md,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
   },
   browseCatalogBtnTxt: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
   productInputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.cream,
+    minHeight: TouchTarget,
+    backgroundColor: Colors.card,
     borderWidth: 1,
-    borderColor: Colors.line,
+    borderColor: Colors.lineStrong,
     borderRadius: Radius.button,
+    paddingLeft: Spacing.md,
     paddingRight: Spacing.sm,
-    gap: 6,
+    gap: Spacing.xs,
   },
   productInputWrapperActive: {
-    borderColor: Colors.green500,
-    backgroundColor: '#F5FAF7',
+    borderColor: Colors.brand500,
+    backgroundColor: Colors.brandSoft,
   },
   productNameTextInput: {
     flex: 1,
     paddingHorizontal: Spacing.xs,
     paddingVertical: Spacing.sm,
-    fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.md,
+    fontFamily: Fonts.regular,
     color: Colors.ink,
   },
   clearInputBtn: {
-    padding: 4,
+    padding: Spacing.xs,
     justifyContent: 'center',
     alignItems: 'center',
   },
   inputHelper: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green700,
-    marginTop: 2,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
+    marginTop: Spacing.xxs,
   },
   inputSubHelper: {
-    fontSize: FontSize.xs - 3,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   inputWarningHelper: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.amber,
-    marginTop: 4,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
+    color: Colors.warningDark,
+    marginTop: Spacing.xs,
   },
   linkedCardBox: {
-    backgroundColor: '#F4FBF6',
+    backgroundColor: Colors.brandSoft,
     borderWidth: 1,
-    borderColor: '#C3ECD4',
+    borderColor: Colors.brandLine,
     borderRadius: Radius.button,
     padding: Spacing.sm,
-    gap: 4,
+    gap: Spacing.xs,
   },
   linkedCardRow: {
     flexDirection: 'row',
@@ -2152,113 +2228,122 @@ const s = StyleSheet.create({
     gap: Spacing.sm,
   },
   linkedIconBox: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#E8F5E9',
+    width: 36,
+    height: 36,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.card,
     justifyContent: 'center',
     alignItems: 'center',
   },
   linkedCardTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   linkedCardSub: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green700,
-    marginTop: 1,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
+    marginTop: Spacing.xxs,
   },
   unlinkActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    backgroundColor: '#FEE2E2',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    gap: Spacing.xxs,
+    backgroundColor: Colors.dangerSoft,
+    minHeight: TouchTarget - Spacing.md,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
   },
   unlinkActionTxt: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.coral,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.bold,
+    color: Colors.danger,
   },
   keyboardDismissBar: {
-    backgroundColor: '#E8F5E9',
-    paddingVertical: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    minHeight: 32,
+    backgroundColor: Colors.brandSoft,
+    paddingVertical: Spacing.xs,
     paddingHorizontal: Spacing.sm,
     borderRadius: Radius.chip,
     alignSelf: 'center',
     marginBottom: Spacing.xs,
   },
   keyboardDismissTxt: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
   },
 
   // Autocomplete matching items styles
   matchingListContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     borderWidth: 1,
-    borderColor: '#C3ECD4',
+    borderColor: Colors.brandLine,
     borderRadius: Radius.button,
     padding: Spacing.xs,
-    marginTop: 4,
+    marginTop: Spacing.xs,
     ...Shadow.card,
   },
   matchingHeaderTxt: {
-    fontSize: FontSize.xs - 3,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
     textTransform: 'uppercase',
     paddingHorizontal: Spacing.xs,
-    paddingVertical: 3,
+    paddingVertical: Spacing.xxs,
   },
   matchingItemRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    paddingVertical: 6,
+    minHeight: TouchTarget,
+    paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.xs,
     borderBottomWidth: 1,
     borderBottomColor: Colors.line,
   },
   matchingItemName: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   matchingItemSub: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   matchingSelectPill: {
-    backgroundColor: '#EAF8F0',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xxs,
+    backgroundColor: Colors.brandSoft,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
     borderRadius: Radius.chip,
     borderWidth: 1,
-    borderColor: '#A3D9B8',
+    borderColor: Colors.brandLine,
   },
   matchingSelectPillTxt: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green700,
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
 
   // Picker Modal
   pickerOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'flex-end',
   },
   pickerSheet: {
     backgroundColor: Colors.card,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: Radius.sheet,
+    borderTopRightRadius: Radius.sheet,
     maxHeight: '80%',
     padding: Spacing.lg,
     paddingBottom: Spacing.xxl,
@@ -2266,33 +2351,36 @@ const s = StyleSheet.create({
     ...Shadow.card,
   },
   pickerHeader: {
+    gap: Spacing.md,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingBottom: Spacing.xs,
   },
   pickerTitle: {
-    fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    flex: 1,
+    fontSize: FontSize.lg,
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   pickerSearchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderWidth: 1,
     borderColor: Colors.line,
     borderRadius: Radius.button,
+    minHeight: TouchTarget,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs + 2,
-    gap: 8,
+    paddingVertical: Spacing.xs,
+    gap: Spacing.sm,
   },
   pickerSearchInput: {
     flex: 1,
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.ink,
-    paddingVertical: 4,
+    paddingVertical: Spacing.xs,
   },
   pickerList: {
     maxHeight: 360,
@@ -2301,49 +2389,53 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: Spacing.sm + 2,
+    gap: Spacing.sm,
+    minHeight: TouchTarget + Spacing.sm,
+    paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.sm,
-    borderRadius: Radius.chip,
-    marginBottom: 4,
+    borderRadius: Radius.md,
+    marginBottom: Spacing.xs,
   },
   pickerItemSelected: {
-    backgroundColor: '#EAF8F0',
+    backgroundColor: Colors.brandSoft,
   },
   pickerItemLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
     flex: 1,
+    minWidth: 0,
   },
   pickerItemBullet: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: Colors.cream,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.surface2,
     justifyContent: 'center',
     alignItems: 'center',
   },
   pickerItemName: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   pickerItemSub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 1,
+    marginTop: Spacing.xxs,
   },
   pickerItemNone: {
+    flex: 1,
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
 
   // Upload Options Sheet Styles
   uploadModalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(18, 53, 36, 0.75)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'flex-end',
     alignItems: 'center',
     padding: Spacing.md,
@@ -2351,14 +2443,15 @@ const s = StyleSheet.create({
   uploadModalCard: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     borderRadius: Radius.card,
     padding: Spacing.lg,
     gap: Spacing.md,
-    marginBottom: Platform.OS === 'ios' ? 20 : 10,
+    marginBottom: Platform.OS === 'ios' ? Spacing.xl : Spacing.md,
     ...Shadow.card,
   },
   uploadModalHeader: {
+    gap: Spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -2367,58 +2460,59 @@ const s = StyleSheet.create({
     paddingBottom: Spacing.sm,
   },
   uploadModalTitle: {
-    fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontSize: FontSize.lg,
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   uploadModalSub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   uploadOptionsList: {
-    gap: 4,
+    gap: Spacing.xs,
   },
   uploadOptionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
-    paddingVertical: 10,
-    paddingHorizontal: 6,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.sm,
     borderRadius: Radius.md,
   },
   uploadOptionIconBox: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: Radius.chip,
     alignItems: 'center',
     justifyContent: 'center',
   },
   uploadOptionLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   uploadOptionSub: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 1,
+    marginTop: Spacing.xxs,
   },
   uploadModalCancelBtn: {
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderWidth: 1,
     borderColor: Colors.line,
     borderRadius: Radius.button,
-    paddingVertical: 12,
+    minHeight: TouchTarget,
+    paddingVertical: Spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 4,
+    marginTop: Spacing.xs,
   },
   uploadModalCancelTxt: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.inkSoft,
   },
 });

@@ -12,7 +12,7 @@ import {
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { Colors, Spacing, Radius, FontSize, Shadow, StatusColors } from '../../theme';
+import { Colors, Spacing, Radius, FontSize, Shadow, StatusColors, Fonts, TouchTarget, Motion } from '../../theme';
 import { useStats, AnalyticsRange, DailyBreakdownItem } from '../../hooks/useStats';
 import { useItems } from '../../hooks/useItems';
 import {
@@ -127,7 +127,7 @@ export default function AnalyticsScreen() {
           <RefreshControl
             refreshing={statsLoading && !dailyBreakdown.length}
             onRefresh={handleRefresh}
-            tintColor={Colors.green700}
+            tintColor={Colors.brand700}
           />
         }
         showsVerticalScrollIndicator={false}
@@ -182,11 +182,11 @@ export default function AnalyticsScreen() {
             {/* KPI Cards Grid */}
             <View style={s.kpiGrid}>
               {/* Revenue Card */}
-              <View style={[s.kpiCard, { borderLeftColor: Colors.green700, borderLeftWidth: 4 }]}>
+              <View style={[s.kpiCard, { borderLeftColor: Colors.brand700, borderLeftWidth: 4 }]}>
                 <View style={s.kpiHeader}>
                   <Text style={s.kpiLabel}>Total Revenue</Text>
-                  <View style={[s.iconBadge, { backgroundColor: '#E8F5E9' }]}>
-                    <Ionicons name="cash-outline" size={18} color={Colors.green700} />
+                  <View style={[s.iconBadge, { backgroundColor: Colors.brandSoft }]}>
+                    <Ionicons name="cash-outline" size={18} color={Colors.brand700} />
                   </View>
                 </View>
                 <Text style={s.kpiValue}>₹{revenue.toLocaleString('en-IN')}</Text>
@@ -196,11 +196,11 @@ export default function AnalyticsScreen() {
               </View>
 
               {/* Delivered Orders */}
-              <View style={[s.kpiCard, { borderLeftColor: Colors.green500, borderLeftWidth: 4 }]}>
+              <View style={[s.kpiCard, { borderLeftColor: Colors.success, borderLeftWidth: 4 }]}>
                 <View style={s.kpiHeader}>
                   <Text style={s.kpiLabel}>Delivered</Text>
-                  <View style={[s.iconBadge, { backgroundColor: '#E8F5E9' }]}>
-                    <Ionicons name="checkmark-done-circle-outline" size={18} color={Colors.green500} />
+                  <View style={[s.iconBadge, { backgroundColor: Colors.brandSoft }]}>
+                    <Ionicons name="checkmark-done-circle-outline" size={18} color={Colors.success} />
                   </View>
                 </View>
                 <Text style={s.kpiValue}>{deliveredCount}</Text>
@@ -208,11 +208,11 @@ export default function AnalyticsScreen() {
               </View>
 
               {/* Average Order Value (AOV) */}
-              <View style={[s.kpiCard, { borderLeftColor: Colors.amber, borderLeftWidth: 4 }]}>
+              <View style={[s.kpiCard, { borderLeftColor: Colors.warning, borderLeftWidth: 4 }]}>
                 <View style={s.kpiHeader}>
                   <Text style={s.kpiLabel}>Avg Order Value</Text>
-                  <View style={[s.iconBadge, { backgroundColor: '#FEF3C7' }]}>
-                    <Ionicons name="receipt-outline" size={18} color={Colors.amber} />
+                  <View style={[s.iconBadge, { backgroundColor: Colors.warningSoft }]}>
+                    <Ionicons name="receipt-outline" size={18} color={Colors.warning} />
                   </View>
                 </View>
                 <Text style={s.kpiValue}>₹{aov.toLocaleString('en-IN')}</Text>
@@ -220,25 +220,25 @@ export default function AnalyticsScreen() {
               </View>
 
               {/* Cancelled Orders */}
-              <View style={[s.kpiCard, { borderLeftColor: Colors.coral, borderLeftWidth: 4 }]}>
+              <View style={[s.kpiCard, { borderLeftColor: Colors.danger, borderLeftWidth: 4 }]}>
                 <View style={s.kpiHeader}>
                   <Text style={s.kpiLabel}>Cancelled</Text>
-                  <View style={[s.iconBadge, { backgroundColor: '#FEE2E2' }]}>
-                    <Ionicons name="close-circle-outline" size={18} color={Colors.coral} />
+                  <View style={[s.iconBadge, { backgroundColor: Colors.dangerSoft }]}>
+                    <Ionicons name="close-circle-outline" size={18} color={Colors.danger} />
                   </View>
                 </View>
-                <Text style={[s.kpiValue, { color: cancelledCount > 0 ? Colors.coral : Colors.ink }]}>
+                <Text style={[s.kpiValue, { color: cancelledCount > 0 ? Colors.danger : Colors.ink }]}>
                   {cancelledCount}
                 </Text>
                 <Text style={s.kpiNote}>Lost orders</Text>
               </View>
 
               {/* Can recovery operations are reported apart from retail sales. */}
-              <View style={[s.kpiCard, { borderLeftColor: '#0EA5E9', borderLeftWidth: 4 }]}>
+              <View style={[s.kpiCard, { borderLeftColor: Colors.info, borderLeftWidth: 4 }]}>
                 <View style={s.kpiHeader}>
                   <Text style={s.kpiLabel}>Can Recoveries</Text>
-                  <View style={[s.iconBadge, { backgroundColor: '#E0F2FE' }]}>
-                    <Ionicons name="water-outline" size={18} color="#0284C7" />
+                  <View style={[s.iconBadge, { backgroundColor: Colors.infoSoft }]}>
+                    <Ionicons name="water-outline" size={18} color={Colors.info} />
                   </View>
                 </View>
                 <Text style={s.kpiValue}>{recoveryCount}</Text>
@@ -265,7 +265,7 @@ export default function AnalyticsScreen() {
                 {/* Cash COD */}
                 <View style={s.paymentSplitBox}>
                   <View style={s.paymentSplitIcon}>
-                    <Ionicons name="cash-outline" size={20} color={Colors.green700} />
+                    <Ionicons name="cash-outline" size={20} color={Colors.brand700} />
                   </View>
                   <Text style={s.paymentSplitAmount}>₹{codRevenue.toLocaleString('en-IN')}</Text>
                   <Text style={s.paymentSplitLabel}>Cash on Delivery</Text>
@@ -278,8 +278,8 @@ export default function AnalyticsScreen() {
 
                 {/* UPI QR */}
                 <View style={s.paymentSplitBox}>
-                  <View style={[s.paymentSplitIcon, { backgroundColor: '#EDE9FE' }]}>
-                    <Ionicons name="qr-code-outline" size={20} color="#7C3AED" />
+                  <View style={[s.paymentSplitIcon, { backgroundColor: Colors.accentSoft }]}>
+                    <Ionicons name="qr-code-outline" size={20} color={Colors.accent} />
                   </View>
                   <Text style={s.paymentSplitAmount}>₹{upiRevenue.toLocaleString('en-IN')}</Text>
                   <Text style={s.paymentSplitLabel}>Store UPI QR</Text>
@@ -295,7 +295,7 @@ export default function AnalyticsScreen() {
               <View style={s.highlightRow}>
                 <View style={s.highlightItem}>
                   <Text style={s.highlightTitle}>Fulfillment Rate</Text>
-                  <Text style={[s.highlightValue, { color: Colors.green700 }]}>
+                  <Text style={[s.highlightValue, { color: Colors.brand700 }]}>
                     {fulfillmentRate}%
                   </Text>
                 </View>
@@ -337,7 +337,7 @@ export default function AnalyticsScreen() {
                       : `Per-day breakdown (${dailyBreakdown.length} days recorded)`}
                   </Text>
                 </View>
-                <Ionicons name="bar-chart-outline" size={20} color={Colors.green700} />
+                <Ionicons name="bar-chart-outline" size={20} color={Colors.brand700} />
               </View>
 
               {/* Selected Day Tooltip */}
@@ -413,7 +413,7 @@ export default function AnalyticsScreen() {
                               { height: heightPercent },
                               isSelected && s.barFillSelected,
                               item.revenue === 0 && s.barFillZero,
-                              range === 'today' && { width: 44, maxWidth: 44, borderRadius: 6 },
+                              range === 'today' && { width: 44, maxWidth: 44, borderRadius: Radius.sm },
                             ]}
                           />
                         </View>
@@ -444,7 +444,7 @@ export default function AnalyticsScreen() {
                   <Text style={s.sectionTitle}>Top Selling Items</Text>
                   <Text style={s.sectionSubtitle}>Ranked by quantity delivered</Text>
                 </View>
-                <Ionicons name="trophy-outline" size={20} color={Colors.amber} />
+                <Ionicons name="trophy-outline" size={20} color={Colors.warning} />
               </View>
 
               {itemsLoading && topItems.length === 0 ? (
@@ -460,13 +460,13 @@ export default function AnalyticsScreen() {
                 <View style={s.topItemsList}>
                   {topItems.map((item, index) => {
                     const widthPercent = Math.max(Math.round((item.qty / maxItemQty) * 100), 5);
-                    const rankColors = [Colors.amber, '#94A3B8', '#B45309', Colors.green700, Colors.green700];
+                    const rankColors = [Colors.warning, Colors.inkMuted, Colors.warningDark, Colors.brand700, Colors.brand700];
 
                     return (
                       <View key={item.id} style={s.topItemRow}>
                         <View style={s.topItemHeader}>
                           <View style={s.rankBadgeWrap}>
-                            <View style={[s.rankBadge, { backgroundColor: rankColors[index] || Colors.green700 }]}>
+                            <View style={[s.rankBadge, { backgroundColor: rankColors[index] || Colors.brand700 }]}>
                               <Text style={s.rankNumber}>#{index + 1}</Text>
                             </View>
                             <View style={s.itemInfo}>
@@ -484,7 +484,7 @@ export default function AnalyticsScreen() {
                               s.itemProgressFill,
                               {
                                 width: `${widthPercent}%`,
-                                backgroundColor: index === 0 ? Colors.amber : Colors.green700,
+                                backgroundColor: index === 0 ? Colors.warning : Colors.brand700,
                               },
                             ]}
                           />
@@ -505,7 +505,7 @@ export default function AnalyticsScreen() {
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
   content: {
     flex: 1,
@@ -514,11 +514,11 @@ const s = StyleSheet.create({
   rangeBar: {
     flexDirection: 'row',
     backgroundColor: Colors.card,
-    padding: 4,
+    padding: Spacing.xs,
     borderRadius: Radius.chip,
     borderWidth: 1,
     borderColor: Colors.line,
-    gap: 6,
+    gap: Spacing.xs,
     marginBottom: Spacing.xs,
     ...Shadow.card,
   },
@@ -531,16 +531,16 @@ const s = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   rangeChipActive: {
-    backgroundColor: Colors.green900,
+    backgroundColor: Colors.brand900,
   },
   rangeText: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
   },
   rangeTextActive: {
-    color: '#FFFFFF',
-    fontFamily: 'Manrope_800ExtraBold',
+    color: Colors.white,
+    fontFamily: Fonts.heavy,
   },
   scroll: {
     flex: 1,
@@ -572,25 +572,25 @@ const s = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: Colors.brandSoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.xs,
   },
   paymentSplitAmount: {
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   paymentSplitLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   paymentSplitSub: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     marginTop: 1,
   },
@@ -622,7 +622,7 @@ const s = StyleSheet.create({
   },
   kpiLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
     flex: 1,
   },
@@ -635,15 +635,15 @@ const s = StyleSheet.create({
   },
   kpiValue: {
     fontSize: FontSize.xl,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   kpiNote: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
 
   // Highlights
@@ -661,13 +661,13 @@ const s = StyleSheet.create({
   },
   highlightTitle: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
-    marginBottom: 2,
+    marginBottom: Spacing.xxs,
   },
   highlightValue: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   highlightDivider: {
@@ -688,17 +688,17 @@ const s = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   sectionSubtitle: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   dayTooltip: {
-    backgroundColor: Colors.green900,
+    backgroundColor: Colors.brand900,
     borderRadius: Radius.button,
     paddingVertical: Spacing.xs,
     paddingHorizontal: Spacing.sm,
@@ -707,17 +707,17 @@ const s = StyleSheet.create({
   },
   tooltipDate: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.medium,
+    color: Colors.white,
   },
   tooltipDetails: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
-    color: 'rgba(255,255,255,0.85)',
+    fontFamily: Fonts.regular,
+    color: Colors.onBrandSoft,
   },
   bold: {
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.amber,
+    fontFamily: Fonts.heavy,
+    color: Colors.warning,
   },
   chartWrapper: {
     position: 'relative',
@@ -736,11 +736,11 @@ const s = StyleSheet.create({
   axisRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: Spacing.xs,
   },
   axisLabel: {
-    fontSize: FontSize.xs - 3,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
     width: 38,
     textAlign: 'right',
@@ -758,9 +758,9 @@ const s = StyleSheet.create({
     alignItems: 'flex-end',
     height: '100%',
     paddingLeft: 44,
-    paddingRight: 4,
+    paddingRight: Spacing.xs,
     zIndex: 1,
-    gap: 4,
+    gap: Spacing.xs,
   },
   barColumn: {
     flex: 1,
@@ -774,48 +774,48 @@ const s = StyleSheet.create({
     width: '100%',
     justifyContent: 'flex-end',
     alignItems: 'center',
-    paddingBottom: 2,
+    paddingBottom: Spacing.xxs,
   },
   barValueAbove: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green700,
-    marginBottom: 4,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand700,
+    marginBottom: Spacing.xs,
     textAlign: 'center',
   },
   barFill: {
     width: '75%',
     maxWidth: 24,
-    backgroundColor: Colors.green700,
+    backgroundColor: Colors.brand700,
     borderTopLeftRadius: 4,
     borderTopRightRadius: 4,
     minHeight: 6,
   },
   barFillSelected: {
-    backgroundColor: Colors.green900,
+    backgroundColor: Colors.brand900,
     borderWidth: 1.5,
-    borderColor: '#86EFAC',
+    borderColor: Colors.successLine,
   },
   barFillZero: {
     backgroundColor: Colors.line,
   },
   barLabel: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
     marginTop: Spacing.xs,
     textAlign: 'center',
   },
   barLabelSelected: {
-    color: Colors.green900,
-    fontFamily: 'Manrope_800ExtraBold',
+    color: Colors.brand900,
+    fontFamily: Fonts.heavy,
   },
   barLabelHidden: {
     opacity: 0,
   },
   barSubLabel: {
-    fontSize: FontSize.xs - 3,
-    fontFamily: 'Manrope_600SemiBold',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
     marginTop: 1,
   },
@@ -830,14 +830,14 @@ const s = StyleSheet.create({
   },
   noItemsText: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   topItemsList: {
     gap: Spacing.md,
   },
   topItemRow: {
-    gap: 6,
+    gap: Spacing.xs,
   },
   topItemHeader: {
     flexDirection: 'row',
@@ -853,36 +853,36 @@ const s = StyleSheet.create({
   rankBadge: {
     width: 22,
     height: 22,
-    borderRadius: 6,
+    borderRadius: Radius.sm,
     justifyContent: 'center',
     alignItems: 'center',
   },
   rankNumber: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#FFFFFF',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.heavy,
+    color: Colors.white,
   },
   itemInfo: {
     flex: 1,
   },
   itemName: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   itemUnit: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   itemQty: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green900,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand900,
   },
   itemProgressTrack: {
     height: 6,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderRadius: 3,
     overflow: 'hidden',
   },
@@ -894,9 +894,9 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     borderWidth: 1.5,
-    borderColor: Colors.green700,
+    borderColor: Colors.brand700,
     borderRadius: Radius.card,
     padding: Spacing.md,
     ...Shadow.card,
@@ -911,33 +911,33 @@ const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.green700,
+    backgroundColor: Colors.brand700,
     justifyContent: 'center',
     alignItems: 'center',
   },
   qrBannerTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green900,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand900,
   },
   qrBannerSub: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   qrBannerAction: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
-    backgroundColor: Colors.amber,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    gap: Spacing.xxs,
+    backgroundColor: Colors.warning,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
   },
   qrBannerActionTxt: {
-    fontSize: FontSize.xs - 1,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green900,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand900,
   },
 });

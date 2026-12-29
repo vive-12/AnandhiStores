@@ -136,7 +136,7 @@ export default function UIShowcase() {
         <Section title="SwipeToConfirm">
           <SwipeToConfirm
             label="Swipe to mark delivered"
-            onConfirm={() => showToast('Delivered! 🎉', 'success')}
+            onConfirm={() => showToast('Delivered!', 'success')}
           />
         </Section>
 
@@ -144,7 +144,7 @@ export default function UIShowcase() {
         <Section title="EmptyState">
           <View style={{ height: 220 }}>
             <EmptyState
-              icon="📭"
+              iconName="mail-open-outline"
               title="No orders yet"
               subtitle="Your orders will appear here once you place one."
               actionLabel="Browse items"

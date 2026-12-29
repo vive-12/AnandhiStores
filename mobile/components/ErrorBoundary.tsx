@@ -1,7 +1,8 @@
 // components/ErrorBoundary.tsx — Global React Error Boundary with friendly fallback
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Colors, Spacing, Radius, FontSize } from '../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Spacing, Radius, FontSize, Fonts, Shadow, TouchTarget } from '../theme';
 
 interface Props {
   children: ReactNode;
@@ -42,7 +43,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <View style={styles.container}>
           <View style={styles.content}>
             <View style={styles.iconCircle}>
-              <Text style={styles.iconText}>⚠️</Text>
+              <Ionicons name="alert-circle-outline" size={36} color={Colors.danger} />
             </View>
 
             <Text style={styles.title}>Something went wrong</Text>
@@ -61,6 +62,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <TouchableOpacity
               style={styles.retryButton}
               activeOpacity={0.8}
+              accessibilityRole="button"
               onPress={this.handleReset}
             >
               <Text style={styles.retryButtonText}>Try Again</Text>
@@ -77,7 +79,7 @@ export class ErrorBoundary extends Component<Props, State> {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     justifyContent: 'center',
     alignItems: 'center',
     padding: Spacing.xl,
@@ -89,36 +91,30 @@ const styles = StyleSheet.create({
     borderRadius: Radius.card,
     padding: Spacing.xxl,
     alignItems: 'center',
-    shadowColor: Colors.ink,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 4,
+    ...Shadow.elevated,
     borderWidth: 1,
     borderColor: Colors.line,
   },
   iconCircle: {
     width: 64,
     height: 64,
-    borderRadius: 32,
-    backgroundColor: 'rgba(225, 96, 74, 0.1)',
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.dangerSoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.lg,
   },
-  iconText: {
-    fontSize: 28,
-  },
   title: {
     fontSize: FontSize.xl,
-    fontFamily: 'Manrope_800ExtraBold',
+    lineHeight: 32,
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
     textAlign: 'center',
     marginBottom: Spacing.sm,
   },
   message: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     textAlign: 'center',
     lineHeight: 20,
@@ -126,30 +122,31 @@ const styles = StyleSheet.create({
   },
   detailsBox: {
     width: '100%',
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.dangerSoft,
     padding: Spacing.sm,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: Colors.line,
+    borderColor: Colors.dangerLine,
     marginBottom: Spacing.lg,
   },
   detailsText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
-    color: Colors.coral,
+    fontFamily: Fonts.regular,
+    color: Colors.dangerDark,
     textAlign: 'center',
   },
   retryButton: {
     width: '100%',
-    backgroundColor: Colors.green700,
-    paddingVertical: 14,
-    borderRadius: Radius.md,
+    backgroundColor: Colors.brand700,
+    minHeight: 52,
+    paddingVertical: Spacing.md,
+    borderRadius: Radius.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
   retryButtonText: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#ffffff',
+    fontFamily: Fonts.bold,
+    color: Colors.white,
   },
 });

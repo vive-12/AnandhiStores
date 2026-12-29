@@ -13,9 +13,11 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Colors, Spacing, Radius, FontSize, Shadow } from '../../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Spacing, Radius, FontSize, Shadow, Fonts, TouchTarget } from '../../theme';
 import { useSettings } from '../../hooks/useSettings';
 import { saveSettings } from '../../services/settings';
+import { SUPPORT_PHONE as DEFAULT_SUPPORT_PHONE } from '../../services/accountHelp';
 import { ScreenHeader, Button, useToast, ErrorState } from '../../components/ui';
 import type { Settings } from '../../types';
 
@@ -37,6 +39,7 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
   const [slots, setSlots] = useState<string[]>(['5 min', 'Morning 7–9 AM', 'Evening 5–7 PM']);
   const [newSlotInput, setNewSlotInput] = useState('');
   const [agentFeePerDelivery, setAgentFeePerDelivery] = useState('30');
+  const [supportPhone, setSupportPhone] = useState(DEFAULT_SUPPORT_PHONE);
 
   // Populate from Firestore
   useEffect(() => {
@@ -52,6 +55,7 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
         setSlots(settings.slots.map(s => (typeof s === 'string' && s.trim().toUpperCase() === 'ASAP' ? '5 min' : s)));
       }
       setAgentFeePerDelivery(String(settings.agentFeePerDelivery ?? 30));
+      setSupportPhone(settings.supportPhone || DEFAULT_SUPPORT_PHONE);
     }
   }, [settings]);
 
@@ -137,6 +141,12 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
       return;
     }
 
+    const cleanSupportPhone = supportPhone.replace(/\D/g, '').slice(-10);
+    if (!/^[6-9]\d{9}$/.test(cleanSupportPhone)) {
+      Alert.alert('Invalid Phone', 'Enter a valid 10-digit mobile number for customer support.');
+      return;
+    }
+
     if (slots.length === 0) {
       Alert.alert('Delivery Slots', 'Please add at least one delivery slot.');
       return;
@@ -146,7 +156,7 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
     try {
       const updatedSettings: Settings = {
         instantDeliveryEnabled,
-        supportPhone: '9003115101',
+        supportPhone: cleanSupportPhone,
         minOrderValue: minOrder,
         deliveryFee: fee,
         freeDeliveryAbove: freeAbove,
@@ -160,7 +170,7 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
       await saveSettings(updatedSettings);
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      showToast('Store settings updated live! ⚙️', 'success');
+      showToast('Store settings updated.', 'success');
       router.back();
     } catch (err: any) {
       console.error('Failed to save settings:', err);
@@ -186,12 +196,20 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
       >
         {error ? <ErrorState message={error.message} onRetry={refresh} /> : loading ? (
           <View style={styles.loadingBox}>
-            <ActivityIndicator size="large" color={Colors.green700} />
+            <ActivityIndicator size="large" color={Colors.brand700} />
             <Text style={styles.loadingText}>Loading settings...</Text>
           </View>
         ) : (
           <>
-            <View style={styles.card}><Text style={styles.cardTitle}>Instant delivery</Text><Text style={styles.cardSubtitle}>Turn off immediate orders when busy. Scheduled windows remain available.</Text><Switch value={instantDeliveryEnabled} onValueChange={setInstantDeliveryEnabled} /></View>
+            <View style={styles.card}>
+              <View style={styles.switchRow}>
+                <View style={styles.switchRowText}>
+                  <Text style={styles.cardTitle}>Instant delivery</Text>
+                  <Text style={[styles.cardSubtitle, { marginBottom: 0 }]}>Turn off immediate orders when busy. Scheduled windows remain available.</Text>
+                </View>
+                <Switch trackColor={{ false: Colors.lineStrong, true: Colors.brand500 }} thumbColor={Colors.white} value={instantDeliveryEnabled} onValueChange={setInstantDeliveryEnabled} />
+              </View>
+            </View>
             {/* ─── Store Operational Status (Override) ────────────────────── */}
             <View style={styles.card}>
               <Text style={styles.cardTitle}>Instant delivery hours override</Text>
@@ -208,7 +226,11 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                   ]}
                   onPress={() => setIsStoreOpenOverride(null)}
                 >
-                  <Text style={styles.overrideBtnIcon}>⏰</Text>
+                  <Ionicons
+                    name="time-outline"
+                    size={20}
+                    color={isStoreOpenOverride === null ? Colors.brand700 : Colors.inkSoft}
+                  />
                   <Text
                     style={[
                       styles.overrideBtnText,
@@ -227,7 +249,7 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                   ]}
                   onPress={() => setIsStoreOpenOverride(true)}
                 >
-                  <Text style={styles.overrideBtnIcon}>🟢</Text>
+                  <Ionicons name="radio-button-on" size={20} color={Colors.success} />
                   <Text
                     style={[
                       styles.overrideBtnText,
@@ -246,7 +268,7 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                   ]}
                   onPress={() => setIsStoreOpenOverride(false)}
                 >
-                  <Text style={styles.overrideBtnIcon}>🔴</Text>
+                  <Ionicons name="radio-button-on" size={20} color={Colors.danger} />
                   <Text
                     style={[
                       styles.overrideBtnText,
@@ -272,7 +294,7 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                   <TextInput
                     style={styles.input}
                     placeholder="07:00"
-                    placeholderTextColor={Colors.inkSoft}
+                    placeholderTextColor={Colors.inkMuted}
                     value={openTime}
                     onChangeText={setOpenTime}
                     maxLength={5}
@@ -284,7 +306,7 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                   <TextInput
                     style={styles.input}
                     placeholder="21:00"
-                    placeholderTextColor={Colors.inkSoft}
+                    placeholderTextColor={Colors.inkMuted}
                     value={closeTime}
                     onChangeText={setCloseTime}
                     maxLength={5}
@@ -306,7 +328,7 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                   <TextInput
                     style={styles.input}
                     placeholder="99"
-                    placeholderTextColor={Colors.inkSoft}
+                    placeholderTextColor={Colors.inkMuted}
                     keyboardType="numeric"
                     value={minOrderValue}
                     onChangeText={setMinOrderValue}
@@ -321,7 +343,7 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                   <TextInput
                     style={styles.input}
                     placeholder="20"
-                    placeholderTextColor={Colors.inkSoft}
+                    placeholderTextColor={Colors.inkMuted}
                     keyboardType="numeric"
                     value={deliveryFee}
                     onChangeText={setDeliveryFee}
@@ -333,7 +355,7 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                   <TextInput
                     style={styles.input}
                     placeholder="299"
-                    placeholderTextColor={Colors.inkSoft}
+                    placeholderTextColor={Colors.inkMuted}
                     keyboardType="numeric"
                     value={freeDeliveryAbove}
                     onChangeText={setFreeDeliveryAbove}
@@ -357,13 +379,37 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                 <TextInput
                   style={styles.input}
                   placeholder="30"
-                  placeholderTextColor={Colors.inkSoft}
+                  placeholderTextColor={Colors.inkMuted}
                   keyboardType="numeric"
                   value={agentFeePerDelivery}
                   onChangeText={setAgentFeePerDelivery}
                 />
                 <Text style={styles.fieldHint}>
                   Applies to future order assignments (stored as a snapshot on the order).
+                </Text>
+              </View>
+            </View>
+
+            {/* ─── Customer Support Contact ───────────────────────────────── */}
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Customer Support</Text>
+              <Text style={styles.cardSubtitle}>
+                Number customers reach from the Call and WhatsApp buttons.
+              </Text>
+
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Support Phone (10 digits)</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder={DEFAULT_SUPPORT_PHONE}
+                  placeholderTextColor={Colors.inkMuted}
+                  keyboardType="phone-pad"
+                  maxLength={10}
+                  value={supportPhone}
+                  onChangeText={setSupportPhone}
+                />
+                <Text style={styles.fieldHint}>
+                  Updates the customer Home, Account and sign-in help buttons immediately.
                 </Text>
               </View>
             </View>
@@ -383,8 +429,10 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                         onPress={() => handleMoveUp(idx)}
                         disabled={idx === 0}
                         style={[styles.reorderBtn, idx === 0 && styles.reorderBtnDisabled]}
+                        hitSlop={{ top: 4, bottom: 2, left: 10, right: 10 }}
+                        accessibilityLabel="Move slot up"
                       >
-                        <Text style={styles.reorderArrow}>▲</Text>
+                        <Ionicons name="chevron-up" size={16} color={Colors.ink} />
                       </TouchableOpacity>
                       <TouchableOpacity
                         onPress={() => handleMoveDown(idx)}
@@ -393,19 +441,22 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                           styles.reorderBtn,
                           idx === slots.length - 1 && styles.reorderBtnDisabled,
                         ]}
+                        hitSlop={{ top: 2, bottom: 4, left: 10, right: 10 }}
+                        accessibilityLabel="Move slot down"
                       >
-                        <Text style={styles.reorderArrow}>▼</Text>
+                        <Ionicons name="chevron-down" size={16} color={Colors.ink} />
                       </TouchableOpacity>
                     </View>
 
-                    <Text style={styles.slotLabel}>{slot}</Text>
+                    <Text style={styles.slotLabel} numberOfLines={2}>{slot}</Text>
 
                     <TouchableOpacity
                       onPress={() => handleRemoveSlot(idx)}
                       style={styles.removeSlotBtn}
                       hitSlop={8}
+                      accessibilityLabel="Remove slot"
                     >
-                      <Text style={styles.removeSlotText}>✕</Text>
+                      <Ionicons name="close" size={16} color={Colors.danger} />
                     </TouchableOpacity>
                   </View>
                 ))}
@@ -416,7 +467,7 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                 <TextInput
                   style={[styles.input, { flex: 1 }]}
                   placeholder="e.g. Afternoon 1–3 PM"
-                  placeholderTextColor={Colors.inkSoft}
+                  placeholderTextColor={Colors.inkMuted}
                   value={newSlotInput}
                   onChangeText={setNewSlotInput}
                   onSubmitEditing={handleAddSlot}
@@ -426,7 +477,8 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                   onPress={handleAddSlot}
                   disabled={!newSlotInput.trim()}
                 >
-                  <Text style={styles.addSlotBtnText}>+ Add</Text>
+                  <Ionicons name="add" size={18} color={Colors.white} />
+                  <Text style={styles.addSlotBtnText}>Add</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -452,7 +504,7 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
   scroll: {
     flex: 1,
@@ -470,7 +522,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   card: {
@@ -483,15 +535,25 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
-    marginBottom: 2,
+    marginBottom: Spacing.xxs,
   },
   cardSubtitle: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    lineHeight: 16,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     marginBottom: Spacing.md,
+  },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  switchRowText: {
+    flex: 1,
+    minWidth: 0,
   },
   overrideOptions: {
     flexDirection: 'row',
@@ -499,37 +561,37 @@ const styles = StyleSheet.create({
   },
   overrideBtn: {
     flex: 1,
-    paddingVertical: 12,
+    minHeight: TouchTarget + Spacing.lg,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.xs,
     borderRadius: Radius.button,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderWidth: 1,
     borderColor: Colors.line,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: Spacing.xs,
   },
   overrideBtnActive: {
-    borderColor: Colors.green700,
-    backgroundColor: '#EAF8F0',
+    borderColor: Colors.brand700,
+    backgroundColor: Colors.brandSoft,
   },
   overrideBtnOpenActive: {
-    borderColor: Colors.green500,
-    backgroundColor: '#EAF8F0',
+    borderColor: Colors.success,
+    backgroundColor: Colors.successSoft,
   },
   overrideBtnClosedActive: {
-    borderColor: Colors.coral,
-    backgroundColor: '#FEF2F2',
-  },
-  overrideBtnIcon: {
-    fontSize: 18,
+    borderColor: Colors.danger,
+    backgroundColor: Colors.dangerSoft,
   },
   overrideBtnText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.ink,
+    fontFamily: Fonts.medium,
+    color: Colors.inkSoft,
+    textAlign: 'center',
   },
   overrideBtnTextActive: {
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   rowFields: {
@@ -540,27 +602,29 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   fieldGroup: {
-    gap: 4,
+    gap: Spacing.xs,
   },
   fieldLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   fieldHint: {
-    fontSize: 11,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    lineHeight: 15,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   input: {
-    backgroundColor: Colors.cream,
+    minHeight: TouchTarget,
+    backgroundColor: Colors.card,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: Colors.line,
+    borderColor: Colors.lineStrong,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 10,
+    paddingVertical: Spacing.sm,
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.ink,
   },
   slotList: {
@@ -570,9 +634,9 @@ const styles = StyleSheet.create({
   slotRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     paddingHorizontal: Spacing.sm,
-    paddingVertical: 8,
+    paddingVertical: Spacing.xs,
     borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: Colors.line,
@@ -582,50 +646,48 @@ const styles = StyleSheet.create({
     marginRight: Spacing.sm,
   },
   reorderBtn: {
-    paddingHorizontal: 4,
-    paddingVertical: 2,
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: Spacing.xxs,
+    minHeight: 22,
+    justifyContent: 'center',
   },
   reorderBtnDisabled: {
     opacity: 0.25,
   },
-  reorderArrow: {
-    fontSize: 9,
-    color: Colors.ink,
-  },
   slotLabel: {
     flex: 1,
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    minWidth: 0,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
     color: Colors.ink,
+    marginRight: Spacing.sm,
   },
   removeSlotBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#FEF2F2',
+    width: 32,
+    height: 32,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.dangerSoft,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  removeSlotText: {
-    fontSize: 12,
-    color: Colors.coral,
-    fontFamily: 'Manrope_800ExtraBold',
   },
   addSlotRow: {
     flexDirection: 'row',
     gap: Spacing.sm,
   },
   addSlotBtn: {
-    backgroundColor: Colors.green700,
+    flexDirection: 'row',
+    gap: Spacing.xs,
+    minHeight: TouchTarget,
+    backgroundColor: Colors.brand700,
     paddingHorizontal: Spacing.lg,
     borderRadius: Radius.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
   addSlotBtnText: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: '#ffffff',
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
   },
   saveWrap: {
     marginTop: Spacing.sm,

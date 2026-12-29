@@ -10,7 +10,7 @@ import Animated, {
   interpolateColor,
   Easing,
 } from 'react-native-reanimated';
-import { Colors, Radius } from '../../theme';
+import { Colors, Motion, Radius, Spacing } from '../../theme';
 
 interface SkeletonProps {
   width?: number | `${number}%`;
@@ -24,7 +24,7 @@ export function Skeleton({ width = '100%', height = 16, radius = Radius.sm, styl
 
   useEffect(() => {
     progress.value = withRepeat(
-      withTiming(1, { duration: 900, easing: Easing.inOut(Easing.ease) }),
+      withTiming(1, { duration: Motion.slow * 2, easing: Easing.inOut(Easing.ease) }),
       -1,
       true,
     );
@@ -34,7 +34,7 @@ export function Skeleton({ width = '100%', height = 16, radius = Radius.sm, styl
     backgroundColor: interpolateColor(
       progress.value,
       [0, 1],
-      [Colors.line, '#F0EDE7'],
+      [Colors.surface2, Colors.line],
     ),
   }));
 
@@ -49,11 +49,11 @@ export function Skeleton({ width = '100%', height = 16, radius = Radius.sm, styl
 export function ItemRowSkeleton() {
   return (
     <View style={styles.row}>
-      <View style={{ flex: 1, gap: 8 }}>
+      <View style={{ flex: 1, gap: Spacing.sm }}>
         <Skeleton height={14} width="60%" />
         <Skeleton height={12} width="35%" />
       </View>
-      <Skeleton width={70} height={34} radius={100} />
+      <Skeleton width={70} height={34} radius={Radius.chip} />
     </View>
   );
 }
@@ -62,8 +62,8 @@ export function ItemRowSkeleton() {
 export function CardSkeleton() {
   return (
     <View style={styles.card}>
-      <Skeleton height={14} width="50%" style={{ marginBottom: 8 }} />
-      <Skeleton height={12} width="80%" style={{ marginBottom: 6 }} />
+      <Skeleton height={14} width="50%" style={{ marginBottom: Spacing.sm }} />
+      <Skeleton height={12} width="80%" style={{ marginBottom: Spacing.sm }} />
       <Skeleton height={12} width="65%" />
     </View>
   );
@@ -73,17 +73,19 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
     backgroundColor: Colors.card,
     borderBottomWidth: 1,
     borderBottomColor: Colors.line,
-    gap: 12,
+    gap: Spacing.md,
   },
   card: {
     backgroundColor: Colors.card,
     borderRadius: Radius.card,
-    padding: 16,
-    marginBottom: 12,
+    padding: Spacing.lg,
+    marginBottom: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.line,
   },
 });

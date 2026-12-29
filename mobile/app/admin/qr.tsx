@@ -16,15 +16,13 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { preparePhoto } from '../../services/photos';
 import * as Haptics from 'expo-haptics';
-import { Colors, Spacing, Radius, FontSize, Shadow } from '../../theme';
+import { Colors, Spacing, Radius, FontSize, Shadow, Fonts, TouchTarget } from '../../theme';
 import { useQRCodes } from '../../hooks/useQRCodes';
 import { useStats } from '../../hooks/useStats';
 import {
   saveQRCode,
   setDefaultQRCode,
   deleteQRCode,
-  generateUPIUri,
-  getQRCodeImageUrl,
   MAX_QR_CODES,
 } from '../../services/qr';
 import { ScreenHeader, Card, Button, useToast, CardSkeleton, ErrorState } from '../../components/ui';
@@ -206,6 +204,7 @@ export default function AdminQRScreen() {
           <View style={s.qrTimeframeBar}>
             <TouchableOpacity
               style={[s.qrTfChip, qrTimeframe === 'today' && s.qrTfChipActive]}
+              hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => {
                 Haptics.selectionAsync();
                 setClickTime(new Date());
@@ -220,6 +219,7 @@ export default function AdminQRScreen() {
 
             <TouchableOpacity
               style={[s.qrTfChip, qrTimeframe === 'week' && s.qrTfChipActive]}
+              hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => {
                 Haptics.selectionAsync();
                 setClickTime(new Date());
@@ -234,6 +234,7 @@ export default function AdminQRScreen() {
 
             <TouchableOpacity
               style={[s.qrTfChip, qrTimeframe === 'month' && s.qrTfChipActive]}
+              hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => {
                 Haptics.selectionAsync();
                 setClickTime(new Date());
@@ -248,6 +249,7 @@ export default function AdminQRScreen() {
 
             <TouchableOpacity
               style={[s.qrTfChip, qrTimeframe === 'all' && s.qrTfChipActive]}
+              hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => {
                 Haptics.selectionAsync();
                 setClickTime(new Date());
@@ -268,7 +270,7 @@ export default function AdminQRScreen() {
               <Text style={s.heroRevenue}>₹{displayQRRevenue.toLocaleString('en-IN')}</Text>
             </View>
             <View style={s.capacityPill}>
-              <Ionicons name="hardware-chip-outline" size={14} color={Colors.green900} />
+              <Ionicons name="hardware-chip-outline" size={14} color={Colors.brand700} />
               <Text style={s.capacityTxt}>
                 {qrCodes.length} / {MAX_QR_CODES} Slots Used
               </Text>
@@ -307,11 +309,6 @@ export default function AdminQRScreen() {
           </View>
         ) : (
           qrCodes.map((item, idx) => {
-            const upiUri = generateUPIUri({
-              upiId: item.upiId,
-              merchantName: item.merchantName,
-              amount: 100, // sample
-            });
             const qrImage = item.imageUrl || '';
 
             const rawTs = item.lastUsedAt as any;
@@ -344,14 +341,15 @@ export default function AdminQRScreen() {
                 <View style={s.qrCardTop}>
                   <View style={{ flex: 1 }}>
                     <View style={s.qrTitleRow}>
-                      <Text style={s.qrName}>{item.name}</Text>
+                      <Text style={s.qrName} numberOfLines={1}>{item.name}</Text>
                       {item.isDefault && (
                         <View style={s.activeBadge}>
-                          <Text style={s.activeBadgeTxt}>⭐ ACTIVE DEFAULT</Text>
+                          <Ionicons name="star" size={11} color={Colors.white} />
+                          <Text style={s.activeBadgeTxt}>ACTIVE DEFAULT</Text>
                         </View>
                       )}
                     </View>
-                    <Text style={s.qrUpiId}>{item.upiId}</Text>
+                    <Text style={s.qrUpiId} numberOfLines={1}>{item.upiId}</Text>
                   </View>
 
                   {/* Thumbnail */}
@@ -364,12 +362,12 @@ export default function AdminQRScreen() {
                   >
                     <Image source={{ uri: qrImage }} style={s.qrThumb} />
                     <View style={s.qrThumbZoom}>
-                      <Ionicons name="scan-outline" size={12} color="#FFFFFF" />
+                      <Ionicons name="scan-outline" size={12} color={Colors.white} />
                     </View>
                   </TouchableOpacity>
                 </View>
 
-                <Text style={s.qrUpiId}>UPI ID: {item.upiId}</Text>
+                <Text style={s.qrUpiId} numberOfLines={1}>UPI ID: {item.upiId}</Text>
                 {/* Sales Tracking Box */}
                 <View style={s.salesBox}>
                   <View style={s.salesCol}>
@@ -406,13 +404,13 @@ export default function AdminQRScreen() {
                       accessibilityRole="button"
                       accessibilityLabel="Make this QR the active default"
                     >
-                      <Ionicons name="checkmark-circle-outline" size={16} color={Colors.green900} />
-                      <Text style={s.setDefaultBtnTxt}>Set as Default</Text>
+                      <Ionicons name="checkmark-circle-outline" size={16} color={Colors.brand900} />
+                      <Text style={s.setDefaultBtnTxt} numberOfLines={1}>Set as Default</Text>
                     </TouchableOpacity>
                   ) : (
                     <View style={s.defaultConfirmedTag}>
-                      <Ionicons name="checkmark-done" size={16} color={Colors.green700} />
-                      <Text style={s.defaultConfirmedTxt}>Active on Agent Screens</Text>
+                      <Ionicons name="checkmark-done" size={16} color={Colors.brand700} />
+                      <Text style={s.defaultConfirmedTxt} numberOfLines={1}>Active on Agent Screens</Text>
                     </View>
                   )}
 
@@ -432,7 +430,7 @@ export default function AdminQRScreen() {
                       accessibilityRole="button"
                       accessibilityLabel="Delete QR code"
                     >
-                      <Ionicons name="trash-outline" size={18} color={Colors.coral} />
+                      <Ionicons name="trash-outline" size={18} color={Colors.danger} />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -448,8 +446,8 @@ export default function AdminQRScreen() {
             onPress={handleOpenAddModal}
             activeOpacity={0.85}
           >
-            <Ionicons name="add-circle-outline" size={20} color={Colors.green900} />
-            <Text style={s.bottomAddTxt}>
+            <Ionicons name="add-circle-outline" size={20} color={Colors.brand700} />
+            <Text style={s.bottomAddTxt} numberOfLines={2}>
               Add Another QR Code ({MAX_QR_CODES - qrCodes.length} remaining)
             </Text>
           </TouchableOpacity>
@@ -466,12 +464,14 @@ export default function AdminQRScreen() {
         <View style={s.modalOverlay}>
           <View style={s.modalSheet}>
             <View style={s.modalHeader}>
-              <Text style={s.modalTitle}>
+              <Text style={s.modalTitle} numberOfLines={1}>
                 {editingId ? 'Edit QR Code' : 'Add New QR Code'}
               </Text>
               <TouchableOpacity
                 onPress={() => setModalVisible(false)}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityRole="button"
+                accessibilityLabel="Close"
               >
                 <Ionicons name="close" size={24} color={Colors.ink} />
               </TouchableOpacity>
@@ -483,7 +483,7 @@ export default function AdminQRScreen() {
                 <TextInput
                   style={s.input}
                   placeholder="e.g. Primary GPay, Counter Paytm"
-                  placeholderTextColor={Colors.inkSoft}
+                  placeholderTextColor={Colors.inkMuted}
                   value={name}
                   onChangeText={setName}
                   maxLength={40}
@@ -495,7 +495,7 @@ export default function AdminQRScreen() {
                 <TextInput
                   style={s.input}
                   placeholder="e.g. anandhistores@okaxis"
-                  placeholderTextColor={Colors.inkSoft}
+                  placeholderTextColor={Colors.inkMuted}
                   value={upiId}
                   onChangeText={setUpiId}
                   autoCapitalize="none"
@@ -508,7 +508,7 @@ export default function AdminQRScreen() {
                 <TextInput
                   style={s.input}
                   placeholder="Anandhi Stores"
-                  placeholderTextColor={Colors.inkSoft}
+                  placeholderTextColor={Colors.inkMuted}
                   value={merchantName}
                   onChangeText={setMerchantName}
                 />
@@ -516,11 +516,11 @@ export default function AdminQRScreen() {
 
               <View style={s.field}>
                 <Button label="Upload payment QR photo" onPress={async () => { try { const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1] }); if (!result.canceled) setImageUrl(await preparePhoto(result.assets[0], 'qr')); } catch (error) { showToast(error instanceof Error ? error.message : 'Could not load QR', 'error'); } }} />
-            <Text style={s.label}>Payment QR image (required)</Text>
+                <Text style={s.label}>Payment QR image (required)</Text>
                 <TextInput
                   style={s.input}
                   placeholder={imageUrl.startsWith('data:') ? 'Uploaded QR attached' : 'Upload a QR or paste its image URL'}
-                  placeholderTextColor={Colors.inkSoft}
+                  placeholderTextColor={Colors.inkMuted}
                   value={imageUrl.startsWith('data:') ? '' : imageUrl}
                   onChangeText={setImageUrl}
                   autoCapitalize="none"
@@ -535,7 +535,7 @@ export default function AdminQRScreen() {
                 <Ionicons
                   name={makeDefault ? 'checkbox' : 'square-outline'}
                   size={24}
-                  color={makeDefault ? Colors.green700 : Colors.inkSoft}
+                  color={makeDefault ? Colors.brand700 : Colors.inkSoft}
                 />
                 <View style={{ flex: 1, marginLeft: Spacing.sm }}>
                   <Text style={s.toggleTitle}>Set as Active Default QR</Text>
@@ -568,8 +568,13 @@ export default function AdminQRScreen() {
         <View style={s.previewOverlay}>
           <View style={s.previewCard}>
             <View style={s.previewTop}>
-              <Text style={s.previewTitle}>{previewQR?.name}</Text>
-              <TouchableOpacity onPress={() => setPreviewQR(null)}>
+              <Text style={s.previewTitle} numberOfLines={1}>{previewQR?.name}</Text>
+              <TouchableOpacity
+                onPress={() => setPreviewQR(null)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityRole="button"
+                accessibilityLabel="Close preview"
+              >
                 <Ionicons name="close" size={24} color={Colors.ink} />
               </TouchableOpacity>
             </View>
@@ -602,7 +607,7 @@ export default function AdminQRScreen() {
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
   },
   content: {
     padding: Spacing.lg,
@@ -612,7 +617,7 @@ const s = StyleSheet.create({
 
   // Hero Card
   heroCard: {
-    backgroundColor: Colors.green900,
+    backgroundColor: Colors.brand900,
     borderRadius: Radius.card,
     padding: Spacing.lg,
     ...Shadow.card,
@@ -621,60 +626,63 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: 'rgba(255,255,255,0.08)',
     borderRadius: Radius.button,
-    padding: 3,
+    padding: Spacing.xxs,
     marginBottom: Spacing.md,
-    gap: 4,
+    gap: Spacing.xs,
   },
   qrTfChip: {
     flex: 1,
-    paddingVertical: 8,
+    minHeight: TouchTarget - Spacing.sm,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.button - 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   qrTfChipActive: {
-    backgroundColor: Colors.amber,
+    backgroundColor: Colors.white,
   },
   qrTfTxt: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
-    color: 'rgba(255,255,255,0.7)',
+    fontFamily: Fonts.medium,
+    color: Colors.onBrandSoft,
   },
   qrTfTxtActive: {
-    color: Colors.green900,
-    fontFamily: 'Manrope_800ExtraBold',
+    color: Colors.brand900,
+    fontFamily: Fonts.bold,
   },
   heroTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Spacing.sm,
     marginBottom: Spacing.md,
   },
   heroLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.amber,
+    fontFamily: Fonts.medium,
+    color: Colors.onBrandSoft,
     letterSpacing: 1.2,
   },
   heroRevenue: {
-    fontSize: 28,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#FFFFFF',
-    marginTop: 2,
+    fontSize: FontSize.xxl,
+    fontFamily: Fonts.heavy,
+    color: Colors.white,
+    marginTop: Spacing.xxs,
   },
   capacityPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.amber,
-    paddingHorizontal: Spacing.sm + 4,
-    paddingVertical: 6,
+    gap: Spacing.xs,
+    flexShrink: 1,
+    backgroundColor: Colors.brandSoft,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.chip,
   },
   capacityTxt: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green900,
+    fontFamily: Fonts.medium,
+    color: Colors.brand900,
   },
   heroStatsRow: {
     flexDirection: 'row',
@@ -685,18 +693,19 @@ const s = StyleSheet.create({
   },
   heroStatItem: {
     flex: 1,
+    minWidth: 0,
     alignItems: 'center',
   },
   heroStatVal: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.heavy,
+    color: Colors.white,
   },
   heroStatSub: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
-    color: 'rgba(255,255,255,0.8)',
-    marginTop: 2,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
+    color: Colors.onBrandSoft,
+    marginTop: Spacing.xxs,
   },
   heroStatDivider: {
     width: 1,
@@ -712,8 +721,8 @@ const s = StyleSheet.create({
     borderColor: 'transparent',
   },
   qrCardDefault: {
-    borderColor: Colors.green700,
-    backgroundColor: '#F0FDF4',
+    borderColor: Colors.brand700,
+    backgroundColor: Colors.brandSoft,
   },
   qrCardTop: {
     flexDirection: 'row',
@@ -728,27 +737,31 @@ const s = StyleSheet.create({
     gap: Spacing.xs,
   },
   qrName: {
+    flexShrink: 1,
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   activeBadge: {
-    backgroundColor: Colors.green700,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xxs,
+    backgroundColor: Colors.brand700,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xxs,
     borderRadius: Radius.chip,
   },
   activeBadgeTxt: {
-    color: '#FFFFFF',
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_800ExtraBold',
+    color: Colors.white,
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.bold,
     letterSpacing: 0.4,
   },
   qrUpiId: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green900,
-    marginTop: 4,
+    fontFamily: Fonts.regular,
+    color: Colors.inkSoft,
+    marginTop: Spacing.xs,
   },
   qrThumbContainer: {
     width: 64,
@@ -756,7 +769,7 @@ const s = StyleSheet.create({
     borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: Colors.line,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -766,17 +779,17 @@ const s = StyleSheet.create({
   },
   qrThumbZoom: {
     position: 'absolute',
-    bottom: 2,
-    right: 2,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    borderRadius: 4,
-    padding: 2,
+    bottom: Spacing.xxs,
+    right: Spacing.xxs,
+    backgroundColor: Colors.overlay,
+    borderRadius: Radius.xs,
+    padding: Spacing.xxs,
   },
 
   // Sales Box
   salesBox: {
     flexDirection: 'row',
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.bg,
     borderRadius: Radius.sm,
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.md,
@@ -784,18 +797,19 @@ const s = StyleSheet.create({
   },
   salesCol: {
     flex: 1,
+    minWidth: 0,
     alignItems: 'center',
   },
   salesVal: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   salesLabel: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   salesDivider: {
     width: 1,
@@ -804,6 +818,7 @@ const s = StyleSheet.create({
 
   // Actions
   qrActions: {
+    gap: Spacing.sm,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -815,36 +830,42 @@ const s = StyleSheet.create({
   setDefaultBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: Colors.amber,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 6,
+    gap: Spacing.xs,
+    flexShrink: 1,
+    minHeight: TouchTarget,
+    backgroundColor: Colors.brandSoft,
+    borderWidth: 1,
+    borderColor: Colors.brandLine,
+    paddingHorizontal: Spacing.md,
     borderRadius: Radius.button,
   },
   setDefaultBtnTxt: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green900,
+    flexShrink: 1,
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
   defaultConfirmedTag: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: Spacing.xs,
   },
   defaultConfirmedTxt: {
+    flexShrink: 1,
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
-    color: Colors.green700,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
   },
   qrActionRight: {
     flexDirection: 'row',
     gap: Spacing.sm,
   },
   iconActionBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: Colors.cream,
+    width: TouchTarget,
+    height: TouchTarget,
+    borderRadius: Radius.chip,
+    backgroundColor: Colors.bg,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
@@ -858,15 +879,18 @@ const s = StyleSheet.create({
     gap: Spacing.xs,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: Colors.green700,
+    borderColor: Colors.brand700,
     borderRadius: Radius.card,
     padding: Spacing.md,
-    backgroundColor: 'rgba(21, 128, 61, 0.05)',
+    minHeight: TouchTarget + Spacing.sm,
+    backgroundColor: Colors.brandSoft,
   },
   bottomAddTxt: {
+    flexShrink: 1,
+    textAlign: 'center',
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.green900,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
   },
 
   emptyBox: {
@@ -878,12 +902,12 @@ const s = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   emptySub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
     textAlign: 'center',
   },
@@ -891,25 +915,27 @@ const s = StyleSheet.create({
   // Modal
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'flex-end',
   },
   modalSheet: {
     backgroundColor: Colors.card,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: Radius.sheet,
+    borderTopRightRadius: Radius.sheet,
     maxHeight: '90%',
     padding: Spacing.lg,
   },
   modalHeader: {
+    gap: Spacing.md,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: Spacing.md,
   },
   modalTitle: {
+    flex: 1,
     fontSize: FontSize.lg,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.heavy,
     color: Colors.ink,
   },
   modalForm: {
@@ -917,37 +943,38 @@ const s = StyleSheet.create({
     paddingBottom: Spacing.xxl,
   },
   field: {
-    gap: 4,
+    gap: Spacing.xs,
   },
   label: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.medium,
     color: Colors.ink,
   },
   input: {
     height: 48,
-    borderWidth: 1.5,
-    borderColor: Colors.line,
+    borderWidth: 1,
+    borderColor: Colors.lineStrong,
     borderRadius: Radius.button,
     paddingHorizontal: Spacing.md,
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.ink,
-    backgroundColor: Colors.cream,
+    backgroundColor: Colors.card,
   },
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: TouchTarget,
     paddingVertical: Spacing.xs,
   },
   toggleTitle: {
     fontSize: FontSize.sm,
-    fontFamily: 'Manrope_700Bold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   toggleSub: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_500Medium',
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
   },
   modalBtnRow: {
@@ -957,7 +984,7 @@ const s = StyleSheet.create({
   // Preview Modal
   previewOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: Colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: Spacing.lg,
@@ -972,6 +999,7 @@ const s = StyleSheet.create({
     ...Shadow.card,
   },
   previewTop: {
+    gap: Spacing.md,
     width: '100%',
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -979,8 +1007,9 @@ const s = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   previewTitle: {
+    flex: 1,
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
+    fontFamily: Fonts.bold,
     color: Colors.ink,
   },
   previewBody: {
@@ -991,27 +1020,27 @@ const s = StyleSheet.create({
     width: 240,
     height: 240,
     borderRadius: Radius.sm,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.line,
     marginBottom: Spacing.md,
   },
   previewUpi: {
     fontSize: FontSize.md,
-    fontFamily: 'Manrope_800ExtraBold',
-    color: Colors.green900,
+    fontFamily: Fonts.bold,
+    color: Colors.brand900,
   },
   previewPayee: {
     fontSize: FontSize.xs,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: Fonts.medium,
     color: Colors.inkSoft,
-    marginTop: 2,
+    marginTop: Spacing.xxs,
   },
   previewHint: {
-    fontSize: FontSize.xs - 2,
-    fontFamily: 'Manrope_500Medium',
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.regular,
     color: Colors.inkSoft,
-    marginTop: 6,
+    marginTop: Spacing.xs,
     textAlign: 'center',
   },
 });

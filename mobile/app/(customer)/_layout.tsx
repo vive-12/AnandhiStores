@@ -5,7 +5,8 @@ import { Tabs } from 'expo-router';
 import { View, Text, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../hooks/useSession';
-import { Colors, FontSize } from '../../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, FontSize, Fonts } from '../../theme';
 
 export default function CustomerLayout() {
   const { uid, role, status, isLoading } = useSession();
@@ -14,7 +15,7 @@ export default function CustomerLayout() {
   const tabHeight = 56 + bottomInset;
 
   // Still restoring session — render nothing (root layout shows branded splash)
-  if (isLoading) return <View style={{ flex: 1, backgroundColor: Colors.green900 }} />;
+  if (isLoading) return <View style={{ flex: 1, backgroundColor: Colors.brand900 }} />;
 
   if (!uid || role !== 'customer') {
     return <Redirect href="/auth/login" />;
@@ -25,7 +26,7 @@ export default function CustomerLayout() {
       id="customer-tabs"
       screenOptions={{
         headerShown:             false,   // Each screen uses ScreenHeader
-        tabBarActiveTintColor:   Colors.green700,
+        tabBarActiveTintColor:   Colors.brand700,
         tabBarInactiveTintColor: Colors.inkSoft,
         tabBarStyle: {
           borderTopWidth:    1,
@@ -38,8 +39,8 @@ export default function CustomerLayout() {
           paddingRight:      Math.max(insets.right, 4),
         },
         tabBarLabelStyle: {
-          fontSize:   10,
-          fontFamily: 'Manrope_600SemiBold',
+          fontSize:   FontSize.xxs,
+          fontFamily: Fonts.bold,
         },
       }}
     >
@@ -47,28 +48,28 @@ export default function CustomerLayout() {
         name="index"
         options={{
           tabBarLabel: 'Home',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>🛒</Text>,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'storefront' : 'storefront-outline'} size={22} color={color} />,
         }}
       />
       <Tabs.Screen
         name="history"
         options={{
           tabBarLabel: 'Orders',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>📦</Text>,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'receipt' : 'receipt-outline'} size={22} color={color} />,
         }}
       />
       <Tabs.Screen
         name="dashboard"
         options={{
           tabBarLabel: 'Dashboard',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>📊</Text>,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'stats-chart' : 'stats-chart-outline'} size={22} color={color} />,
         }}
       />
       <Tabs.Screen
         name="account"
         options={{
           tabBarLabel: 'Account',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>👤</Text>,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'person-circle' : 'person-circle-outline'} size={22} color={color} />,
         }}
       />
     </Tabs>

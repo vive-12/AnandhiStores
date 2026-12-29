@@ -17,7 +17,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#123524"
+        "backgroundColor": "#0F2E5C"
       },
       "package": "com.anandhistores.app",
       "permissions": [
@@ -43,7 +43,7 @@
       [
         "expo-notifications",
         {
-          "color": "#123524",
+          "color": "#0F2E5C",
           "defaultChannel": "default"
         }
       ],
