@@ -65,11 +65,24 @@ export default function AgentDashboard() {
   // Online status state
   const [isOnline, setIsOnline] = useState<boolean>(() => profileUser?.isOnline ?? true);
 
+  // Drag slider state for online/offline toggle
+  const sliderPan = useRef(new Animated.ValueXY()).current;
+  const sliderWidth = useRef(200).current; // Width of the draggable area
+
   useEffect(() => {
     if (profileUser?.isOnline !== undefined) {
       setIsOnline(profileUser.isOnline);
     }
   }, [profileUser?.isOnline]);
+
+  // Update slider position when isOnline changes
+  useEffect(() => {
+    Animated.timing(sliderPan.x, {
+      toValue: isOnline ? sliderWidth / 2 : -sliderWidth / 2,
+      duration: 300,
+      useNativeDriver: false,
+    }).start();
+  }, [isOnline, sliderPan, sliderWidth]);
 
   const { getAgentPerformance, error: statsError } = useStats(32);
   const performance = getAgentPerformance(uid || '');
@@ -242,6 +255,33 @@ export default function AgentDashboard() {
 
     prevOrderIdsRef.current = currentIds;
   }, [assignedOrders, ordersLoading, parseOrderDate]);
+
+  // PanResponder for drag slider
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderMove: (evt, gestureState) => {
+        const dx = gestureState.dx;
+        const clampedDx = Math.max(-sliderWidth / 2, Math.min(sliderWidth / 2, dx));
+        sliderPan.x.setValue(clampedDx);
+      },
+      onPanResponderRelease: (evt, gestureState) => {
+        const threshold = sliderWidth / 4;
+        const willOnline = gestureState.dx > threshold;
+
+        if (isOnline !== willOnline) {
+          handleToggleOnline();
+        } else {
+          Animated.timing(sliderPan.x, {
+            toValue: isOnline ? sliderWidth / 2 : -sliderWidth / 2,
+            duration: 200,
+            useNativeDriver: false,
+          }).start();
+        }
+      },
+    })
+  ).current;
 
   // Online / Offline toggle (sync row 14)
   const handleToggleOnline = async () => {
@@ -576,26 +616,41 @@ export default function AgentDashboard() {
                   ? activeOrdersCount > 0
                     ? `${activeOrdersCount} delivery run${activeOrdersCount > 1 ? 's' : ''} in progress`
                     : 'Ready to accept runs'
-                  : 'Tap GO ONLINE to start receiving runs'}
+                  : 'Drag right to go online'}
               </Text>
             </View>
           </View>
 
-          <TouchableOpacity
-            style={[
-              s.toggleBtn,
-              isOnline ? s.toggleBtnOnline : s.toggleBtnOffline,
-              togglingOnline && { opacity: 0.6 },
-            ]}
-            onPress={handleToggleOnline}
-            disabled={togglingOnline}
-            activeOpacity={0.8}
-            accessibilityRole="button"
+          {/* Drag Slider for Online/Offline */}
+          <View
+            style={s.sliderContainer}
+            {...panResponder.panHandlers}
           >
-            <Text style={[s.toggleBtnTxt, isOnline && s.toggleBtnTxtOnline]}>
-              {isOnline ? 'GO OFFLINE' : 'GO ONLINE'}
-            </Text>
-          </TouchableOpacity>
+            {/* Background bar */}
+            <View style={[
+              s.sliderBg,
+              {
+                backgroundColor: isOnline ? Colors.success : Colors.danger,
+              }
+            ]} />
+
+            {/* Draggable handle */}
+            <Animated.View
+              style={[
+                s.sliderHandle,
+                {
+                  transform: [{ translateX: sliderPan.x }],
+                  backgroundColor: isOnline ? Colors.success : Colors.danger,
+                },
+              ]}
+            >
+              <Ionicons
+                name={isOnline ? 'chevron-forward' : 'chevron-back'}
+                size={20}
+                color={Colors.white}
+              />
+            </Animated.View>
+          </View>
         </View>
 
         {/* Tab Navigation */}
@@ -1182,6 +1237,34 @@ const s = StyleSheet.create({
   },
   toggleBtnTxtOnline: {
     color: Colors.dangerDark,
+  },
+
+  // Drag Slider for Online/Offline
+  sliderContainer: {
+    width: 200,
+    height: 44,
+    borderRadius: Radius.chip,
+    overflow: 'hidden',
+    backgroundColor: Colors.card,
+    borderWidth: 1,
+    borderColor: Colors.line,
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  sliderBg: {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+    opacity: 0.15,
+  },
+  sliderHandle: {
+    width: 40,
+    height: 40,
+    borderRadius: Radius.chip,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    opacity: 0.9,
   },
 
   // Tabs
