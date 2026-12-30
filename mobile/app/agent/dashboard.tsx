@@ -13,6 +13,9 @@ import {
   RefreshControl,
   ScrollView,
   Modal,
+  Animated,
+  PanResponder,
+  Dimensions,
 } from 'react-native';
 import { useRouter, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -264,10 +267,6 @@ export default function AgentDashboard() {
       setTogglingOnline(true);
       await setAgentOnline(uid, nextStatus);
       Haptics.selectionAsync();
-      showToast(
-        nextStatus ? 'Status: Online' : 'Status: Offline',
-        nextStatus ? 'success' : 'info',
-      );
     } catch (err: unknown) {
       setIsOnline(!nextStatus);
       showToast(err instanceof Error ? err.message : 'Could not update online status.', 'error');
