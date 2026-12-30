@@ -17,6 +17,7 @@ import {
   ActivityIndicator,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Animated,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Image } from 'expo-image';
@@ -68,6 +69,9 @@ export default function InventoryScreen() {
   const nameInputRef = useRef<any>(null);
   const flatListRef = useRef<FlatList>(null);
 
+  // Animated value for summary bar slide-up animation
+  const headerTranslateY = useRef(new Animated.Value(0)).current;
+
   // Form fields
   const [name, setName] = useState('');
   const [category, setCategory] = useState('Vegetables');
@@ -110,15 +114,31 @@ export default function InventoryScreen() {
       if (activeSection === 'products') {
         flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
         setShowStats(true);
+        // Reset header animation
+        Animated.timing(headerTranslateY, {
+          toValue: 0,
+          duration: 300,
+          useNativeDriver: false,
+        }).start();
       }
-    }, [activeSection])
+    }, [activeSection, headerTranslateY])
   );
 
-  // Handle scroll event to show/hide stats
+  // Handle scroll event to slide header up/down and hide/show stats
   const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetY = e.nativeEvent.contentOffset.y;
+    const maxScroll = 120; // Height of summary + search bars
+    const clampedScroll = Math.min(offsetY, maxScroll);
+
+    // Animate header slide-up
+    Animated.timing(headerTranslateY, {
+      toValue: -clampedScroll,
+      duration: 0, // Use direct value without animation for smooth scroll
+      useNativeDriver: false,
+    }).start();
+
     setShowStats(offsetY < 50);
-  }, []);
+  }, [headerTranslateY]);
 
   const openAdd = () => {
     setEditingItem(null);
@@ -435,6 +455,8 @@ export default function InventoryScreen() {
         <OffersScreen showHeader={false} />
       ) : (
         <>
+          {/* Summary Strip & Search Bar - Slide Up Animation */}
+          <Animated.View style={[{ transform: [{ translateY: headerTranslateY }] }]}>
           {/* Summary Strip — Interactive Quick Filtering */}
           <View style={s.summaryStrip}>
             <TouchableOpacity
@@ -512,6 +534,7 @@ export default function InventoryScreen() {
               <Text style={s.addBtnTxt}>Add Item</Text>
             </TouchableOpacity>
           </View>
+          </Animated.View>
 
           {/* Stock Status Filter Bar */}
           <View style={s.stockFilterRow}>
@@ -650,24 +673,6 @@ export default function InventoryScreen() {
               onRefresh={refresh}
               tintColor={Colors.brand700}
             />
-          }
-          ListHeaderComponent={
-            showStats ? (
-              <View style={s.statsContainer}>
-                <View style={s.statCard}>
-                  <Text style={s.statValue}>{summary.total}</Text>
-                  <Text style={s.statLabel}>Total Items</Text>
-                </View>
-                <View style={s.statCard}>
-                  <Text style={[s.statValue, { color: Colors.success }]}>{summary.inStockCount}</Text>
-                  <Text style={s.statLabel}>In Stock</Text>
-                </View>
-                <View style={s.statCard}>
-                  <Text style={[s.statValue, { color: Colors.danger }]}>{summary.outOfStockCount}</Text>
-                  <Text style={s.statLabel}>Out of Stock</Text>
-                </View>
-              </View>
-            ) : null
           }
           ListEmptyComponent={
             <EmptyState
