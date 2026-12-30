@@ -689,8 +689,8 @@ const s = StyleSheet.create({
   },
   tabItem: {
     flex: 1,
-    minHeight: TouchTarget,
-    paddingVertical: Spacing.sm,
+    minHeight: 40,
+    paddingVertical: Spacing.xs,
     paddingHorizontal: Spacing.xs,
     alignItems: 'center',
     justifyContent: 'center',

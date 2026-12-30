@@ -525,7 +525,6 @@ export default function AgentDashboard() {
         >
           <View style={s.headerLeft}>
             <Text style={s.greeting} numberOfLines={1}>Hello, {agentName}</Text>
-            <Text style={s.headerSubtitle} numberOfLines={1}>Ready for your delivery runs</Text>
           </View>
 
           <View style={s.headerRight}>

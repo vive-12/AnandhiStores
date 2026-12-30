@@ -585,7 +585,7 @@ export default function InventoryScreen() {
                 </Text>
                 <Text style={s.refillBannerSub}>
                   {summary.outOfStockCount > 0
-                    ? 'Check items below and toggle the stock switch once refilled to make them available for customers.'
+                    ? ''
                     : 'Everything is currently stocked and ready for customer orders!'}
                 </Text>
               </View>

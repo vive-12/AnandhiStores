@@ -772,11 +772,7 @@ export default function CustomerHomeScreen() {
                 <View style={styles.waBadge}>
                   <Text style={styles.waBadgeText}>QUICK ORDER</Text>
                 </View>
-                <Text style={styles.waTitle} numberOfLines={1}>Have a grocery list?</Text>
               </View>
-              <Text style={styles.waSub}>
-                Send photo or voice note directly to our store
-              </Text>
             </View>
             <View style={styles.waButtons}>
               <TouchableOpacity
@@ -1516,8 +1512,8 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   greeting: {
-    fontSize: FontSize.lg,
-    lineHeight: 26,
+    fontSize: FontSize.md,
+    lineHeight: 22,
     fontFamily: Fonts.heavy,
     color: Colors.white,
   },

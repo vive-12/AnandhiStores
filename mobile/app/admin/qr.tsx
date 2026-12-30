@@ -524,6 +524,8 @@ export default function AdminQRScreen() {
                   value={imageUrl.startsWith('data:') ? '' : imageUrl}
                   onChangeText={setImageUrl}
                   autoCapitalize="none"
+                  returnKeyType="done"
+                  blurOnSubmit
                 />
               </View>
 
