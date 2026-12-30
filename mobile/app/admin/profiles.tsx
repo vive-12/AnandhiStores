@@ -13,6 +13,7 @@ import {
   RefreshControl,
   Modal,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import RNBottomSheet from '@gorhom/bottom-sheet';
@@ -70,6 +71,14 @@ export default function AdminProfiles() {
 
   // BottomSheet Ref for Customer Orders
   const customerOrdersSheetRef = useRef<RNBottomSheet>(null);
+  const profilesScrollViewRef = useRef<ScrollView>(null);
+
+  // Scroll to top when profiles tab is focused
+  useFocusEffect(
+    useCallback(() => {
+      profilesScrollViewRef.current?.scrollTo({ y: 0, animated: true });
+    }, [])
+  );
 
   // Map customer stats: total orders, total spent (delivered), last order date
   const customerStatsMap = useMemo(() => {
@@ -293,6 +302,7 @@ export default function AdminProfiles() {
       ) : (
         <>
           <ScrollView
+            ref={profilesScrollViewRef}
             style={styles.scroll}
             contentContainerStyle={[
               styles.content,

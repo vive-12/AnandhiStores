@@ -1,5 +1,5 @@
 // app/admin/inventory.tsx — Store Inventory & Stock Management
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -15,7 +15,10 @@ import {
   ScrollView,
   RefreshControl,
   ActivityIndicator,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { preparePhoto } from '../../services/photos';
@@ -53,6 +56,7 @@ export default function InventoryScreen() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [stockFilter, setStockFilter] = useState<'all' | 'in_stock' | 'out_of_stock'>('all');
+  const [showStats, setShowStats] = useState(true);
 
   // Add / Edit Modal state
   const [modalVisible, setModalVisible] = useState(false);
@@ -62,6 +66,7 @@ export default function InventoryScreen() {
 
   // Focus ref for rapid successive entry
   const nameInputRef = useRef<any>(null);
+  const flatListRef = useRef<FlatList>(null);
 
   // Form fields
   const [name, setName] = useState('');
@@ -98,6 +103,22 @@ export default function InventoryScreen() {
     const outOfStockCount = total - inStockCount;
     return { total, inStockCount, outOfStockCount };
   }, [items]);
+
+  // Scroll to top when inventory tab is focused
+  useFocusEffect(
+    useCallback(() => {
+      if (activeSection === 'products') {
+        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+        setShowStats(true);
+      }
+    }, [activeSection])
+  );
+
+  // Handle scroll event to show/hide stats
+  const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offsetY = e.nativeEvent.contentOffset.y;
+    setShowStats(offsetY < 50);
+  }, []);
 
   const openAdd = () => {
     setEditingItem(null);
@@ -615,17 +636,38 @@ export default function InventoryScreen() {
         </View>
       ) : (
         <FlatList
+          ref={flatListRef}
           data={filteredItems}
           keyExtractor={item => item.id}
           renderItem={renderItem}
           contentContainerStyle={s.listContent}
           showsVerticalScrollIndicator={false}
+          scrollEventThrottle={16}
+          onScroll={handleScroll}
           refreshControl={
             <RefreshControl
               refreshing={loading}
               onRefresh={refresh}
               tintColor={Colors.brand700}
             />
+          }
+          ListHeaderComponent={
+            showStats ? (
+              <View style={s.statsContainer}>
+                <View style={s.statCard}>
+                  <Text style={s.statValue}>{summary.total}</Text>
+                  <Text style={s.statLabel}>Total Items</Text>
+                </View>
+                <View style={s.statCard}>
+                  <Text style={[s.statValue, { color: Colors.success }]}>{summary.inStockCount}</Text>
+                  <Text style={s.statLabel}>In Stock</Text>
+                </View>
+                <View style={s.statCard}>
+                  <Text style={[s.statValue, { color: Colors.danger }]}>{summary.outOfStockCount}</Text>
+                  <Text style={s.statLabel}>Out of Stock</Text>
+                </View>
+              </View>
+            ) : null
           }
           ListEmptyComponent={
             <EmptyState
@@ -910,6 +952,38 @@ const s = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.bg,
+  },
+
+  // Stats container
+  statsContainer: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+    backgroundColor: Colors.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.line,
+  },
+  statCard: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: Spacing.md,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.brandSoft,
+    borderWidth: 1,
+    borderColor: Colors.brandLine,
+  },
+  statValue: {
+    fontSize: FontSize.lg,
+    fontFamily: Fonts.bold,
+    color: Colors.brand700,
+  },
+  statLabel: {
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
+    color: Colors.inkSoft,
+    marginTop: Spacing.xxs,
   },
 
   // Section Switcher

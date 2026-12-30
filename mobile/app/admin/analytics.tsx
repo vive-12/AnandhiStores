@@ -1,5 +1,5 @@
 // app/admin/analytics.tsx — Store Analytics & Insights
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,7 @@ import {
   RefreshControl,
   Dimensions,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { Colors, Spacing, Radius, FontSize, Shadow, StatusColors, Fonts, TouchTarget, Motion } from '../../theme';
@@ -30,6 +30,14 @@ export default function AnalyticsScreen() {
   const [range, setRange] = useState<AnalyticsRange>('today');
   const [selectedDay, setSelectedDay] = useState<DailyBreakdownItem | null>(null);
   const [clickTime, setClickTime] = useState<Date>(new Date());
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  // Scroll to top when analytics tab is focused
+  useFocusEffect(
+    useCallback(() => {
+      scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+    }, [])
+  );
 
   const { loading: statsLoading, error: statsError, refresh, computeMetrics } = useStats(30);
   const { items, loading: itemsLoading } = useItems();
@@ -121,6 +129,7 @@ export default function AnalyticsScreen() {
       />
 
       <ScrollView
+        ref={scrollViewRef}
         style={s.scroll}
         contentContainerStyle={s.scrollContent}
         refreshControl={

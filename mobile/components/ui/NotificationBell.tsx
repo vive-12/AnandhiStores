@@ -20,7 +20,9 @@ import { useSession } from '../../hooks/useSession';
 import { useNotifications } from '../../hooks/useNotifications';
 import { markRead, markAllRead, deleteNotification, clearAllNotifications, registerDevicePushToken } from '../../services/notifications';
 import { updateUser } from '../../services/users';
+import { formatNotificationTime, isLongAbsence } from '../../utils/timeFormatter';
 import type { AppNotification } from '../../types';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Safely resolve expo-notifications only if available (gracefully bypassed on web & Expo Go)
 let NotificationsModule: typeof import('expo-notifications') | null = null;
@@ -76,18 +78,33 @@ export function NotificationBell({ color = Colors.white, size = 22 }: Notificati
   const prevCountRef = useRef(todayUnreadCount);
 
   // Live in-app banner trigger for today's new notifications
+  // Suppress popup if user was absent for >1 day (long absence)
   useEffect(() => {
     const previousCount = prevCountRef.current;
     // Update before any early return so the same notice cannot re-trigger the banner.
     prevCountRef.current = todayUnreadCount;
+
     if (todayNotifications.length > 0 && todayUnreadCount > previousCount) {
       const newest = todayNotifications[0];
       if (!newest.read) {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        setLatestBanner(newest);
+        // Check if this is a long absence (>1 day inactive)
+        AsyncStorage.getItem('lastActivityTime').then(lastTime => {
+          if (lastTime && !isLongAbsence(parseInt(lastTime), 1440)) {
+            // Only show banner if NOT a long absence
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            setLatestBanner(newest);
 
-        const timer = setTimeout(() => setLatestBanner(null), 4000);
-        return () => clearTimeout(timer);
+            const timer = setTimeout(() => setLatestBanner(null), 4000);
+            return () => clearTimeout(timer);
+          }
+        }).catch(() => {
+          // If no last activity time, show the banner
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          setLatestBanner(newest);
+
+          const timer = setTimeout(() => setLatestBanner(null), 4000);
+          return () => clearTimeout(timer);
+        });
       }
     }
   }, [todayUnreadCount, todayNotifications]);
@@ -209,12 +226,7 @@ export function NotificationBell({ color = Colors.white, size = 22 }: Notificati
   };
 
   const formatElapsed = (createdAt: any) => {
-    if (!createdAt) return 'Just now';
-    const ms = createdAt.toMillis ? createdAt.toMillis() : Date.now();
-    const diffSec = Math.floor((Date.now() - ms) / 1000);
-    if (diffSec < 60) return 'Just now';
-    if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
-    return `${Math.floor(diffSec / 3600)}h ago`;
+    return formatNotificationTime(createdAt);
   };
 
   return (

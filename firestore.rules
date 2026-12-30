@@ -59,6 +59,12 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    // ─── Customers Collection (for admin dashboard) ─────────────────
+    match /customers/{customerId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
     // ─── Items (Catalogue / Inventory) ─────────────────────────────
     match /items/{itemId} {
       allow read: if true;

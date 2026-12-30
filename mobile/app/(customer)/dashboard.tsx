@@ -134,7 +134,7 @@ export default function CustomerDashboardScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="My Dashboard" subtitle="Recent purchases, including delivery fees" />
+      <ScreenHeader title="My Dashboard" subtitle="Your spending overview" />
       {ordersError ? (
         <ErrorState message={`Could not load your spending history. ${ordersError.message}`} onRetry={refresh} />
       ) : (
@@ -143,7 +143,6 @@ export default function CustomerDashboardScreen() {
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.brand700} />}
         >
-          <Text style={styles.intro}>Based on the most recent loaded purchases, not a complete annual statement. Empty-can collections are excluded.</Text>
           <View style={styles.rangeRow}>
             {(['week', 'month', 'year'] as Range[]).map(value => (
               <TouchableOpacity key={value} onPress={() => setRange(value)} style={[styles.rangeChip, range === value && styles.rangeChipActive]}>

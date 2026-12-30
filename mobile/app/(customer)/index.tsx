@@ -23,6 +23,7 @@ import { useRouter } from 'expo-router';
 import RNBottomSheet from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useFocusEffect } from '@react-navigation/native';
 import { Colors, Spacing, Radius, FontSize, Fonts, Shadow, TouchTarget } from '../../theme';
 import { getBannerPalette } from '../../utils/bannerPalette';
 import {
@@ -115,11 +116,19 @@ export default function CustomerHomeScreen() {
   // Banner carousel state
   const [currentBannerIndex, setCurrentBannerIndex] = useState(0);
   const bannerFlatListRef = useRef<FlatList>(null);
+  const mainScrollViewRef = useRef<any>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
   const bannerMotion = {};
 
   // Cart Bottom Sheet Ref
   const cartSheetRef = useRef<RNBottomSheet>(null);
+
+  // Scroll to top when customer home is focused
+  useFocusEffect(
+    useCallback(() => {
+      mainScrollViewRef.current?.scrollToOffset?.({ offset: 0, animated: true });
+    }, [])
+  );
 
   // Items dictionary for fast lookup
   const itemsMap = useMemo(() => {
@@ -501,6 +510,7 @@ export default function CustomerHomeScreen() {
 
       {/* ─── Scrollable Content ───────────────────────────────────────────── */}
       <Animated.ScrollView
+        ref={mainScrollViewRef}
         style={styles.scroll}
         contentContainerStyle={[
           styles.scrollContent,

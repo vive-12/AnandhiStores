@@ -276,28 +276,19 @@ export default function AgentDashboard() {
     }
   };
 
-  // Logout
-  const handleLogout = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Sign Out',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            // Navigate first, THEN clear session.
-            // On Android, clearing Zustand state before navigation causes a
-            // race where the layout guard fires before the router can redirect,
-            // resulting in a frozen blank screen.
-            router.replace('/auth/login');
-            await logout();
-            clearSession();
-          } catch (e) {
-            console.error('Logout error', e);
-          }
-        },
-      },
-    ]);
+  // Logout - no confirmation (logout is quick and not dangerous)
+  const handleLogout = async () => {
+    try {
+      // Navigate first, THEN clear session.
+      // On Android, clearing Zustand state before navigation causes a
+      // race where the layout guard fires before the router can redirect,
+      // resulting in a frozen blank screen.
+      router.replace('/auth/login');
+      await logout();
+      clearSession();
+    } catch (e) {
+      console.error('Logout error', e);
+    }
   };
 
   // Call customer
@@ -564,7 +555,13 @@ export default function AgentDashboard() {
         </View>
 
         {/* Online / Offline Status Toggle Banner */}
-        <View style={s.statusBanner}>
+        <View style={[
+          s.statusBanner,
+          {
+            backgroundColor: isOnline ? Colors.successSoft : Colors.dangerSoft,
+            borderBottomColor: isOnline ? Colors.successLine : Colors.dangerLine
+          }
+        ]}>
           <View style={s.statusBannerLeft}>
             <View
               style={[
@@ -1134,12 +1131,10 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Colors.card,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
     gap: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.line,
+    borderBottomWidth: 2,
   },
   statusBannerLeft: {
     flexDirection: 'row',
