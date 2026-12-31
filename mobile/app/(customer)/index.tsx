@@ -16,6 +16,7 @@ import {
   Modal,
   ActivityIndicator,
   Animated,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -34,6 +35,8 @@ import { useSession } from '../../hooks/useSession';
 import { useItems } from '../../hooks/useItems';
 import { useCart, useCartCount } from '../../hooks/useCart';
 import { useSettings } from '../../hooks/useSettings';
+import { getRecommendedProducts, hasRecommendations } from '../../hooks/useRecommendations';
+import { usePromotionalCalendar, getPromotionEmoji, formatPromotionText } from '../../hooks/usePromotionalCalendar';
 import { supportPhoneFrom } from '../../hooks/useSupportPhone';
 import { useBanners, AppBanner } from '../../hooks/useBanners';
 import { useCustomerOrders } from '../../hooks/useOrders';
@@ -95,6 +98,7 @@ export default function CustomerHomeScreen() {
   const { settings, loading: settingsLoading } = useSettings();
   const supportPhone = supportPhoneFrom(settings?.supportPhone);
   const { orders, loading: ordersLoading } = useCustomerOrders(uid);
+  const { activePromos } = usePromotionalCalendar();
 
   // Cart hook
   const { lines, addItem, removeItem, setQty, clearCart } = useCart();
@@ -499,9 +503,11 @@ export default function CustomerHomeScreen() {
             value={searchQuery}
             onChangeText={setSearchQuery}
             clearButtonMode="while-editing"
+            accessibilityLabel="Search products by name or category"
+            accessibilityRole="search"
           />
           {searchQuery.length > 0 && Platform.OS !== 'ios' && (
-            <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={14} accessibilityLabel="Clear search">
+            <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={14} accessibilityLabel="Clear search query">
               <Ionicons name="close-circle" size={18} color={Colors.inkMuted} />
             </TouchableOpacity>
           )}
@@ -509,38 +515,40 @@ export default function CustomerHomeScreen() {
       </View>
 
       {/* ─── Scrollable Content ───────────────────────────────────────────── */}
-      <Animated.ScrollView
-        ref={mainScrollViewRef}
-        style={styles.scroll}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: totalCartCount > 0 ? 120 : Spacing.xl },
-        ]}
-        showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[1]}
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          {
-            useNativeDriver: false,
-            listener: (e: any) => {
-              const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
-              const isCloseToBottom = layoutMeasurement.height + contentOffset.y >= contentSize.height - 400;
-              if (isCloseToBottom && visibleCount < filteredItems.length) {
-                setVisibleCount(prev => Math.min(prev + 30, filteredItems.length));
-              }
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <Animated.ScrollView
+          ref={mainScrollViewRef}
+          style={styles.scroll}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: totalCartCount > 0 ? 120 : Spacing.xl },
+          ]}
+          showsVerticalScrollIndicator={false}
+          stickyHeaderIndices={[1]}
+          keyboardShouldPersistTaps="handled"
+          onScroll={Animated.event(
+            [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+            {
+              useNativeDriver: false,
+              listener: (e: any) => {
+                const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
+                const isCloseToBottom = layoutMeasurement.height + contentOffset.y >= contentSize.height - 400;
+                if (isCloseToBottom && visibleCount < filteredItems.length) {
+                  setVisibleCount(prev => Math.min(prev + 30, filteredItems.length));
+                }
+              },
             },
-          },
-        )}
-        scrollEventThrottle={64}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            colors={[Colors.brand700]}
-            tintColor={Colors.brand700}
-          />
-        }
-      >
+          )}
+          scrollEventThrottle={64}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={[Colors.brand700]}
+              tintColor={Colors.brand700}
+            />
+          }
+        >
         {/* Child 0: Announcements, tracker & promotional banners */}
         <View>
           {/* Store Closed Banner */}
@@ -596,6 +604,8 @@ export default function CustomerHomeScreen() {
                       style={[styles.bannerCardContainer, { width: BANNER_WIDTH }]}
                       activeOpacity={0.85}
                       onPress={() => handleBannerPress(item)}
+                      accessibilityLabel={`${item.title}${item.subtitle ? ': ' + item.subtitle : ''}, tap to view offer`}
+                      accessibilityRole="button"
                     >
                       <LinearGradient
                         colors={[palette.colors[0], palette.colors[1]]}
@@ -678,6 +688,35 @@ export default function CustomerHomeScreen() {
               )}
             </Animated.View>
           )}
+
+          {/* Active Promotions Section */}
+          {activePromos && activePromos.length > 0 && (
+            <View style={styles.promotionsSection}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                {activePromos.map(promo => (
+                  <TouchableOpacity
+                    key={promo.id}
+                    style={styles.promoCard}
+                    activeOpacity={0.8}
+                    accessible={true}
+                    accessibilityLabel={`${formatPromotionText(promo)}, ${promo.daysLeft} days left`}
+                  >
+                    <View style={styles.promoHeader}>
+                      <Text style={styles.promoEmoji}>{getPromotionEmoji(promo.promoType)}</Text>
+                      <Text style={styles.promoTitle} numberOfLines={1}>{formatPromotionText(promo)}</Text>
+                    </View>
+                    <Text style={styles.promoDesc} numberOfLines={1}>{promo.description}</Text>
+                    <View style={styles.promoFooter}>
+                      <View style={styles.promoProgress}>
+                        <View style={[styles.promoProgressBar, { width: `${promo.progressPercent}%` }]} />
+                      </View>
+                      <Text style={styles.promoDaysLeft}>{promo.daysLeft}d left</Text>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+          )}
         </View>
 
         {/* Child 1: Sticky Category & Quick Filter Bar */}
@@ -715,6 +754,8 @@ export default function CustomerHomeScreen() {
                   setShowSortModal(true);
                 }}
                 activeOpacity={0.7}
+                accessibilityLabel="Open filters and sort options"
+                accessibilityRole="button"
               >
                 <Ionicons name="options-outline" size={14} color={Colors.ink} />
                 <Text style={styles.sortFilterBtnText}>All Filters</Text>
@@ -739,6 +780,9 @@ export default function CustomerHomeScreen() {
                       setSortBy(opt.id);
                     }}
                     activeOpacity={0.7}
+                    accessibilityLabel={`Sort by ${opt.label}${isActive ? ', currently selected' : ''}`}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: isActive }}
                   >
                     <Ionicons name={opt.icon} size={14} color={isActive ? Colors.white : Colors.inkSoft} />
                     <Text
@@ -838,6 +882,7 @@ export default function CustomerHomeScreen() {
               }}
               activeOpacity={0.7}
               accessibilityLabel={`Switch to ${viewMode === 'grid' ? 'list' : 'grid'} view`}
+              accessibilityRole="button"
             >
               <Ionicons
                 name={viewMode === 'grid' ? 'list' : 'grid'}
@@ -853,6 +898,8 @@ export default function CustomerHomeScreen() {
                 setShowSortModal(true);
               }}
               activeOpacity={0.7}
+              accessibilityLabel={`Currently sorting by ${SORT_LABELS[sortBy] || 'Popular'}, tap to change`}
+              accessibilityRole="button"
             >
               <Ionicons name="swap-vertical" size={14} color={Colors.brand700} />
               <Text style={styles.sortByBtnText} numberOfLines={1}>
@@ -1137,7 +1184,8 @@ export default function CustomerHomeScreen() {
             )}
           </View>
         )}
-      </Animated.ScrollView>
+        </Animated.ScrollView>
+      </KeyboardAvoidingView>
 
       {/* ─── Sticky Cart Bar ──────────────────────────────────────────────── */}
       <StickyBar
@@ -1147,12 +1195,13 @@ export default function CustomerHomeScreen() {
       />
 
       {/* ─── Cart Bottom Sheet ────────────────────────────────────────────── */}
-      <BottomSheet
-        ref={cartSheetRef}
-        title="Your Cart"
-        snapPoints={['60%', '90%']}
-      >
-        <View style={styles.sheetContent}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <BottomSheet
+          ref={cartSheetRef}
+          title="Your Cart"
+          snapPoints={['60%', '90%']}
+        >
+          <View style={styles.sheetContent}>
           {lines.length === 0 ? (
             <EmptyState
               title="Your cart is empty"
@@ -1228,6 +1277,15 @@ export default function CustomerHomeScreen() {
                   );
                 })}
               </View>
+
+              {/* Product Recommendations */}
+              {lines.length > 0 && (
+                <CartRecommendationsWidget
+                  cartLines={lines}
+                  itemsMap={itemsMap}
+                  onAddItem={addItem}
+                />
+              )}
 
               {/* Delivery Slot Selection */}
               <View style={styles.sheetSection}>
@@ -1310,6 +1368,13 @@ export default function CustomerHomeScreen() {
               )}
 
               {/* Checkout Button */}
+              {/* Visible Loading Spinner during order placement */}
+              {isPlacingOrder && (
+                <View style={styles.placingOrderOverlay}>
+                  <ActivityIndicator size="large" color={Colors.brand700} />
+                  <Text style={styles.placingOrderText}>Processing your order...</Text>
+                </View>
+              )}
               <View style={styles.checkoutBtnWrap}>
                 <Button
                   label={isPlacingOrder ? 'Placing Order...' : 'Place Order (COD)'}
@@ -1323,12 +1388,14 @@ export default function CustomerHomeScreen() {
                     lines.length === 0
                   }
                   onPress={handlePlaceOrder}
+                  accessibilityLabel={`Place order, minimum ₹${defaultSettings.minOrderValue} required`}
                 />
               </View>
             </View>
           )}
-        </View>
-      </BottomSheet>
+          </View>
+        </BottomSheet>
+      </KeyboardAvoidingView>
 
       {/* Sort Options Modal */}
       <Modal
@@ -1483,6 +1550,92 @@ export default function CustomerHomeScreen() {
           </View>
         </TouchableOpacity>
       </Modal>
+    </View>
+  );
+}
+
+// ─── Cart Recommendations Widget ──────────────────────────────────────
+interface CartRecommendationsWidgetProps {
+  cartLines: any[];
+  itemsMap: Record<string, Item>;
+  onAddItem: (itemId: string) => void;
+}
+
+function CartRecommendationsWidget({
+  cartLines,
+  itemsMap,
+  onAddItem,
+}: CartRecommendationsWidgetProps) {
+  const allRecommendations = useMemo(() => {
+    const recs = new Map<string, { itemId: string; itemName: string; confidence: number }>();
+
+    for (const line of cartLines) {
+      const item = itemsMap[line.itemId];
+      if (!item || !hasRecommendations(item.id)) continue;
+
+      const recommended = getRecommendedProducts(item.id);
+      for (const rec of recommended) {
+        const cartedIds = new Set(cartLines.map(l => l.itemId));
+        if (!cartedIds.has(rec.itemId)) {
+          const existing = recs.get(rec.itemId);
+          recs.set(rec.itemId, {
+            itemId: rec.itemId,
+            itemName: rec.productName,
+            confidence: (existing?.confidence ?? 0) + 1,
+          });
+        }
+      }
+    }
+
+    return Array.from(recs.values())
+      .sort((a, b) => b.confidence - a.confidence)
+      .slice(0, 4);
+  }, [cartLines, itemsMap]);
+
+  if (allRecommendations.length === 0) return null;
+
+  return (
+    <View
+      style={styles.recommendationCard}
+      accessible={true}
+      accessibilityRole="summary"
+      accessibilityLabel={`${allRecommendations.length} recommended products`}
+    >
+      <View style={styles.recHeader}>
+        <Ionicons name="bulb-outline" size={20} color={Colors.brand700} />
+        <Text style={styles.recTitle}>💡 Complete your order</Text>
+      </View>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.recScroll}
+        contentContainerStyle={styles.recContent}
+      >
+        {allRecommendations.map(rec => (
+          <View
+            key={rec.itemId}
+            style={styles.recItem}
+            accessible={true}
+            accessibilityRole="summary"
+            accessibilityLabel={`${rec.itemName}, tap to add to cart`}
+          >
+            <Text style={styles.recItemName} numberOfLines={2}>
+              {rec.itemName}
+            </Text>
+            <TouchableOpacity
+              style={styles.recAddBtn}
+              onPress={() => onAddItem(rec.itemId)}
+              accessible={true}
+              accessibilityRole="button"
+              accessibilityLabel={`Add ${rec.itemName} to cart`}
+            >
+              <Ionicons name="add" size={18} color={Colors.white} />
+              <Text style={styles.recAddBtnText}>Add</Text>
+            </TouchableOpacity>
+          </View>
+        ))}
+      </ScrollView>
     </View>
   );
 }
@@ -2580,5 +2733,134 @@ const styles = StyleSheet.create({
   checkoutBtnWrap: {
     marginTop: Spacing.sm,
     marginBottom: Spacing.xl,
+  },
+  placingOrderOverlay: {
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: Spacing.xl,
+    backgroundColor: Colors.brandSoft,
+    borderRadius: Radius.md,
+    marginBottom: Spacing.md,
+    gap: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.brandLine,
+  },
+  placingOrderText: {
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
+  },
+
+  // Recommendations Card
+  recommendationCard: {
+    backgroundColor: Colors.brandSoft,
+    borderRadius: Radius.card,
+    padding: Spacing.md,
+    gap: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.brandLine,
+  },
+  recHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  recTitle: {
+    fontSize: FontSize.md,
+    fontFamily: Fonts.heavy,
+    color: Colors.brand700,
+  },
+  recScroll: {
+    marginHorizontal: -Spacing.md,
+    paddingHorizontal: Spacing.md,
+  },
+  recContent: {
+    gap: Spacing.sm,
+    paddingRight: Spacing.md,
+  },
+  recItem: {
+    backgroundColor: Colors.white,
+    borderRadius: Radius.chip,
+    padding: Spacing.sm,
+    minWidth: 100,
+    alignItems: 'center',
+    gap: Spacing.sm,
+    borderWidth: 1,
+    borderColor: Colors.line,
+  },
+  recItemName: {
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
+    color: Colors.ink,
+    textAlign: 'center',
+  },
+  recAddBtn: {
+    flexDirection: 'row',
+    backgroundColor: Colors.brand700,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: Radius.button,
+    alignItems: 'center',
+    gap: Spacing.xxs,
+  },
+  recAddBtnText: {
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
+    color: Colors.white,
+  },
+
+  // Promotions Section
+  promotionsSection: {
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+    gap: Spacing.md,
+  },
+  promoCard: {
+    backgroundColor: Colors.card,
+    borderRadius: Radius.md,
+    padding: Spacing.md,
+    marginRight: Spacing.md,
+    minWidth: 200,
+    gap: Spacing.sm,
+    borderWidth: 1,
+    borderColor: Colors.line,
+  },
+  promoHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  promoEmoji: {
+    fontSize: 18,
+  },
+  promoTitle: {
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.bold,
+    color: Colors.ink,
+    flex: 1,
+  },
+  promoDesc: {
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
+    color: Colors.inkSoft,
+  },
+  promoFooter: {
+    gap: Spacing.xs,
+  },
+  promoProgress: {
+    height: 4,
+    backgroundColor: Colors.line,
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  promoProgressBar: {
+    height: '100%',
+    backgroundColor: Colors.brand700,
+  },
+  promoDaysLeft: {
+    fontSize: FontSize.xxs,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
   },
 });

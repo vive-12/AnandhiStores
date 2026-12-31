@@ -175,19 +175,33 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
       return;
     }
 
-    try {
-      setResetting(true);
-      await adminResetPin(resetModalAgent.id, resetModalAgent.phone, resetPinValue);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      showToast(`PIN reset for ${resetModalAgent.name}`, 'success');
-      setResetModalAgent(null);
-      setResetPinValue('');
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to reset PIN';
-      showToast(msg, 'error');
-    } finally {
-      setResetting(false);
-    }
+    // Show confirmation dialog
+    Alert.alert(
+      'Reset Agent PIN',
+      `Reset ${resetModalAgent.name}'s PIN to ${resetPinValue}? They will need to change it at their next sign-in.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Reset PIN',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              setResetting(true);
+              await adminResetPin(resetModalAgent.id, resetModalAgent.phone, resetPinValue);
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+              showToast(`PIN reset for ${resetModalAgent.name}`, 'success');
+              setResetModalAgent(null);
+              setResetPinValue('');
+            } catch (err: unknown) {
+              const msg = err instanceof Error ? err.message : 'Failed to reset PIN';
+              showToast(msg, 'error');
+            } finally {
+              setResetting(false);
+            }
+          },
+        },
+      ],
+    );
   };
 
   // Delete Agent
@@ -204,12 +218,12 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
     }
 
     Alert.alert(
-      'Deactivate Delivery Agent',
-      `Are you sure you want to delete ${agent.name} (${agent.phone})?\n\nThis will remove them from the active delivery fleet. Past delivered orders and performance stats will remain recorded.`,
+      'Permanently Remove Delivery Agent',
+      `Permanently delete ${agent.name} (${agent.phone})? This cannot be undone. Their delivered order history and revenue stats will be preserved.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Delete Agent',
+          text: 'Remove Agent',
           style: 'destructive',
           onPress: async () => {
             try {
@@ -258,6 +272,8 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
         style={s.agentCard}
         onPress={() => handleOpenDetail(item)}
         activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={`${item.name}, ${item.phone}, ${statusText}`}
       >
         {/* Card Header */}
         <View style={s.cardHeader}>
@@ -281,7 +297,11 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
                 { backgroundColor: item.isOnline ? Colors.success : Colors.inkSoft },
               ]}
             />
-            <Text style={[s.statusBadgeText, { color: statusColor }]} numberOfLines={1}>
+            <Text
+              style={[s.statusBadgeText, { color: statusColor }]}
+              numberOfLines={1}
+              accessibilityLabel={`Status: ${statusText}`}
+            >
               {statusText}
             </Text>
           </View>
@@ -317,6 +337,9 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
           <TouchableOpacity
             style={s.footerCallBtn}
             onPress={() => handleCall(item.phone)}
+            accessibilityRole="button"
+            accessibilityLabel={`Call ${item.name}`}
+            hitSlop={{ top: 4, bottom: 4 }}
           >
             <Ionicons name="call-outline" size={15} color={Colors.brand700} />
             <Text style={s.footerCallTxt}>Call</Text>
@@ -328,6 +351,9 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
               setResetModalAgent(item);
               setResetPinValue('');
             }}
+            accessibilityRole="button"
+            accessibilityLabel={`Reset PIN for ${item.name}`}
+            hitSlop={{ top: 4, bottom: 4 }}
           >
             <Ionicons name="key-outline" size={15} color={Colors.warningDark} />
             <Text style={s.footerResetTxt}>Reset PIN</Text>
@@ -397,6 +423,8 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
           style={s.addBtn}
           onPress={() => setShowAddModal(true)}
           activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Add new delivery agent"
         >
           <Ionicons name="person-add-outline" size={16} color={Colors.white} />
           <Text style={s.addBtnText}>Add Agent</Text>
@@ -466,6 +494,8 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
                 <TouchableOpacity
                   style={s.sheetActionBtn}
                   onPress={() => handleCall(selectedAgent.phone)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Call ${selectedAgent.name}`}
                 >
                   <Ionicons name="call" size={15} color={Colors.brand700} />
                   <Text style={s.sheetActionTxt}>Call</Text>
@@ -478,6 +508,8 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
                     setResetModalAgent(selectedAgent);
                     setResetPinValue('');
                   }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Reset PIN for ${selectedAgent.name}`}
                 >
                   <Ionicons name="key" size={15} color={Colors.warningDark} />
                   <Text style={[s.sheetActionTxt, { color: Colors.warningDark }]} numberOfLines={1}>Reset PIN</Text>
@@ -487,6 +519,8 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
                   style={[s.sheetActionBtn, { borderColor: Colors.dangerLine, backgroundColor: Colors.dangerSoft }]}
                   onPress={() => handleDeleteAgent(selectedAgent)}
                   disabled={deletingAgentId === selectedAgent.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delete ${selectedAgent.name}`}
                 >
                   <Ionicons name="trash-outline" size={15} color={Colors.danger} />
                   <Text style={[s.sheetActionTxt, { color: Colors.dangerDark }]}>Delete</Text>
@@ -577,6 +611,8 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
                 onPress={() => handleDeleteAgent(selectedAgent)}
                 disabled={deletingAgentId === selectedAgent.id}
                 activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel={`Delete delivery agent ${selectedAgent.name}`}
               >
                 <Ionicons name="trash-outline" size={16} color={Colors.white} />
                 <Text style={s.deleteAgentBtnText}>
@@ -620,6 +656,8 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
                 placeholderTextColor={Colors.inkSoft}
                 value={newName}
                 onChangeText={setNewName}
+                accessibilityLabel="Agent full name input"
+                accessibilityHint="Enter the delivery agent's full name"
               />
             </View>
 
@@ -633,6 +671,8 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
                 maxLength={10}
                 value={newPhone}
                 onChangeText={setNewPhone}
+                accessibilityLabel="Phone number input"
+                accessibilityHint="Enter 10-digit mobile number starting with 6-9"
               />
             </View>
 
@@ -647,6 +687,8 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
                 maxLength={4}
                 value={newPin}
                 onChangeText={setNewPin}
+                accessibilityLabel="PIN input"
+                accessibilityHint="Enter 4-digit PIN"
               />
             </View>
 
@@ -698,6 +740,8 @@ export default function AdminAgents({ showHeader = true }: AdminAgentsProps = {}
                 value={resetPinValue}
                 onChangeText={setResetPinValue}
                 autoFocus
+                accessibilityLabel="New PIN input"
+                accessibilityHint="Enter 4-digit PIN for agent"
               />
             </View>
 

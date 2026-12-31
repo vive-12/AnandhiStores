@@ -165,12 +165,12 @@ export default function AdminQRScreen() {
     }
 
     Alert.alert(
-      'Delete QR Code',
-      `Are you sure you want to remove "${qr.name}"?\n(Past sales entries are permanently preserved)`,
+      'Permanently Delete QR Code',
+      `Are you sure you want to permanently remove "${qr.name}"? This cannot be undone.\n\nPast sales entries will be preserved in your analytics.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Delete',
+          text: 'Delete Permanently',
           style: 'destructive',
           onPress: async () => {
             try {
@@ -341,7 +341,14 @@ export default function AdminQRScreen() {
                 <View style={s.qrCardTop}>
                   <View style={{ flex: 1 }}>
                     <View style={s.qrTitleRow}>
-                      <Text style={s.qrName} numberOfLines={1}>{item.name}</Text>
+                      <Text
+                        style={s.qrName}
+                        numberOfLines={1}
+                        accessibilityLabel={`QR Code: ${item.name}`}
+                        accessibilityHint={`UPI ID: ${item.upiId}`}
+                      >
+                        {item.name}
+                      </Text>
                       {item.isDefault && (
                         <View style={s.activeBadge}>
                           <Ionicons name="star" size={11} color={Colors.white} />
@@ -349,7 +356,13 @@ export default function AdminQRScreen() {
                         </View>
                       )}
                     </View>
-                    <Text style={s.qrUpiId} numberOfLines={1}>{item.upiId}</Text>
+                    <Text
+                      style={s.qrUpiId}
+                      numberOfLines={1}
+                      accessibilityLabel={`UPI ID: ${item.upiId}`}
+                    >
+                      {item.upiId}
+                    </Text>
                   </View>
 
                   {/* Thumbnail */}
@@ -367,7 +380,6 @@ export default function AdminQRScreen() {
                   </TouchableOpacity>
                 </View>
 
-                <Text style={s.qrUpiId} numberOfLines={1}>UPI ID: {item.upiId}</Text>
                 {/* Sales Tracking Box */}
                 <View style={s.salesBox}>
                   <View style={s.salesCol}>
@@ -445,6 +457,8 @@ export default function AdminQRScreen() {
             style={s.bottomAddBtn}
             onPress={handleOpenAddModal}
             activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={`Add another QR code, ${MAX_QR_CODES - qrCodes.length} slots remaining`}
           >
             <Ionicons name="add-circle-outline" size={20} color={Colors.brand700} />
             <Text style={s.bottomAddTxt} numberOfLines={2}>
@@ -471,7 +485,7 @@ export default function AdminQRScreen() {
                 onPress={() => setModalVisible(false)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 accessibilityRole="button"
-                accessibilityLabel="Close"
+                accessibilityLabel="Close QR code form"
               >
                 <Ionicons name="close" size={24} color={Colors.ink} />
               </TouchableOpacity>
@@ -487,6 +501,8 @@ export default function AdminQRScreen() {
                   value={name}
                   onChangeText={setName}
                   maxLength={40}
+                  accessibilityLabel="Display name for this QR code"
+                  accessibilityHint="Maximum 40 characters"
                 />
               </View>
 
@@ -500,6 +516,8 @@ export default function AdminQRScreen() {
                   onChangeText={setUpiId}
                   autoCapitalize="none"
                   autoCorrect={false}
+                  accessibilityLabel="UPI virtual payment address"
+                  accessibilityHint="Format: username@bankname"
                 />
               </View>
 
@@ -511,11 +529,16 @@ export default function AdminQRScreen() {
                   placeholderTextColor={Colors.inkMuted}
                   value={merchantName}
                   onChangeText={setMerchantName}
+                  accessibilityLabel="Merchant or payee name"
                 />
               </View>
 
               <View style={s.field}>
-                <Button label="Upload payment QR photo" onPress={async () => { try { const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1] }); if (!result.canceled) setImageUrl(await preparePhoto(result.assets[0], 'qr')); } catch (error) { showToast(error instanceof Error ? error.message : 'Could not load QR', 'error'); } }} />
+                <Button
+                  label="Upload payment QR photo"
+                  onPress={async () => { try { const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1] }); if (!result.canceled) setImageUrl(await preparePhoto(result.assets[0], 'qr')); } catch (error) { showToast(error instanceof Error ? error.message : 'Could not load QR', 'error'); } }}
+                  accessibilityLabel="Choose QR code photo from gallery or camera"
+                />
                 <Text style={s.label}>Payment QR image (required)</Text>
                 <TextInput
                   style={s.input}
@@ -526,6 +549,8 @@ export default function AdminQRScreen() {
                   autoCapitalize="none"
                   returnKeyType="done"
                   blurOnSubmit
+                  accessibilityLabel="QR code image URL"
+                  accessibilityHint={imageUrl.startsWith('data:') ? 'QR code photo has been uploaded' : 'Enter image URL or use upload button'}
                 />
               </View>
 
@@ -533,6 +558,9 @@ export default function AdminQRScreen() {
                 style={s.toggleRow}
                 onPress={() => setMakeDefault(!makeDefault)}
                 activeOpacity={0.8}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: makeDefault }}
+                accessibilityLabel="Set as active default QR for agent screens"
               >
                 <Ionicons
                   name={makeDefault ? 'checkbox' : 'square-outline'}

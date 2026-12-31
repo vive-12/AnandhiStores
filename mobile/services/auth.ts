@@ -25,7 +25,7 @@ import {
 } from 'firebase/auth';
 import { httpsCallable } from 'firebase/functions';
 import {
-  collection, query, where, getDocs, limit, doc, setDoc, updateDoc, increment, Timestamp,
+  collection, query, where, getDocs, limit, doc, setDoc, updateDoc, increment, Timestamp, serverTimestamp,
 } from 'firebase/firestore';
 import { auth, db, functions } from '../config/firebase';
 import { getDemoAgentName, getDemoCredentials, isDemoCredential } from '../config/demoCredentials';
@@ -201,10 +201,13 @@ export async function loginWithPhone(params: {
   if (demo) {
     const candidates = await getDocs(query(collection(db, 'users'), where('phone', '==', phone), limit(10)));
     const match = candidates.docs.find(d => d.data().role === demo.role);
-    if (!match) await setDoc(doc(db, 'users', 'demo-' + demo.role), { name: demo.credential.name || demo.role, phone, role: demo.role, status: 'approved', pin: hashed, isDemo: true, isOnline: demo.role === 'agent', sessionVersion: 0, createdAt: Timestamp.now() });
+    if (!match) await setDoc(doc(db, 'users', 'demo-' + demo.role), { name: demo.credential.name || demo.role, phone, role: demo.role, status: 'approved', pin: hashed, isDemo: true, isOnline: demo.role === 'agent', sessionVersion: 0, createdAt: Timestamp.now(), last_login_at: serverTimestamp() });
     else if (!match.data().isDemo) {
       // Reuse the profile ID to preserve all existing order links; never overwrite its PIN.
-      await updateDoc(match.ref, { name: demo.credential.name || match.data().name, isDemo: true });
+      await updateDoc(match.ref, { name: demo.credential.name || match.data().name, isDemo: true, last_login_at: serverTimestamp() });
+    } else {
+      // Update last_login_at for existing demo user
+      await updateDoc(match.ref, { last_login_at: serverTimestamp() });
     }
   }
   const usersQuery = query(collection(db, 'users'), where('phone', '==', phone), limit(10));
@@ -255,6 +258,8 @@ export async function loginWithPhone(params: {
     if (userData.isDemo && getDemoCredentials().length > 0) await fbSignOut(auth);
     else await signInWithPhonePin(phone, hashed, pin);
     await clearPinFailures(phone).catch(() => {});
+    // Update last_login_at after successful authentication
+    await updateDoc(userDoc.ref, { last_login_at: serverTimestamp() }).catch(() => {});
     await saveSession({ id: userData.id, role: userData.role, name: userData.name, phone, status: userData.status, mustChangePin: userData.mustChangePin, sessionVersion: userData.sessionVersion ?? 0, isDemo: userData.isDemo });
     log.auth.info('Phone + PIN login succeeded', { role: userData.role, status: userData.status });
     return userData;
@@ -282,6 +287,8 @@ export async function loginWithPhone(params: {
     };
 
     await signInWithPhonePin(phone, hashed, pin);
+    // Update last_login_at after successful authentication
+    await updateDoc(agentDoc.ref, { last_login_at: serverTimestamp() }).catch(() => {});
     await saveSession({ id: agentUser.id, role: 'agent', name: agentUser.name, phone, status: 'approved', mustChangePin: agentUser.mustChangePin });
     log.auth.info('Legacy agent phone + PIN login succeeded');
     return agentUser;

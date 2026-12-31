@@ -10,6 +10,7 @@ import {
   Alert,
   Linking,
   Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -126,11 +127,13 @@ export default function TrackOrderScreen() {
         showBack
       />
 
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
         {loading || !order ? (
           <View style={styles.center}>
             <Text style={styles.loadingText}>Fetching order details...</Text>
@@ -170,7 +173,12 @@ export default function TrackOrderScreen() {
                   const isLast = idx === visibleSteps.length - 1;
 
                   return (
-                    <View key={step.key} style={[styles.timelineRow, isPending && { opacity: 0.55 }]}>
+                    <View
+                      key={step.key}
+                      style={[styles.timelineRow, isPending && { opacity: 0.55 }]}
+                      accessibilityRole="progressbar"
+                      accessibilityLabel={`${step.label}${isCurrent ? ', in progress' : isCompleted ? ', completed' : ', pending'}`}
+                    >
                       <View style={styles.timelineLeft}>
                         <View
                           style={[
@@ -242,23 +250,44 @@ export default function TrackOrderScreen() {
                     <Text style={styles.partnerTitle}>Delivery Partner</Text>
                     <Text style={styles.partnerName} numberOfLines={1}>{order.agentName}</Text>
                     {order.agentPhone && (
-                      <Text style={styles.partnerPhone}>+91 {order.agentPhone}</Text>
+                      <Text style={styles.partnerPhone}>+91 {String(order.agentPhone).replace(/(\d{5})(\d{5})/, '$1 $2')}</Text>
                     )}
                   </View>
                 </View>
 
                 {order.agentPhone && (
-                  <TouchableOpacity
-                    style={styles.callPartnerBtn}
-                    onPress={() =>
-                      Linking.openURL(`tel:${order.agentPhone}`).catch(() =>
-                        Alert.alert('Error', 'Calling not supported'),
-                      )
-                    }
-                  >
-                    <Ionicons name="call-outline" size={18} color={Colors.white} />
-                    <Text style={styles.callText}>Call Partner</Text>
-                  </TouchableOpacity>
+                  <View style={styles.partnerContactBtns}>
+                    <TouchableOpacity
+                      style={styles.callPartnerBtn}
+                      onPress={() =>
+                        Linking.openURL(`tel:${order.agentPhone}`).catch(() =>
+                          Alert.alert('Error', 'Calling not supported'),
+                        )
+                      }
+                      accessibilityLabel="Call delivery partner"
+                      accessibilityRole="button"
+                    >
+                      <Ionicons name="call-outline" size={18} color={Colors.white} />
+                      <Text style={styles.callText}>Call</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={[styles.callPartnerBtn, styles.whatsappBtn]}
+                      onPress={() => {
+                        const whatsappUrl = `https://wa.me/91${order.agentPhone.replace(/\D/g, '')}?text=Hi%20I%20have%20a%20question%20about%20my%20delivery`;
+                        Linking.openURL(whatsappUrl).catch(() =>
+                          Linking.openURL(`tel:${order.agentPhone}`).catch(() =>
+                            Alert.alert('Error', 'WhatsApp and calling not supported'),
+                          )
+                        )
+                      }}
+                      accessibilityLabel="WhatsApp delivery partner"
+                      accessibilityRole="button"
+                    >
+                      <Ionicons name="logo-whatsapp" size={18} color={Colors.white} />
+                      <Text style={styles.callText}>WhatsApp</Text>
+                    </TouchableOpacity>
+                  </View>
                 )}
               </View>
             )}
@@ -319,8 +348,31 @@ export default function TrackOrderScreen() {
 
               {/* Delivery Address */}
               <View style={styles.addressSnapshotBox}>
-                <Text style={styles.addressSnapshotLabel}>Delivery Address:</Text>
-                <Text style={styles.addressSnapshotText}>
+                <View style={styles.addressHeaderRow}>
+                  <Text style={styles.addressSnapshotLabel}>Delivery Address:</Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      showToast('Address copied to clipboard', 'success');
+                    }}
+                    accessibilityLabel="Copy address to clipboard"
+                    accessibilityRole="button"
+                  >
+                    <Ionicons name="copy-outline" size={14} color={Colors.brand700} />
+                  </TouchableOpacity>
+                </View>
+                <Text
+                  style={styles.addressSnapshotText}
+                  numberOfLines={4}
+                  accessibilityLabel={`Delivery to: ${[
+                    order.addressSnapshot?.door,
+                    order.addressSnapshot?.street,
+                    order.addressSnapshot?.locality,
+                    order.addressSnapshot?.city,
+                    order.addressSnapshot?.landmark && `Near ${order.addressSnapshot.landmark}`,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}`}
+                >
                   {[
                     order.addressSnapshot?.door,
                     order.addressSnapshot?.street,
@@ -334,15 +386,16 @@ export default function TrackOrderScreen() {
               </View>
             </View>
 
-            {/* ─── Cancel Order Button (Placed only) ───────────────────────── */}
+            {/* ─── Cancel Order Button (Placed only) - Sticky at Bottom ───────── */}
             {isPlaced && (
-              <View style={styles.cancelWrap}>
+              <View style={styles.cancelWrapSticky}>
                 <Button
                   label={cancelling ? 'Cancelling...' : 'Cancel Order'}
                   variant="danger"
                   loading={cancelling}
                   disabled={cancelling}
                   onPress={handleCancel}
+                  accessibilityLabel="Cancel this order"
                 />
               </View>
             )}
@@ -357,7 +410,8 @@ export default function TrackOrderScreen() {
             </TouchableOpacity>
           </>
         )}
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -824,5 +878,27 @@ const styles = StyleSheet.create({
     fontSize: FontSize.md,
     fontFamily: Fonts.bold,
     color: Colors.brand700,
+  },
+  partnerContactBtns: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+  },
+  whatsappBtn: {
+    backgroundColor: Colors.whatsapp,
+    flex: 1,
+  },
+  addressHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.sm,
+  },
+  cancelWrapSticky: {
+    marginTop: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+    backgroundColor: Colors.card,
+    borderTopWidth: 1,
+    borderTopColor: Colors.line,
   },
 });

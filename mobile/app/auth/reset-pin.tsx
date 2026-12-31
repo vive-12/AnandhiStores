@@ -1,9 +1,10 @@
 // app/auth/reset-pin.tsx — Customer-initiated PIN reset (after admin triggers it)
 import React, { useState, useCallback } from 'react';
 import {
-  View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform,
+  View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, TouchableOpacity,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../../components/ui/Button';
 import { useToast } from '../../components/ui/Toast';
 import { useSession } from '../../hooks/useSession';
@@ -57,12 +58,23 @@ export default function ResetPinScreen() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
       <View style={styles.container}>
-        {attempts >= 3 && <AccountSupport />}
         <Text style={styles.title}>Set new PIN</Text>
         <Text style={styles.subtitle}>{mustChangePin ? 'Your admin issued a one-time PIN. Enter it, then choose a private 4-digit PIN to continue.' : 'Enter your current PIN, then choose a new 4-digit PIN.'}</Text>
 
+        {!mustChangePin && (
+          <View style={styles.constraintBox}>
+            <Text style={styles.constraintLabel}>Constraint: Must be exactly 4 digits (0-9)</Text>
+            <TouchableOpacity onPress={() => router.push('/auth/login')} style={styles.forgotLink} accessibilityLabel="Forgot current PIN? Contact support" accessibilityRole="button">
+              <Ionicons name="help-circle-outline" size={14} color={Colors.brand700} />
+              <Text style={styles.forgotLinkText}>Forgot current PIN? Contact support</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {attempts >= 3 && <AccountSupport />}
+
         <View style={styles.field}>
-          <Text style={styles.label}>Current PIN</Text>
+          <Text style={styles.label}>{mustChangePin ? 'Admin-issued PIN' : 'Current PIN'}</Text>
           <TextInput
             style={styles.input}
             placeholder="• • • •"
@@ -72,11 +84,12 @@ export default function ResetPinScreen() {
             maxLength={4}
             value={currentPin}
             onChangeText={setCurrentPin}
+            accessibilityLabel={mustChangePin ? 'Admin-issued PIN' : 'Current PIN, 4 digits'}
           />
         </View>
 
         <View style={styles.field}>
-          <Text style={styles.label}>New PIN</Text>
+          <Text style={styles.label}>New PIN - Exactly 4 digits</Text>
           <TextInput
             style={[styles.input, newPinErr ? styles.inputErr : null]}
             placeholder="• • • •"
@@ -86,6 +99,7 @@ export default function ResetPinScreen() {
             maxLength={4}
             value={newPin}
             onChangeText={v => { setNewPin(v); setNewPinErr(''); }}
+            accessibilityLabel="New PIN, 4 digits"
           />
           {newPinErr ? <Text style={styles.errTxt}>{newPinErr}</Text> : null}
         </View>
@@ -101,6 +115,7 @@ export default function ResetPinScreen() {
             maxLength={4}
             value={confirmPin}
             onChangeText={v => { setConfirmPin(v); setConfErr(''); }}
+            accessibilityLabel="Confirm new PIN, must match above"
           />
           {confErr ? <Text style={styles.errTxt}>{confErr}</Text> : null}
         </View>
@@ -135,4 +150,29 @@ const styles = StyleSheet.create({
   },
   inputErr: { borderColor: Colors.danger, backgroundColor: Colors.dangerSoft },
   errTxt: { fontSize: FontSize.xs, color: Colors.dangerDark, fontFamily: Fonts.regular, marginTop: Spacing.xs },
+  constraintBox: {
+    backgroundColor: Colors.infoSoft,
+    padding: Spacing.md,
+    borderRadius: Radius.button,
+    marginBottom: Spacing.lg,
+    gap: Spacing.sm,
+    borderWidth: 1,
+    borderColor: Colors.infoLine,
+  },
+  constraintLabel: {
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
+    color: Colors.infoDark,
+    fontStyle: 'italic',
+  },
+  forgotLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  forgotLinkText: {
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.medium,
+    color: Colors.brand700,
+  },
 });

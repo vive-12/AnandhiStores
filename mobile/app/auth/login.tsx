@@ -84,6 +84,7 @@ export default function LoginScreen() {
             onChangeText={v => { setPhone(v); setPhoneErr(''); }}
             returnKeyType="next"
             autoComplete="tel"
+            accessibilityLabel="Phone number, 10 digits"
           />
           {phoneErr ? <Text style={styles.errTxt}>{phoneErr}</Text> : null}
         </View>
@@ -91,7 +92,12 @@ export default function LoginScreen() {
         {attempts >= 3 && <AccountSupport />}
         {/* PIN */}
         <View style={styles.field}>
-          <Text style={styles.label}>4-digit PIN</Text>
+          <View style={styles.pinLabelRow}>
+            <Text style={styles.label}>4-digit PIN</Text>
+            <Text style={styles.pinProgressText}>
+              {pin.length > 0 ? Array(Math.min(pin.length, 4)).fill('•').join(' ') + (pin.length < 4 ? ' ' + Array(4 - pin.length).fill('◯').join(' ') : '') : '• • • •'}
+            </Text>
+          </View>
           <TextInput
             style={[styles.input, pinErr ? styles.inputErr : null]}
             testID="login-pin"
@@ -104,6 +110,7 @@ export default function LoginScreen() {
             onChangeText={v => { setPin(v); setPinErr(''); }}
             returnKeyType="done"
             onSubmitEditing={handleLogin}
+            accessibilityLabel="4-digit PIN"
           />
           {pinErr ? <Text style={styles.errTxt}>{pinErr}</Text> : null}
         </View>
@@ -191,4 +198,6 @@ const styles = StyleSheet.create({
   demoRow:    { minHeight: TouchTarget, justifyContent: 'center', paddingVertical: Spacing.sm, borderTopWidth: 1, borderTopColor: Colors.brandLine },
   demoRole:   { fontSize: FontSize.sm, fontFamily: Fonts.medium, color: Colors.brand700 },
   demoCredentials: { fontSize: FontSize.xs, fontFamily: Fonts.regular, color: Colors.ink, marginTop: Spacing.xxs },
+  pinLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.xs },
+  pinProgressText: { fontSize: FontSize.xs, fontFamily: Fonts.medium, color: Colors.brand700, letterSpacing: 2 },
 });

@@ -162,10 +162,31 @@ export default function AdminProfiles() {
 
   // Open PIN Dialog
   const handleOpenPinModal = (user: User, approve: boolean) => {
-    setPinModalUser(user);
-    setIsApproveMode(approve);
-    setPinInput('');
-    setNewPhone(user.phone);
+    if (!approve) {
+      // Show confirmation for PIN reset
+      Alert.alert(
+        'Reset PIN',
+        `Reset PIN for ${user.name}? Send them a new temporary PIN via SMS.`,
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Reset PIN',
+            style: 'destructive',
+            onPress: () => {
+              setPinModalUser(user);
+              setIsApproveMode(approve);
+              setPinInput('');
+              setNewPhone(user.phone);
+            },
+          },
+        ],
+      );
+    } else {
+      setPinModalUser(user);
+      setIsApproveMode(approve);
+      setPinInput('');
+      setNewPhone(user.phone);
+    }
   };
 
   // Confirm PIN Save / Approval
@@ -257,6 +278,9 @@ export default function AdminProfiles() {
             setActiveRole('customers');
           }}
           activeOpacity={0.8}
+          accessibilityRole="tab"
+          accessibilityLabel={`Customers tab, ${customers.length} customers`}
+          accessibilityState={{ selected: activeRole === 'customers' }}
         >
           <Ionicons
             name="people-outline"
@@ -280,6 +304,9 @@ export default function AdminProfiles() {
             setActiveRole('agents');
           }}
           activeOpacity={0.8}
+          accessibilityRole="tab"
+          accessibilityLabel="Delivery Agents tab"
+          accessibilityState={{ selected: activeRole === 'agents' }}
         >
           <Ionicons
             name="bicycle-outline"
@@ -336,7 +363,12 @@ export default function AdminProfiles() {
                   clearButtonMode="while-editing"
                 />
                 {searchQuery.length > 0 && Platform.OS !== 'ios' && (
-                  <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={8}>
+                  <TouchableOpacity
+                    onPress={() => setSearchQuery('')}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Clear search"
+                  >
                     <Ionicons name="close-circle" size={18} color={Colors.inkMuted} style={styles.clearSearch} />
                   </TouchableOpacity>
                 )}
@@ -346,6 +378,9 @@ export default function AdminProfiles() {
                 <TouchableOpacity
                   style={[styles.tabBtn, tab === 'pending' && styles.tabBtnActive]}
                   onPress={() => setTab('pending')}
+                  accessibilityRole="tab"
+                  accessibilityLabel={`Pending Approval, ${pendingCount} pending`}
+                  accessibilityState={{ selected: tab === 'pending' }}
                 >
                   <Text style={[styles.tabBtnText, tab === 'pending' && styles.tabBtnTextActive]}>
                     Pending Approval
@@ -360,6 +395,9 @@ export default function AdminProfiles() {
                 <TouchableOpacity
                   style={[styles.tabBtn, tab === 'approved' && styles.tabBtnActive]}
                   onPress={() => setTab('approved')}
+                  accessibilityRole="tab"
+                  accessibilityLabel={`Approved customers, ${approvedCount} approved`}
+                  accessibilityState={{ selected: tab === 'approved' }}
                 >
                   <Text style={[styles.tabBtnText, tab === 'approved' && styles.tabBtnTextActive]}>
                     Approved ({approvedCount})
@@ -369,6 +407,9 @@ export default function AdminProfiles() {
                 <TouchableOpacity
                   style={[styles.tabBtn, tab === 'all' && styles.tabBtnActive]}
                   onPress={() => setTab('all')}
+                  accessibilityRole="tab"
+                  accessibilityLabel={`All customers, ${customers.length} total`}
+                  accessibilityState={{ selected: tab === 'all' }}
                 >
                   <Text style={[styles.tabBtnText, tab === 'all' && styles.tabBtnTextActive]}>
                     All ({customers.length})
@@ -481,6 +522,8 @@ export default function AdminProfiles() {
                       style={styles.keyIconBtn}
                       onPress={() => handleOpenPinModal(cust, false)}
                       hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Reset PIN for ${cust.name}`}
                     >
                       <Ionicons name="key-outline" size={18} color={Colors.brand700} />
                     </TouchableOpacity>
@@ -500,6 +543,8 @@ export default function AdminProfiles() {
                     <TouchableOpacity
                       style={styles.callSmallBtn}
                       onPress={() => Linking.openURL(`tel:${cust.phone}`)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Call ${cust.name} at ${cust.phone}`}
                     >
                       <Text style={styles.callSmallBtnText}>Call</Text>
                     </TouchableOpacity>
@@ -514,6 +559,8 @@ export default function AdminProfiles() {
                         onPress={() =>
                           openMapChoice(cust.address?.lat, cust.address?.lng, cust.name)
                         }
+                        accessibilityRole="button"
+                        accessibilityLabel={`Open delivery address for ${cust.name} in maps`}
                       >
                         <Text style={styles.openMapBtnText}>
                           <Ionicons name="map-outline" size={12} color={Colors.infoDark} /> Open in Maps
@@ -611,6 +658,8 @@ export default function AdminProfiles() {
                     <TouchableOpacity
                       style={styles.viewOrdersBtn}
                       onPress={() => handleOpenCustomerOrders(cust)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`View ${stats.totalOrders} orders from ${cust.name}`}
                     >
                       <Text style={styles.viewOrdersBtnText}>
                         View Orders ({stats.totalOrders}) <Ionicons name="chevron-forward" size={13} color={Colors.ink} />
@@ -622,6 +671,8 @@ export default function AdminProfiles() {
                       <TouchableOpacity
                         style={styles.blockBtn}
                         onPress={() => handleToggleBlock(cust)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${isBlocked ? 'Unblock' : 'Block'} ${cust.name}`}
                       >
                         <Text style={styles.blockBtnText}>
                           {isBlocked ? 'Unblock' : 'Block'}
@@ -636,6 +687,8 @@ export default function AdminProfiles() {
                       <TouchableOpacity
                         style={styles.approveHeroBtn}
                         onPress={() => handleOpenPinModal(cust, true)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Approve ${cust.name} and set PIN`}
                       >
                         <Ionicons name="checkmark-circle" size={20} color={Colors.ink} />
                         <Text style={styles.approveHeroText}>
@@ -750,6 +803,8 @@ export default function AdminProfiles() {
               <TouchableOpacity
                 style={styles.modalCancelBtn}
                 onPress={() => setPinModalUser(null)}
+                accessibilityRole="button"
+                accessibilityLabel="Cancel PIN operation"
               >
                 <Text style={styles.modalCancelBtnText}>Cancel</Text>
               </TouchableOpacity>
@@ -758,6 +813,8 @@ export default function AdminProfiles() {
                 style={styles.modalSaveBtn}
                 onPress={handleSavePin}
                 disabled={actionLoading || pinInput.length !== 4}
+                accessibilityRole="button"
+                accessibilityLabel={`${isApproveMode ? 'Approve' : 'Reset PIN'} for ${pinModalUser?.name}`}
               >
                 <Text style={styles.modalSaveBtnText}>
                   {actionLoading ? 'Saving...' : isApproveMode ? 'Approve' : 'Reset PIN'}
@@ -941,9 +998,9 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.medium,
   },
   keyIconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    minWidth: TouchTarget,
+    minHeight: TouchTarget,
+    borderRadius: TouchTarget / 2,
     backgroundColor: Colors.bg,
     alignItems: 'center',
     justifyContent: 'center',
@@ -976,12 +1033,14 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xxs,
   },
   callSmallBtn: {
+    minHeight: TouchTarget,
     backgroundColor: Colors.brandSoft,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.chip,
     borderWidth: 1,
     borderColor: Colors.success,
+    justifyContent: 'center',
   },
   callSmallBtnText: {
     fontSize: FontSize.xs,
@@ -1009,10 +1068,12 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   openMapBtn: {
+    minHeight: 32,
     backgroundColor: Colors.infoSoft,
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xxs,
     borderRadius: Radius.xs,
+    justifyContent: 'center',
   },
   openMapBtnText: {
     fontSize: FontSize.xxs,
@@ -1068,6 +1129,7 @@ const styles = StyleSheet.create({
   },
   viewOrdersBtn: {
     flex: 1,
+    minHeight: TouchTarget,
     backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.line,
@@ -1082,6 +1144,7 @@ const styles = StyleSheet.create({
     color: Colors.ink,
   },
   blockBtn: {
+    minHeight: TouchTarget,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.button,
@@ -1230,6 +1293,7 @@ const styles = StyleSheet.create({
   },
   modalCancelBtn: {
     flex: 1,
+    minHeight: TouchTarget,
     paddingVertical: Spacing.md,
     borderRadius: Radius.button,
     backgroundColor: Colors.bg,
@@ -1243,6 +1307,7 @@ const styles = StyleSheet.create({
   },
   modalSaveBtn: {
     flex: 1.5,
+    minHeight: TouchTarget,
     paddingVertical: Spacing.md,
     borderRadius: Radius.button,
     backgroundColor: Colors.brand700,

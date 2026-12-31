@@ -125,84 +125,106 @@ export default function CansOutsideScreen() {
 
   // Select agent to perform collection
   const handleSelectAgent = async (agent: User) => {
-    try {
-      setAssigning(true);
+    // Show confirmation dialog
+    const confirmMessage = targetRecovery
+      ? `Reassign recovery run to ${agent.name}?`
+      : targetCustomer
+      ? `Assign ${agent.name} to collect ${cansNotYetAssigned(targetCustomer)} cans from ${targetCustomer.name}?`
+      : 'Assign this agent?';
 
-      if (targetRecovery) {
-        // Reassign existing recovery run
-        await assignAgent({
-          orderId: targetRecovery.id,
-          order: targetRecovery,
-          agent: { uid: agent.id, name: agent.name, phone: agent.phone },
-          agentFee: 0,
-          customerId: targetRecovery.customerId,
-          adminUid: adminUid || 'admin',
-          oldAgentUid: targetRecovery.agentId,
-        });
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        showToast(`Recovery run reassigned to ${agent.name}`, 'success');
-      } else if (targetCustomer) {
-        // Create a new recovery order
-        const cansCount = cansNotYetAssigned(targetCustomer);
-        if (cansCount <= 0) throw new Error('These cans are already on an active collection run.');
-        const recoveryId = await createOrder({
-          actor: {
-            uid: adminUid || 'admin',
-            role: 'admin',
-            name: adminName || 'Admin',
+    return new Promise<void>((resolve) => {
+      Alert.alert(
+        'Confirm Agent Assignment',
+        confirmMessage,
+        [
+          { text: 'Cancel', onPress: () => resolve(), style: 'cancel' },
+          {
+            text: 'Assign',
+            onPress: async () => {
+              try {
+                setAssigning(true);
+
+                if (targetRecovery) {
+                  // Reassign existing recovery run
+                  await assignAgent({
+                    orderId: targetRecovery.id,
+                    order: targetRecovery,
+                    agent: { uid: agent.id, name: agent.name, phone: agent.phone },
+                    agentFee: 0,
+                    customerId: targetRecovery.customerId,
+                    adminUid: adminUid || 'admin',
+                    oldAgentUid: targetRecovery.agentId,
+                  });
+                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                  showToast(`Recovery run reassigned to ${agent.name}`, 'success');
+                } else if (targetCustomer) {
+                  // Create a new recovery order
+                  const cansCount = cansNotYetAssigned(targetCustomer);
+                  if (cansCount <= 0) throw new Error('These cans are already on an active collection run.');
+                  const recoveryId = await createOrder({
+                    actor: {
+                      uid: adminUid || 'admin',
+                      role: 'admin',
+                      name: adminName || 'Admin',
+                    },
+                    items: [],
+                    addressSnapshot: {
+                      door: targetCustomer.address?.door || '',
+                      street: targetCustomer.address?.street || '',
+                      locality: targetCustomer.address?.locality || '',
+                      city: targetCustomer.address?.city || 'Chennai',
+                      landmark: targetCustomer.address?.landmark || '',
+                      lat: targetCustomer.address?.lat ?? null,
+                      lng: targetCustomer.address?.lng ?? null,
+                    },
+                    customerId: targetCustomer.id,
+                    customerName: targetCustomer.name,
+                    customerPhone: targetCustomer.phone,
+                    subtotal: 0,
+                    deliveryFee: 0,
+                    total: 0,
+                    slot: { type: 'asap', label: 'Can Collection' },
+                    notes: `Collect ${cansCount} empty 20L water cans`,
+                    source: 'admin_manual',
+                    adminUid: adminUid || 'admin',
+                    type: 'recovery',
+                    pendingCansToCollect: cansCount,
+                  });
+
+                  const recoveryOrder = await getOrder(recoveryId);
+                  if (!recoveryOrder) throw new Error('Recovery run was created but could not be loaded for assignment.');
+                  await assignAgent({
+                    orderId: recoveryId,
+                    order: recoveryOrder,
+                    agent: { uid: agent.id, name: agent.name, phone: agent.phone },
+                    agentFee: 0,
+                    customerId: targetCustomer.id,
+                    adminUid: adminUid || 'admin',
+                    oldAgentUid: null,
+                  });
+
+                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                  showToast(
+                    `Can recovery run created and assigned to ${agent.name}!`,
+                    'success',
+                  );
+                }
+
+                assignSheetRef.current?.close();
+                setTargetCustomer(null);
+                setTargetRecovery(null);
+              } catch (err: unknown) {
+                const msg = err instanceof Error ? err.message : 'Failed to assign agent';
+                showToast(msg, 'error');
+              } finally {
+                setAssigning(false);
+              }
+              resolve();
+            },
           },
-          items: [],
-          addressSnapshot: {
-            door: targetCustomer.address?.door || '',
-            street: targetCustomer.address?.street || '',
-            locality: targetCustomer.address?.locality || '',
-            city: targetCustomer.address?.city || 'Chennai',
-            landmark: targetCustomer.address?.landmark || '',
-            lat: targetCustomer.address?.lat ?? null,
-            lng: targetCustomer.address?.lng ?? null,
-          },
-          customerId: targetCustomer.id,
-          customerName: targetCustomer.name,
-          customerPhone: targetCustomer.phone,
-          subtotal: 0,
-          deliveryFee: 0,
-          total: 0,
-          slot: { type: 'asap', label: 'Can Collection' },
-          notes: `Collect ${cansCount} empty 20L water cans`,
-          source: 'admin_manual',
-          adminUid: adminUid || 'admin',
-          type: 'recovery',
-          pendingCansToCollect: cansCount,
-        });
-
-        const recoveryOrder = await getOrder(recoveryId);
-        if (!recoveryOrder) throw new Error('Recovery run was created but could not be loaded for assignment.');
-        await assignAgent({
-          orderId: recoveryId,
-          order: recoveryOrder,
-          agent: { uid: agent.id, name: agent.name, phone: agent.phone },
-          agentFee: 0,
-          customerId: targetCustomer.id,
-          adminUid: adminUid || 'admin',
-          oldAgentUid: null,
-        });
-
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        showToast(
-          `Can recovery run created and assigned to ${agent.name}!`,
-          'success',
-        );
-      }
-
-      assignSheetRef.current?.close();
-      setTargetCustomer(null);
-      setTargetRecovery(null);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to assign agent';
-      showToast(msg, 'error');
-    } finally {
-      setAssigning(false);
-    }
+        ]
+      );
+    });
   };
 
   const renderCustomerItem = ({ item }: { item: User }) => {
@@ -252,7 +274,7 @@ export default function CansOutsideScreen() {
           <View style={s.customerRunNotice}>
             <Ionicons name="bicycle" size={16} color={Colors.info} />
             <View style={{ flex: 1 }}>
-              <Text style={s.customerRunNoticeTitle} numberOfLines={2}>
+              <Text style={s.customerRunNoticeTitle} numberOfLines={1}>
                 Collection assigned to {activeRun.agentName || 'Agent'}
               </Text>
               <Text style={s.customerRunNoticeSub}>
@@ -267,6 +289,8 @@ export default function CansOutsideScreen() {
             style={s.callBtn}
             hitSlop={{ top: 4, bottom: 4 }}
             onPress={() => Linking.openURL(`tel:${item.phone}`)}
+            accessibilityRole="button"
+            accessibilityLabel={`Call ${item.name} at ${item.phone}`}
           >
             <Ionicons name="call-outline" size={14} color={Colors.brand700} />
             <Text style={s.callBtnTxt}>Call</Text>
@@ -277,6 +301,8 @@ export default function CansOutsideScreen() {
               style={s.mapBtn}
               hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => openMapChoice(item.address?.lat, item.address?.lng, item.name)}
+              accessibilityRole="button"
+              accessibilityLabel={`Open maps for ${item.name}`}
             >
               <Ionicons name="navigate-outline" size={14} color={Colors.brand700} />
               <Text style={s.mapBtnTxt}>Maps</Text>
@@ -288,6 +314,8 @@ export default function CansOutsideScreen() {
               style={s.reassignBtn}
               hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => handleOpenReassignRun(activeRun)}
+              accessibilityRole="button"
+              accessibilityLabel={`Reassign agent for ${item.name}, run ${activeRun.orderNo}`}
             >
               <Ionicons name="swap-horizontal" size={14} color={Colors.warningDark} />
               <Text style={s.reassignBtnTxt}>Reassign Agent</Text>
@@ -297,6 +325,8 @@ export default function CansOutsideScreen() {
               style={s.assignBtn}
               hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => handleOpenAssignCustomer(item)}
+              accessibilityRole="button"
+              accessibilityLabel={`Assign collection run for ${item.name}, ${cansNotYetAssigned(item)} cans`}
             >
               <Ionicons name="bicycle" size={14} color={Colors.white} />
               <Text style={s.assignBtnTxt}>Assign Collection Run</Text>
@@ -340,6 +370,8 @@ export default function CansOutsideScreen() {
           style={s.callBtn}
           hitSlop={{ top: 4, bottom: 4 }}
           onPress={() => Linking.openURL(`tel:${item.customerPhone}`)}
+          accessibilityRole="button"
+          accessibilityLabel={`Call customer ${item.customerName}`}
         >
           <Ionicons name="call-outline" size={14} color={Colors.brand700} />
           <Text style={s.callBtnTxt}>Call Customer</Text>
@@ -355,6 +387,8 @@ export default function CansOutsideScreen() {
               item.customerName,
             )
           }
+          accessibilityRole="button"
+          accessibilityLabel={`Open maps for recovery run ${item.orderNo}, ${item.customerName}`}
         >
           <Ionicons name="navigate-outline" size={14} color={Colors.brand700} />
           <Text style={s.mapBtnTxt}>Maps</Text>
@@ -364,6 +398,8 @@ export default function CansOutsideScreen() {
           style={s.reassignBtn}
           hitSlop={{ top: 4, bottom: 4 }}
           onPress={() => handleOpenReassignRun(item)}
+          accessibilityRole="button"
+          accessibilityLabel={`Reassign agent for recovery run ${item.orderNo}`}
         >
           <Ionicons name="swap-horizontal" size={14} color={Colors.warningDark} />
           <Text style={s.reassignBtnTxt}>Reassign Agent</Text>
@@ -420,6 +456,8 @@ export default function CansOutsideScreen() {
               style={s.callBtn}
               hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => Linking.openURL(`tel:${item.customerPhone}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`Call customer ${item.customerName} for completed recovery run ${item.orderNo}`}
             >
               <Ionicons name="call-outline" size={14} color={Colors.brand700} />
               <Text style={s.callBtnTxt}>Call Customer</Text>
@@ -452,9 +490,11 @@ export default function CansOutsideScreen() {
         <View style={s.heroLeft}>
           <Text style={s.heroLabel}>Total Empty Cans in Market</Text>
           <Text style={s.heroCount}>{totalCansOutside}</Text>
-          <Text style={s.heroSub}>
-            {customersHoldingCans.length} customer{customersHoldingCans.length !== 1 ? 's' : ''} holding cans • {activeRecoveries.length} active collection run{activeRecoveries.length !== 1 ? 's' : ''} • {completedRecoveries.length} recovered
-          </Text>
+          <View style={{ gap: Spacing.xs }}>
+            <Text style={s.heroSub}>{customersHoldingCans.length} customer{customersHoldingCans.length !== 1 ? 's' : ''} holding cans</Text>
+            <Text style={s.heroSub}>{activeRecoveries.length} active collection run{activeRecoveries.length !== 1 ? 's' : ''}</Text>
+            <Text style={s.heroSub}>{completedRecoveries.length} recovered</Text>
+          </View>
         </View>
         <Ionicons name="water" size={48} color={Colors.white} style={{ opacity: 0.85, marginLeft: Spacing.md }} />
       </View>
@@ -467,6 +507,9 @@ export default function CansOutsideScreen() {
             Haptics.selectionAsync();
             setActiveTab('active');
           }}
+          accessibilityRole="tab"
+          accessibilityLabel={`Active Recovery Runs, ${activeRecoveries.length} runs`}
+          accessibilitySelected={activeTab === 'active'}
         >
           <Text
             style={[s.tabTxt, activeTab === 'active' && s.tabTxtActive]}
@@ -482,6 +525,9 @@ export default function CansOutsideScreen() {
             Haptics.selectionAsync();
             setActiveTab('customers');
           }}
+          accessibilityRole="tab"
+          accessibilityLabel={`Customers with Cans, ${customersHoldingCans.length} customers`}
+          accessibilitySelected={activeTab === 'customers'}
         >
           <Text
             style={[s.tabTxt, activeTab === 'customers' && s.tabTxtActive]}
@@ -497,6 +543,9 @@ export default function CansOutsideScreen() {
             Haptics.selectionAsync();
             setActiveTab('history');
           }}
+          accessibilityRole="tab"
+          accessibilityLabel={`Collection History, ${completedRecoveries.length} completed`}
+          accessibilitySelected={activeTab === 'history'}
         >
           <Text
             style={[s.tabTxt, activeTab === 'history' && s.tabTxtActive]}
@@ -617,6 +666,8 @@ export default function CansOutsideScreen() {
                     onPress={() => handleSelectAgent(ag)}
                     disabled={assigning}
                     activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Assign ${ag.name}, phone ${ag.phone}`}
                   >
                     <View style={s.agentAvatar}>
                       <Text style={s.agentAvatarTxt}>

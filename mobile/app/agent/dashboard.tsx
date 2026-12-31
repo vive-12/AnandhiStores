@@ -497,6 +497,7 @@ export default function AgentDashboard() {
               style={[s.mapBtn, isRecovery && s.mapBtnRecovery]}
               onPress={() => handleOpenMap(item)}
               accessibilityRole="button"
+              accessibilityLabel={`Open maps for ${item.customerName} at ${item.addressSnapshot?.locality || 'order location'}`}
             >
               <Ionicons name="navigate-outline" size={18} color={isRecovery ? Colors.infoDark : Colors.brand700} />
               <Text style={[s.mapBtnTxt, isRecovery && { color: Colors.infoDark }]}>Maps</Text>
@@ -512,6 +513,7 @@ export default function AgentDashboard() {
               ]}
               onPress={() => router.push(`/agent/delivery/${item.id}`)}
               accessibilityRole="button"
+              accessibilityLabel={`${isDelivered ? 'View delivered' : isOut ? 'Continue' : isReady ? 'Start' : 'View'} ${isRecovery ? 'can pickup' : 'delivery'} order ${item.orderNo}`}
             >
               <Text
                 style={[
@@ -575,6 +577,7 @@ export default function AgentDashboard() {
               onPress={() => earningsSheetRef.current?.expand()}
               activeOpacity={0.8}
               accessibilityRole="button"
+              accessibilityLabel="View earnings and collections"
             >
               <Ionicons name="wallet-outline" size={18} color={Colors.warning} />
               <Text style={s.earningsHeaderTxt}>Earnings</Text>
@@ -583,9 +586,24 @@ export default function AgentDashboard() {
             {/* Logout Button */}
             <TouchableOpacity
               style={s.logoutBtn}
-              onPress={handleLogout}
+              onPress={() => {
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                Alert.alert(
+                  'Sign Out',
+                  'Are you sure you want to sign out from your delivery account?',
+                  [
+                    { text: 'Cancel', style: 'cancel' },
+                    {
+                      text: 'Sign Out',
+                      style: 'destructive',
+                      onPress: handleLogout,
+                    },
+                  ],
+                );
+              }}
               activeOpacity={0.8}
-              accessibilityLabel="Sign Out"
+              accessibilityRole="button"
+              accessibilityLabel="Sign out from delivery account"
             >
               <Ionicons name="log-out-outline" size={20} color={Colors.white} />
             </TouchableOpacity>
@@ -661,6 +679,9 @@ export default function AgentDashboard() {
               Haptics.selectionAsync();
               setActiveTab('assigned');
             }}
+            accessibilityRole="tab"
+            accessibilityLabel={`Assigned runs, ${assignedOrders.length} orders`}
+            accessibilityState={{ selected: activeTab === 'assigned' }}
           >
             <Text
               style={[
@@ -688,6 +709,9 @@ export default function AgentDashboard() {
               Haptics.selectionAsync();
               setActiveTab('out');
             }}
+            accessibilityRole="tab"
+            accessibilityLabel={`Out for delivery, ${outOrders.length} orders`}
+            accessibilityState={{ selected: activeTab === 'out' }}
           >
             <Text
               style={[
@@ -715,6 +739,9 @@ export default function AgentDashboard() {
               Haptics.selectionAsync();
               setActiveTab('completed');
             }}
+            accessibilityRole="tab"
+            accessibilityLabel={`Completed deliveries, ${completedOrders.length} orders`}
+            accessibilityState={{ selected: activeTab === 'completed' }}
           >
             <Text
               style={[
@@ -747,8 +774,9 @@ export default function AgentDashboard() {
                 setClickTime(new Date());
                 setRunTimeframe('today');
               }}
-              accessibilityRole="button"
-              accessibilityLabel={`Filter today runs, total ${effectiveTodayDeliveries}`}
+              accessibilityRole="tab"
+              accessibilityLabel={`Today's completed runs, ${effectiveTodayDeliveries} total`}
+              accessibilityState={{ selected: runTimeframe === 'today' }}
             >
               <Text style={[s.timeframeChipTxt, runTimeframe === 'today' && s.timeframeChipTxtActive]}>
                 Today ({effectiveTodayDeliveries})
@@ -762,8 +790,9 @@ export default function AgentDashboard() {
                 setClickTime(new Date());
                 setRunTimeframe('week');
               }}
-              accessibilityRole="button"
-              accessibilityLabel={`Filter weekly runs, total ${effectiveWeeklyDeliveries}`}
+              accessibilityRole="tab"
+              accessibilityLabel={`Weekly completed runs, ${effectiveWeeklyDeliveries} total`}
+              accessibilityState={{ selected: runTimeframe === 'week' || runTimeframe === '7days' }}
             >
               <Text style={[s.timeframeChipTxt, (runTimeframe === 'week' || runTimeframe === '7days') && s.timeframeChipTxtActive]}>
                 Weekly ({effectiveWeeklyDeliveries})
@@ -777,8 +806,9 @@ export default function AgentDashboard() {
                 setClickTime(new Date());
                 setRunTimeframe('month');
               }}
-              accessibilityRole="button"
-              accessibilityLabel={`Filter monthly runs, total ${effectiveMonthlyDeliveries}`}
+              accessibilityRole="tab"
+              accessibilityLabel={`Monthly completed runs, ${effectiveMonthlyDeliveries} total`}
+              accessibilityState={{ selected: runTimeframe === 'month' || runTimeframe === '30days' }}
             >
               <Text style={[s.timeframeChipTxt, (runTimeframe === 'month' || runTimeframe === '30days') && s.timeframeChipTxtActive]}>
                 Monthly ({effectiveMonthlyDeliveries})
@@ -796,6 +826,9 @@ export default function AgentDashboard() {
                 Haptics.selectionAsync();
                 setAssignedSubFilter('all');
               }}
+              accessibilityRole="button"
+              accessibilityLabel={`Filter all runs, ${assignedOrders.length} total`}
+              accessibilityState={{ disabled: false }}
             >
               <Text style={[s.subfilterTxt, assignedSubFilter === 'all' && s.subfilterTxtActive]}>
                 All Runs ({assignedOrders.length})
@@ -808,6 +841,9 @@ export default function AgentDashboard() {
                 Haptics.selectionAsync();
                 setAssignedSubFilter('retail');
               }}
+              accessibilityRole="button"
+              accessibilityLabel={`Filter delivery runs, ${assignedRetailOrders.length} orders`}
+              accessibilityState={{ disabled: false }}
             >
               <Text style={[s.subfilterTxt, assignedSubFilter === 'retail' && s.subfilterTxtActive]}>
                 Deliveries ({assignedRetailOrders.length})
@@ -824,6 +860,9 @@ export default function AgentDashboard() {
                 Haptics.selectionAsync();
                 setAssignedSubFilter('recovery');
               }}
+              accessibilityRole="button"
+              accessibilityLabel={`Filter can recovery runs, ${assignedRecoveryOrders.length} pickups`}
+              accessibilityState={{ disabled: false }}
             >
               <Ionicons
                 name="water"
@@ -979,8 +1018,9 @@ export default function AgentDashboard() {
                   setRunTimeframe('today');
                 }}
                 activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel={`Filter today runs from 12 AM, total ${effectiveTodayDeliveries}`}
+                accessibilityRole="tab"
+                accessibilityLabel={`Today's completed deliveries, ${effectiveTodayDeliveries} total`}
+                accessibilityState={{ selected: runTimeframe === 'today' }}
               >
                 <Text style={[s.perfLabel, runTimeframe === 'today' && s.perfLabelActive]}>Today</Text>
                 <Text style={[s.perfVal, runTimeframe === 'today' && s.perfValActive]}>{effectiveTodayDeliveries}</Text>
@@ -994,8 +1034,9 @@ export default function AgentDashboard() {
                   setRunTimeframe('week');
                 }}
                 activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel={`Filter weekly runs, total ${effectiveWeeklyDeliveries}`}
+                accessibilityRole="tab"
+                accessibilityLabel={`Weekly completed deliveries, ${effectiveWeeklyDeliveries} total`}
+                accessibilityState={{ selected: runTimeframe === 'week' || runTimeframe === '7days' }}
               >
                 <Text style={[s.perfLabel, (runTimeframe === 'week' || runTimeframe === '7days') && s.perfLabelActive]}>Weekly</Text>
                 <Text style={[s.perfVal, (runTimeframe === 'week' || runTimeframe === '7days') && s.perfValActive]}>{effectiveWeeklyDeliveries}</Text>
@@ -1009,8 +1050,9 @@ export default function AgentDashboard() {
                   setRunTimeframe('month');
                 }}
                 activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel={`Filter monthly runs, total ${effectiveMonthlyDeliveries}`}
+                accessibilityRole="tab"
+                accessibilityLabel={`Monthly completed deliveries, ${effectiveMonthlyDeliveries} total`}
+                accessibilityState={{ selected: runTimeframe === 'month' || runTimeframe === '30days' }}
               >
                 <Text style={[s.perfLabel, (runTimeframe === 'month' || runTimeframe === '30days') && s.perfLabelActive]}>Monthly</Text>
                 <Text style={[s.perfVal, (runTimeframe === 'month' || runTimeframe === '30days') && s.perfValActive]}>{effectiveMonthlyDeliveries}</Text>
@@ -1094,6 +1136,7 @@ export default function AgentDashboard() {
                 <TouchableOpacity
                   style={s.alertAcceptBtn}
                   accessibilityRole="button"
+                  accessibilityLabel={`Open new delivery run ${newAssignmentAlert.orderNo} for ${newAssignmentAlert.customerName}`}
                   onPress={() => {
                     const id = newAssignmentAlert.id;
                     setNewAssignmentAlert(null);
@@ -1106,6 +1149,7 @@ export default function AgentDashboard() {
                 <TouchableOpacity
                   style={s.alertDismissBtn}
                   accessibilityRole="button"
+                  accessibilityLabel="Dismiss new delivery assignment"
                   onPress={() => setNewAssignmentAlert(null)}
                 >
                   <Text style={s.alertDismissTxt}>Dismiss</Text>

@@ -58,12 +58,12 @@ export default function RegisterScreen() {
     if (!isValidPhone(p)) { setPhone(f => ({ ...f, error: 'Enter a valid 10-digit number' })); ok = false; }
     if (!isValidPin(pin.value)) { setPin(f => ({ ...f, error: 'PIN must be exactly 4 digits' })); ok = false; }
     if (pin.value !== pinConf.value) { setPinConf(f => ({ ...f, error: 'PINs do not match' })); ok = false; }
-    if (!door.value.trim()) { setDoor(f => ({ ...f, error: 'Door / flat number required' })); ok = false; }
+    // Door/flat is now optional - removed validation
     if (!street.value.trim()) { setStreet(f => ({ ...f, error: 'Street required' })); ok = false; }
     if (!locality.value.trim()) { setLocality(f => ({ ...f, error: 'Locality required' })); ok = false; }
 
     return ok;
-  }, [name, phone, pin, pinConf, door, street, locality]);
+  }, [name, phone, pin, pinConf, street, locality]);
 
   const handleRegister = useCallback(async () => {
     if (!validate() || submitting) return;
@@ -87,7 +87,12 @@ export default function RegisterScreen() {
       setSession(user);
       // RouteGuard will redirect pending customer to awaiting-approval
     } catch (e: any) {
-      showToast(e.message ?? 'Registration failed. Try again.', 'error');
+      // Check if error is due to phone duplication
+      if (e.message && e.message.includes('already')) {
+        showToast('This phone number is already registered. Please try another or sign in.', 'error');
+      } else {
+        showToast(e.message ?? 'Registration failed. Try again.', 'error');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -107,7 +112,7 @@ export default function RegisterScreen() {
         <InputField label="Confirm PIN" f={pinConf} setter={setPinConf} placeholder="• • • •" keyboardType="number-pad" secureTextEntry maxLength={4} />
 
         <Text style={styles.section}>Delivery address</Text>
-        <InputField label="Door / flat no." f={door} setter={setDoor} placeholder="e.g. 4B, Ground floor" />
+        <InputField label="Door / flat no. (Optional)" f={door} setter={setDoor} placeholder="e.g. 4B, Ground floor" />
         <InputField label="Street" f={street} setter={setStreet} placeholder="e.g. Anna Salai" />
         <InputField label="Locality" f={locality} setter={setLocality} placeholder="e.g. Adyar" />
         <InputField label="City" f={city} setter={setCity} placeholder="Chennai" />

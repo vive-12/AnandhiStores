@@ -12,6 +12,7 @@ import {
   Platform,
   RefreshControl,
   Modal,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -122,6 +123,7 @@ export default function AdminAlerts() {
   const [manualNotes, setManualNotes] = useState('');
   const [manualAgentId, setManualAgentId] = useState<string | null>(null);
   const [manualPlacing, setManualPlacing] = useState(false);
+  const [manualItemSearch, setManualItemSearch] = useState('');
 
   // BottomSheet Refs
   const assignSheetRef = useRef<RNBottomSheet>(null);
@@ -307,27 +309,40 @@ export default function AdminAlerts() {
   const handleMarkPacked = async (order: Order) => {
     if (order.status !== 'placed') return;
 
-    setActionLoading(true);
-    try {
-      await transitionOrder({
-        orderId: order.id,
-        order,
-        toStatus: 'packed',
-        actor: {
-          uid: uid || 'admin',
-          role: 'admin',
-          name: adminName || 'Admin',
-        },
-      });
+    Alert.alert(
+      'Mark Ready for Pickup',
+      `Mark order #${order.orderNo} as ready for pickup? The customer will be notified.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Mark Ready',
+          style: 'default',
+          onPress: async () => {
+            setActionLoading(true);
+            try {
+              await transitionOrder({
+                orderId: order.id,
+                order,
+                toStatus: 'packed',
+                actor: {
+                  uid: uid || 'admin',
+                  role: 'admin',
+                  name: adminName || 'Admin',
+                },
+              });
 
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      showToast(`Order #${order.orderNo} marked Ready for Pickup.`, 'success');
-    } catch (err: any) {
-      console.error('Mark packed error:', err);
-      showToast(err.message || 'Could not mark order packed.', 'error');
-    } finally {
-      setActionLoading(false);
-    }
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+              showToast(`Order #${order.orderNo} marked Ready for Pickup.`, 'success');
+            } catch (err: any) {
+              console.error('Mark packed error:', err);
+              showToast(err.message || 'Could not mark order packed.', 'error');
+            } finally {
+              setActionLoading(false);
+            }
+          },
+        },
+      ],
+    );
   };
 
   // Open Cancel Dialog
@@ -524,6 +539,8 @@ export default function AdminAlerts() {
       setManualWalkinName('');
       setManualWalkinPhone('');
       setManualWalkinLocality('');
+      setManualItemSearch('');
+      setManualCustomerSearch('');
     } catch (err: any) {
       console.error('Manual order error:', err);
       showToast(err.message || 'Could not create order.', 'error');
@@ -694,6 +711,9 @@ export default function AdminAlerts() {
               style={[styles.segChip, segment === seg && styles.segChipActive]}
               onPress={() => setSegment(seg)}
               activeOpacity={0.8}
+              accessibilityRole="tab"
+              accessibilityLabel={`Filter ${seg} orders`}
+              accessibilityState={{ selected: segment === seg }}
             >
               <Text style={[styles.segChipText, segment === seg && styles.segChipTextActive]}>
                 {seg.charAt(0).toUpperCase() + seg.slice(1)}
@@ -781,6 +801,8 @@ export default function AdminAlerts() {
                       <TouchableOpacity
                         style={styles.callBtn}
                         onPress={() => Linking.openURL(`tel:${order.customerPhone}`)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Call customer ${order.customerName}`}
                       >
                         <View style={styles.iconRow}>
                           <Ionicons name="call" size={14} color={Colors.brand700} />
@@ -812,6 +834,8 @@ export default function AdminAlerts() {
                           order.customerName,
                         )
                       }
+                      accessibilityRole="button"
+                      accessibilityLabel={`Open maps for delivery to ${order.customerName}`}
                     >
                       <Text style={styles.mapBtnText}>Maps ↗</Text>
                     </TouchableOpacity>
@@ -872,6 +896,8 @@ export default function AdminAlerts() {
                       <TouchableOpacity
                         style={styles.agentCallBtn}
                         onPress={() => Linking.openURL(`tel:${order.agentPhone}`)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Call delivery agent ${order.agentName}`}
                       >
                         <Ionicons name="call" size={18} color={Colors.brand700} />
                       </TouchableOpacity>
@@ -888,6 +914,8 @@ export default function AdminAlerts() {
                           isUnassigned ? styles.actionBtnAssignUrgent : styles.actionBtnSecondary,
                         ]}
                         onPress={() => handleOpenAssign(order)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${order.agentId ? 'Reassign' : 'Assign'} delivery agent for order ${order.orderNo}`}
                       >
                         <Text
                           style={
@@ -904,6 +932,8 @@ export default function AdminAlerts() {
                       <TouchableOpacity
                         style={[styles.actionBtn, styles.actionBtnPacked]}
                         onPress={() => handleMarkPacked(order)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Mark order ${order.orderNo} ready for pickup`}
                       >
                         <View style={styles.iconRow}>
                           <Ionicons name="cube-outline" size={15} color={Colors.accentDark} />
@@ -917,6 +947,8 @@ export default function AdminAlerts() {
                       <TouchableOpacity
                         style={[styles.actionBtn, styles.actionBtnCancel]}
                         onPress={() => handlePromptCancel(order)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Cancel order ${order.orderNo}`}
                       >
                         <View style={styles.iconRow}>
                           <Ionicons name="close-circle-outline" size={15} color={Colors.danger} />
@@ -929,6 +961,8 @@ export default function AdminAlerts() {
                     <TouchableOpacity
                       style={[styles.actionBtn, styles.actionBtnDetails]}
                       onPress={() => handleOpenDetail(order)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`View details for order ${order.orderNo}`}
                     >
                       <Text style={styles.actionBtnTextDetails}>Details ℹ️</Text>
                     </TouchableOpacity>
@@ -981,6 +1015,9 @@ export default function AdminAlerts() {
                   ]}
                   disabled={!isOnline}
                   onPress={() => setAssigningAgentId(ag.id)}
+                  accessibilityRole="radio"
+                  accessibilityLabel={`${ag.name}, ${ag.phone}${isOnline ? activeCount === 0 ? ', free' : `, ${activeCount} active` : ', offline'}`}
+                  accessibilityState={{ selected: isSelected, disabled: !isOnline }}
                 >
                   <View style={styles.agentSelectLeft}>
                     <View style={[styles.agentSelectAvatar, { backgroundColor: isOnline ? Colors.success : Colors.inkMuted }]} />
@@ -1160,6 +1197,8 @@ export default function AdminAlerts() {
                             detailSheetRef.current?.close();
                             router.navigate('/admin/cans');
                           }}
+                          accessibilityRole="button"
+                          accessibilityLabel="View can tracking for this order"
                         >
                           <View style={styles.iconRow}>
                             <Text style={styles.openCansSectionBtnTxt}>View in Can Tracking</Text>
@@ -1246,6 +1285,8 @@ export default function AdminAlerts() {
               <TouchableOpacity
                 style={styles.modalCancelBtn}
                 onPress={() => setCancelModalVisible(false)}
+                accessibilityRole="button"
+                accessibilityLabel="Dismiss cancellation dialog"
               >
                 <Text style={styles.modalCancelBtnText}>Dismiss</Text>
               </TouchableOpacity>
@@ -1254,6 +1295,8 @@ export default function AdminAlerts() {
                 style={styles.modalConfirmBtn}
                 onPress={handleConfirmCancel}
                 disabled={actionLoading}
+                accessibilityRole="button"
+                accessibilityLabel={`Confirm cancellation of order ${selectedOrder?.orderNo}`}
               >
                 <Text style={styles.modalConfirmBtnText}>
                   {actionLoading ? 'Cancelling...' : 'Confirm Cancel'}
@@ -1270,12 +1313,16 @@ export default function AdminAlerts() {
         animationType="slide"
         onRequestClose={() => setManualOrderVisible(false)}
       >
-        <View style={styles.manualModalContainer}>
+        <KeyboardAvoidingView style={styles.manualModalContainer} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScreenHeader
             title="Create Manual Order"
-            subtitle="Phone order / Walk-in order flow"
+            subtitle="Search customers • Add items • Create order"
             showBack
-            onBack={() => setManualOrderVisible(false)}
+            onBack={() => {
+              setManualOrderVisible(false);
+              setManualItemSearch('');
+              setManualCustomerSearch('');
+            }}
             right={
               <TouchableOpacity onPress={() => setManualOrderVisible(false)}>
                 <Text style={{ color: Colors.white, fontSize: FontSize.md }}>Close</Text>
@@ -1289,6 +1336,9 @@ export default function AdminAlerts() {
               <TouchableOpacity
                 style={[styles.modeTab, manualCustomerMode === 'existing' && styles.modeTabActive]}
                 onPress={() => setManualCustomerMode('existing')}
+                accessibilityRole="tab"
+                accessibilityLabel="Select existing customer mode"
+                accessibilityState={{ selected: manualCustomerMode === 'existing' }}
               >
                 <Text style={[styles.modeTabText, manualCustomerMode === 'existing' && styles.modeTabTextActive]}>
                   Existing Customer
@@ -1297,6 +1347,9 @@ export default function AdminAlerts() {
               <TouchableOpacity
                 style={[styles.modeTab, manualCustomerMode === 'walkin' && styles.modeTabActive]}
                 onPress={() => setManualCustomerMode('walkin')}
+                accessibilityRole="tab"
+                accessibilityLabel="Select walk-in customer mode"
+                accessibilityState={{ selected: manualCustomerMode === 'walkin' }}
               >
                 <Text style={[styles.modeTabText, manualCustomerMode === 'walkin' && styles.modeTabTextActive]}>
                   Walk-in / Phone
@@ -1332,6 +1385,9 @@ export default function AdminAlerts() {
                           manualSelectedCustomer?.id === cust.id && styles.custRowActive,
                         ]}
                         onPress={() => setManualSelectedCustomer(cust)}
+                        accessibilityRole="radio"
+                        accessibilityLabel={`Select customer ${cust.name}, ${cust.phone}`}
+                        accessibilityState={{ selected: manualSelectedCustomer?.id === cust.id }}
                       >
                         <Text style={styles.custRowName}>{cust.name}</Text>
                         <Text style={styles.custRowPhone}>+91 {cust.phone}</Text>
@@ -1378,29 +1434,40 @@ export default function AdminAlerts() {
                   value={manualWalkinLocality}
                   onChangeText={setManualWalkinLocality}
                 />
+                <Text style={{ fontSize: FontSize.xs, color: Colors.inkSoft, marginTop: Spacing.sm }}>
+                  💡 Walk-in customers can set their password on first login
+                </Text>
               </View>
             )}
 
-            {/* Item Picker */}
+            {/* Item Picker with Search */}
             <View style={styles.formCard}>
               <Text style={styles.formTitle}>Add Items to Order</Text>
+              <TextInput
+                style={[styles.input, { marginBottom: Spacing.md }]}
+                placeholder="Search items by name..."
+                placeholderTextColor={Colors.inkMuted}
+                value={manualItemSearch}
+                onChangeText={setManualItemSearch}
+              />
               {items
-                .filter(i => !i.isDeleted)
+                .filter(i => !i.isDeleted && (manualItemSearch === '' || i.name.toLowerCase().includes(manualItemSearch.toLowerCase())))
                 .map(item => {
                   const qty = manualCart[item.id] || 0;
+                  const isOutOfStock = !item.inStock;
                   return (
-                    <View key={item.id} style={styles.manualItemRow}>
+                    <View key={item.id} style={[styles.manualItemRow, isOutOfStock && { opacity: 0.6 }]}>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.manualItemName}>{item.name}</Text>
-                        <Text style={styles.manualItemUnit}>
-                          {item.unit} • ₹{item.price}
+                        <Text style={[styles.manualItemUnit, { color: isOutOfStock ? Colors.danger : Colors.inkSoft }]}>
+                          {item.unit} • ₹{item.price} • {isOutOfStock ? '⚠ Out of Stock' : '✓ In Stock'}
                         </Text>
                       </View>
                       <QtyStepper
                         qty={qty}
-                        onAdd={() => setManualCart(prev => ({ ...prev, [item.id]: 1 }))}
+                        onAdd={() => !isOutOfStock && setManualCart(prev => ({ ...prev, [item.id]: 1 }))}
                         onIncrement={() =>
-                          setManualCart(prev => ({ ...prev, [item.id]: (prev[item.id] || 0) + 1 }))
+                          !isOutOfStock && setManualCart(prev => ({ ...prev, [item.id]: (prev[item.id] || 0) + 1 }))
                         }
                         onDecrement={() =>
                           setManualCart(prev => ({
@@ -1408,6 +1475,7 @@ export default function AdminAlerts() {
                             [item.id]: Math.max(0, (prev[item.id] || 0) - 1),
                           }))
                         }
+                        disabled={isOutOfStock}
                       />
                     </View>
                   );
@@ -1458,10 +1526,10 @@ export default function AdminAlerts() {
               />
             </View>
           </ScrollView>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
-      
+
       {/* ─── Store Settings Modal (A-SETTINGS) ─────────────────────────── */}
       <Modal
         visible={settingsVisible}
@@ -1898,7 +1966,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.chip,
     borderWidth: 1,
     borderColor: Colors.brandLine,
-    minHeight: 32,
+    minHeight: TouchTarget,
     justifyContent: 'center',
   },
   callBtnText: {
@@ -2326,6 +2394,7 @@ const styles = StyleSheet.create({
   },
   modalCancelBtn: {
     flex: 1,
+    minHeight: TouchTarget,
     paddingVertical: Spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2339,6 +2408,7 @@ const styles = StyleSheet.create({
   },
   modalConfirmBtn: {
     flex: 1.5,
+    minHeight: TouchTarget,
     paddingVertical: Spacing.md,
     alignItems: 'center',
     justifyContent: 'center',

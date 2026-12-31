@@ -369,20 +369,24 @@ export default function InventoryScreen() {
       {/* Action Footer */}
       <View style={s.cardFooter}>
         <TouchableOpacity
-          style={s.footerBtn}
+          style={[s.footerBtn, { minHeight: TouchTarget }]}
           hitSlop={{ top: 4, bottom: 4 }}
           onPress={() => openEdit(item)}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={`Edit ${item.name}`}
         >
           <Ionicons name="create-outline" size={15} color={Colors.brand700} />
           <Text style={s.footerBtnTxt}>Edit Item</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[s.footerBtn, { borderColor: Colors.dangerLine, backgroundColor: Colors.dangerSoft }]}
+          style={[s.footerBtn, { borderColor: Colors.dangerLine, backgroundColor: Colors.dangerSoft, minHeight: TouchTarget }]}
           hitSlop={{ top: 4, bottom: 4 }}
           onPress={() => handleDelete(item)}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={`Delete ${item.name}`}
         >
           <Ionicons name="trash-outline" size={15} color={Colors.danger} />
           <Text style={[s.footerBtnTxt, { color: Colors.danger }]}>Remove</Text>
@@ -411,6 +415,9 @@ export default function InventoryScreen() {
             setActiveSection('products');
           }}
           activeOpacity={0.8}
+          accessibilityRole="tab"
+          accessibilityLabel={`Products tab, ${items.length} items`}
+          accessibilitySelected={activeSection === 'products'}
         >
           <Ionicons
             name="cube-outline"
@@ -434,6 +441,9 @@ export default function InventoryScreen() {
             setActiveSection('offers');
           }}
           activeOpacity={0.8}
+          accessibilityRole="tab"
+          accessibilityLabel="Offers and Banners tab"
+          accessibilitySelected={activeSection === 'offers'}
         >
           <Ionicons
             name="pricetag-outline"
@@ -466,6 +476,8 @@ export default function InventoryScreen() {
                 setStockFilter('all');
               }}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`Filter all items, ${summary.total} total`}
             >
               <Text style={s.summaryVal}>{summary.total}</Text>
               <Text style={s.summaryLabel}>Total Items</Text>
@@ -480,6 +492,8 @@ export default function InventoryScreen() {
                 setStockFilter('in_stock');
               }}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`Filter in stock items, ${summary.inStockCount} items`}
             >
               <Text style={[s.summaryVal, { color: Colors.successDark }]}>
                 {summary.inStockCount}
@@ -496,6 +510,8 @@ export default function InventoryScreen() {
                 setStockFilter('out_of_stock');
               }}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`Filter out of stock items, ${summary.outOfStockCount} items`}
             >
               <Text style={[s.summaryVal, { color: Colors.danger }]}>
                 {summary.outOfStockCount}
@@ -529,7 +545,13 @@ export default function InventoryScreen() {
               ) : null}
             </View>
 
-            <TouchableOpacity style={s.addBtn} onPress={openAdd} activeOpacity={0.8}>
+            <TouchableOpacity
+              style={s.addBtn}
+              onPress={openAdd}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Add new product item"
+            >
               <Ionicons name="add" size={18} color={Colors.white} />
               <Text style={s.addBtnTxt}>Add Item</Text>
             </TouchableOpacity>
@@ -546,6 +568,9 @@ export default function InventoryScreen() {
                 setStockFilter('all');
               }}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`Filter all items, ${summary.total} total items`}
+              accessibilityState={{ selected: stockFilter === 'all' }}
             >
               <Ionicons
                 name="grid-outline"
@@ -565,6 +590,9 @@ export default function InventoryScreen() {
                 setStockFilter('in_stock');
               }}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`Filter in stock items, ${summary.inStockCount} items`}
+              accessibilityState={{ selected: stockFilter === 'in_stock' }}
             >
               <Ionicons
                 name="checkmark-circle"
@@ -584,6 +612,9 @@ export default function InventoryScreen() {
                 setStockFilter('out_of_stock');
               }}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`Filter out of stock items, ${summary.outOfStockCount} items`}
+              accessibilityState={{ selected: stockFilter === 'out_of_stock' }}
             >
               <Ionicons
                 name="alert-circle"
@@ -633,6 +664,9 @@ export default function InventoryScreen() {
                       Haptics.selectionAsync();
                       setSelectedCategory(cat);
                     }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Filter by ${cat} category`}
+                    accessibilityState={{ selected: isSelected }}
                   >
                     <Text
                       style={[s.categoryChipTxt, isSelected && s.categoryChipTxtActive]}
@@ -718,7 +752,13 @@ export default function InventoryScreen() {
           <View style={s.modalContent}>
             {/* Top Modal Header with Quick Action Buttons */}
             <View style={s.modalHeader}>
-              <TouchableOpacity onPress={() => setModalVisible(false)} style={s.headerCancelBtn} hitSlop={{ top: 4, bottom: 4 }}>
+              <TouchableOpacity
+                onPress={() => setModalVisible(false)}
+                style={s.headerCancelBtn}
+                hitSlop={{ top: 4, bottom: 4 }}
+                accessibilityRole="button"
+                accessibilityLabel={editingItem ? 'Cancel editing' : 'Close modal'}
+              >
                 <Text style={s.headerCancelTxt}>{editingItem ? 'Cancel' : 'Close'}</Text>
               </TouchableOpacity>
               <Text style={s.modalTitle} numberOfLines={1}>
@@ -727,8 +767,10 @@ export default function InventoryScreen() {
               <TouchableOpacity
                 onPress={() => handleSave(false)}
                 disabled={saving}
-                style={s.headerSaveBtn}
+                style={[s.headerSaveBtn, { minHeight: TouchTarget }]}
                 activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel={saving ? 'Saving product changes' : editingItem ? 'Save product changes' : 'Save and close'}
               >
                 <Text style={s.headerSaveTxt} numberOfLines={1}>
                   {saving ? 'Saving...' : editingItem ? 'Save' : 'Save & Close'}
@@ -758,6 +800,8 @@ export default function InventoryScreen() {
                     onPress={handlePhotoAction}
                     activeOpacity={0.8}
                     disabled={pickingImage}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Select or take photo for ${name || 'product'}`}
                   >
                     {pickingImage ? (
                       <ActivityIndicator size="small" color={Colors.brand700} />
@@ -799,6 +843,8 @@ export default function InventoryScreen() {
                       style={s.photoActionLink}
                       hitSlop={{ top: 6, bottom: 6 }}
                       activeOpacity={0.7}
+                      accessibilityRole="button"
+                      accessibilityLabel={imageUrl ? 'Change product photo' : 'Take or upload product photo'}
                     >
                       <Ionicons name="images-outline" size={14} color={Colors.brand700} />
                       <Text style={s.photoActionLinkTxt}>
@@ -834,6 +880,9 @@ export default function InventoryScreen() {
                           style={[s.pickerPill, isSel && s.pickerPillActive]}
                           hitSlop={{ top: 4, bottom: 4 }}
                           onPress={() => setCategory(c)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Select ${c} category`}
+                          accessibilityState={{ selected: isSel }}
                         >
                           <Text
                             style={[s.pickerPillTxt, isSel && s.pickerPillTxtActive]}
@@ -898,8 +947,9 @@ export default function InventoryScreen() {
                     label="Cancel"
                     variant="ghost"
                     onPress={() => setModalVisible(false)}
-                    style={{ flex: 1 }}
+                    style={{ flex: 1, minHeight: TouchTarget }}
                     fullWidth={false}
+                    accessibilityLabel="Cancel editing"
                   />
                   <Button
                     label={saving ? 'Saving...' : 'Save Changes'}
@@ -907,25 +957,30 @@ export default function InventoryScreen() {
                     onPress={() => handleSave(false)}
                     loading={saving}
                     disabled={saving}
-                    style={{ flex: 2 }}
+                    style={{ flex: 2, minHeight: TouchTarget }}
                     fullWidth={false}
+                    accessibilityLabel="Save product changes"
                   />
                 </>
               ) : (
                 <>
                   <TouchableOpacity
-                    style={s.closeModalBtn}
+                    style={[s.closeModalBtn, { minHeight: TouchTarget }]}
                     onPress={() => setModalVisible(false)}
                     activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel="Close and discard"
                   >
                     <Text style={s.closeModalBtnTxt} numberOfLines={1}>Done</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    style={s.addNextBtn}
+                    style={[s.addNextBtn, { minHeight: TouchTarget }]}
                     onPress={() => handleSave(true)}
                     disabled={saving}
                     activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Save and add next product"
                   >
                     <Ionicons name="add-circle-outline" size={18} color={Colors.brand700} />
                     <Text style={s.addNextBtnTxt} numberOfLines={1}>
@@ -934,10 +989,12 @@ export default function InventoryScreen() {
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    style={s.saveCloseBtn}
+                    style={[s.saveCloseBtn, { minHeight: TouchTarget }]}
                     onPress={() => handleSave(false)}
                     disabled={saving}
                     activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Save and close"
                   >
                     <Text style={s.saveCloseBtnTxt} numberOfLines={1}>Save & Close</Text>
                   </TouchableOpacity>

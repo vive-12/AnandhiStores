@@ -76,7 +76,7 @@ export default function AccountScreen() {
     }, error => { setProfileError(error); setLoading(false); });
   }, [uid, profileRevision]);
 
-  // GPS Location detection using expo-location
+  // GPS Location detection using expo-location with timeout
   const handleDetectLocation = async () => {
     dirty.current = true;
     setLocating(true);
@@ -92,9 +92,17 @@ export default function AccountScreen() {
         return;
       }
 
-      const location = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.High,
-      });
+      // Set 20-second timeout for GPS detection
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Location detection timed out. Please try again.')), 20000)
+      );
+
+      const location = await Promise.race([
+        Location.getCurrentPositionAsync({
+          accuracy: Location.Accuracy.High,
+        }),
+        timeoutPromise,
+      ]) as any;
 
       const { latitude, longitude } = location.coords;
       setLat(latitude);
@@ -136,8 +144,8 @@ export default function AccountScreen() {
   const handleSave = async () => {
     if (saving || !uid) return;
 
-    if (!locality.trim() && !street.trim()) {
-      Alert.alert('Required Fields', 'Please enter your street name and locality.');
+    if (!locality.trim() || !street.trim()) {
+      Alert.alert('Required Fields', 'Please enter your street name and locality. Door/flat number is optional.');
       return;
     }
 
@@ -212,14 +220,18 @@ export default function AccountScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-        {profileError ? <ErrorState message={profileError.message} onRetry={() => setProfileRevision(n => n + 1)} /> : loading ? (
+        {profileError ? (
+          <View style={styles.errorContainer}>
+            <ErrorState message={profileError.message} onRetry={() => setProfileRevision(n => n + 1)} />
+          </View>
+        ) : loading ? (
           <View style={styles.loadingBox}>
             <ActivityIndicator size="large" color={Colors.brand700} />
             <Text style={styles.loadingText}>Loading profile...</Text>
           </View>
         ) : (
           <>
-            <TouchableOpacity style={styles.sectionToggle} onPress={() => toggleSection('profile')} accessibilityRole="button" accessibilityState={{ expanded: expandedSection === 'profile' }}>
+            <TouchableOpacity style={styles.sectionToggle} onPress={() => toggleSection('profile')} accessibilityRole="button" accessibilityState={{ expanded: expandedSection === 'profile' }} accessibilityLabel="Profile section: Name, phone and PIN">
               <View style={styles.sectionToggleText}><Text style={styles.sectionToggleTitle}>Profile</Text><Text style={styles.sectionToggleSub}>Name, phone and PIN</Text></View>
               <Ionicons name={expandedSection === 'profile' ? 'chevron-up' : 'chevron-down'} size={20} color={Colors.brand700} />
             </TouchableOpacity>
@@ -265,7 +277,7 @@ export default function AccountScreen() {
             </>
             )}
 
-            <TouchableOpacity style={styles.sectionToggle} onPress={() => toggleSection('address')} accessibilityRole="button" accessibilityState={{ expanded: expandedSection === 'address' }}>
+            <TouchableOpacity style={styles.sectionToggle} onPress={() => toggleSection('address')} accessibilityRole="button" accessibilityState={{ expanded: expandedSection === 'address' }} accessibilityLabel="Address section: Delivery location and GPS pin">
               <View style={styles.sectionToggleText}><Text style={styles.sectionToggleTitle}>Address</Text><Text style={styles.sectionToggleSub}>Delivery location and GPS pin</Text></View>
               <Ionicons name={expandedSection === 'address' ? 'chevron-up' : 'chevron-down'} size={20} color={Colors.brand700} />
             </TouchableOpacity>
@@ -305,16 +317,22 @@ export default function AccountScreen() {
                 </View>
               ) : null}
 
+              {/* GPS Explanation */}
+              <Text style={styles.gpsExplanation}>
+                GPS coordinates are used for precise delivery navigation to your doorstep.
+              </Text>
+
               {/* Form Fields */}
               <View style={styles.formGrid}>
                 <View style={styles.fieldGroup}>
-                  <Text style={styles.fieldLabel}>Door / Flat / Building No.</Text>
+                  <Text style={styles.fieldLabel}>Door / Flat / Building No. (Optional)</Text>
                   <TextInput
                     style={styles.input}
                     placeholder="e.g. Flat 3B, Sunshine Apts, #12"
                     placeholderTextColor={Colors.inkSoft}
                     value={door}
                     onChangeText={value => { dirty.current = true; setDoor(value); }}
+                    accessibilityLabel="Door or flat number, optional"
                   />
                 </View>
 
@@ -378,7 +396,7 @@ export default function AccountScreen() {
             </>
             )}
 
-            <TouchableOpacity style={styles.sectionToggle} onPress={() => toggleSection('support')} accessibilityRole="button" accessibilityState={{ expanded: expandedSection === 'support' }}>
+            <TouchableOpacity style={styles.sectionToggle} onPress={() => toggleSection('support')} accessibilityRole="button" accessibilityState={{ expanded: expandedSection === 'support' }} accessibilityLabel="Support section: WhatsApp or call the store">
               <View style={styles.sectionToggleText}><Text style={styles.sectionToggleTitle}>Support</Text><Text style={styles.sectionToggleSub}>WhatsApp or call the store</Text></View>
               <Ionicons name={expandedSection === 'support' ? 'chevron-up' : 'chevron-down'} size={20} color={Colors.brand700} />
             </TouchableOpacity>
@@ -648,5 +666,15 @@ const styles = StyleSheet.create({
   },
   logoutWrap: {
     marginTop: Spacing.sm,
+  },
+  errorContainer: {
+    paddingVertical: Spacing.lg,
+  },
+  gpsExplanation: {
+    fontSize: FontSize.xs,
+    fontFamily: Fonts.regular,
+    color: Colors.inkSoft,
+    marginBottom: Spacing.md,
+    fontStyle: 'italic',
   },
 });

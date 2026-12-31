@@ -10,6 +10,8 @@ import {
   Alert,
   ActivityIndicator,
   Switch,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -189,11 +191,15 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
         onBack={onBack}
       />
 
-      <ScrollView
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.scroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
       >
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
         {error ? <ErrorState message={error.message} onRetry={refresh} /> : loading ? (
           <View style={styles.loadingBox}>
             <ActivityIndicator size="large" color={Colors.brand700} />
@@ -207,7 +213,16 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                   <Text style={styles.cardTitle}>Instant delivery</Text>
                   <Text style={[styles.cardSubtitle, { marginBottom: 0 }]}>Turn off immediate orders when busy. Scheduled windows remain available.</Text>
                 </View>
-                <Switch trackColor={{ false: Colors.lineStrong, true: Colors.brand500 }} thumbColor={Colors.white} value={instantDeliveryEnabled} onValueChange={setInstantDeliveryEnabled} />
+                <Switch
+                  trackColor={{ false: Colors.lineStrong, true: Colors.brand500 }}
+                  thumbColor={Colors.white}
+                  value={instantDeliveryEnabled}
+                  onValueChange={setInstantDeliveryEnabled}
+                  accessibilityRole="switch"
+                  accessibilityLabel="Instant delivery"
+                  accessibilityState={{ checked: instantDeliveryEnabled }}
+                  accessibilityHint={instantDeliveryEnabled ? 'Enabled. Turn off to disable immediate orders.' : 'Disabled. Turn on to allow immediate orders.'}
+                />
               </View>
             </View>
             {/* ─── Store Operational Status (Override) ────────────────────── */}
@@ -225,6 +240,10 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                     isStoreOpenOverride === null && styles.overrideBtnActive,
                   ]}
                   onPress={() => setIsStoreOpenOverride(null)}
+                  accessibilityRole="radio"
+                  accessibilityLabel="Auto hours override"
+                  accessibilityState={{ selected: isStoreOpenOverride === null }}
+                  accessibilityHint="Follow store hours setting automatically"
                 >
                   <Ionicons
                     name="time-outline"
@@ -248,6 +267,10 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                     isStoreOpenOverride === true && styles.overrideBtnOpenActive,
                   ]}
                   onPress={() => setIsStoreOpenOverride(true)}
+                  accessibilityRole="radio"
+                  accessibilityLabel="Force store open"
+                  accessibilityState={{ selected: isStoreOpenOverride === true }}
+                  accessibilityHint="Allow instant orders regardless of hours"
                 >
                   <Ionicons name="radio-button-on" size={20} color={Colors.success} />
                   <Text
@@ -267,6 +290,10 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                     isStoreOpenOverride === false && styles.overrideBtnClosedActive,
                   ]}
                   onPress={() => setIsStoreOpenOverride(false)}
+                  accessibilityRole="radio"
+                  accessibilityLabel="Force store closed"
+                  accessibilityState={{ selected: isStoreOpenOverride === false }}
+                  accessibilityHint="Disable instant orders regardless of hours"
                 >
                   <Ionicons name="radio-button-on" size={20} color={Colors.danger} />
                   <Text
@@ -298,6 +325,8 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                     value={openTime}
                     onChangeText={setOpenTime}
                     maxLength={5}
+                    accessibilityLabel="Store opening time"
+                    accessibilityHint={`Current opening time: ${openTime}. Format: HH:mm (24-hour)`}
                   />
                 </View>
 
@@ -310,6 +339,8 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                     value={closeTime}
                     onChangeText={setCloseTime}
                     maxLength={5}
+                    accessibilityLabel="Store closing time"
+                    accessibilityHint={`Current closing time: ${closeTime}. Format: HH:mm (24-hour)`}
                   />
                 </View>
               </View>
@@ -332,6 +363,8 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                     keyboardType="numeric"
                     value={minOrderValue}
                     onChangeText={setMinOrderValue}
+                    accessibilityLabel="Minimum order value"
+                    accessibilityHint={`Current minimum: ₹${minOrderValue}. Checkout disabled below this amount.`}
                   />
                   <Text style={styles.fieldHint}>
                     Checkout is disabled if the item subtotal is below this amount.
@@ -347,6 +380,8 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                     keyboardType="numeric"
                     value={deliveryFee}
                     onChangeText={setDeliveryFee}
+                    accessibilityLabel="Standard delivery fee"
+                    accessibilityHint={`Current fee: ₹${deliveryFee} per delivery`}
                   />
                 </View>
 
@@ -359,6 +394,8 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                     keyboardType="numeric"
                     value={freeDeliveryAbove}
                     onChangeText={setFreeDeliveryAbove}
+                    accessibilityLabel="Free delivery threshold"
+                    accessibilityHint={`Current threshold: ₹${freeDeliveryAbove}. Orders above this get free delivery.`}
                   />
                   <Text style={styles.fieldHint}>
                     Subtotals above this qualify for free delivery with a progress bar.
@@ -383,6 +420,8 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                   keyboardType="numeric"
                   value={agentFeePerDelivery}
                   onChangeText={setAgentFeePerDelivery}
+                  accessibilityLabel="Agent delivery fee"
+                  accessibilityHint={`Current agent commission: ₹${agentFeePerDelivery} per delivery. Applies to future orders.`}
                 />
                 <Text style={styles.fieldHint}>
                   Applies to future order assignments (stored as a snapshot on the order).
@@ -407,6 +446,8 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                   maxLength={10}
                   value={supportPhone}
                   onChangeText={setSupportPhone}
+                  accessibilityLabel="Customer support phone"
+                  accessibilityHint={`Current support number: ${supportPhone || DEFAULT_SUPPORT_PHONE}. Enter 10-digit mobile number.`}
                 />
                 <Text style={styles.fieldHint}>
                   Updates the customer Home, Account and sign-in help buttons immediately.
@@ -471,11 +512,15 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
                   value={newSlotInput}
                   onChangeText={setNewSlotInput}
                   onSubmitEditing={handleAddSlot}
+                  accessibilityLabel="New delivery slot"
+                  accessibilityHint="Enter new delivery slot time window (e.g. Afternoon 1–3 PM)"
                 />
                 <TouchableOpacity
                   style={styles.addSlotBtn}
                   onPress={handleAddSlot}
                   disabled={!newSlotInput.trim()}
+                  accessibilityLabel="Add delivery slot"
+                  accessibilityHint={newSlotInput.trim() ? `Add ${newSlotInput} as new slot` : 'Enter slot name to add'}
                 >
                   <Ionicons name="add" size={18} color={Colors.white} />
                   <Text style={styles.addSlotBtnText}>Add</Text>
@@ -496,7 +541,8 @@ export default function AdminSettingsScreen({ onBack }: { onBack?: () => void } 
 
           </>
         )}
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -647,9 +693,10 @@ const styles = StyleSheet.create({
   },
   reorderBtn: {
     paddingHorizontal: Spacing.xs,
-    paddingVertical: Spacing.xxs,
-    minHeight: 22,
+    paddingVertical: Spacing.sm,
+    minHeight: TouchTarget - Spacing.lg,
     justifyContent: 'center',
+    alignItems: 'center',
   },
   reorderBtnDisabled: {
     opacity: 0.25,
@@ -663,8 +710,8 @@ const styles = StyleSheet.create({
     marginRight: Spacing.sm,
   },
   removeSlotBtn: {
-    width: 32,
-    height: 32,
+    minWidth: TouchTarget,
+    minHeight: TouchTarget,
     borderRadius: Radius.chip,
     backgroundColor: Colors.dangerSoft,
     alignItems: 'center',

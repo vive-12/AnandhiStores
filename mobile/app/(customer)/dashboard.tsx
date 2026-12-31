@@ -5,6 +5,7 @@ import { Colors, Fonts, FontSize, Radius, Spacing, TouchTarget } from '../../the
 import { useSession } from '../../hooks/useSession';
 import { useCustomerOrders } from '../../hooks/useOrders';
 import { useItems } from '../../hooks/useItems';
+import { useSubscriptions, getFrequencyLabel } from '../../hooks/useSubscriptions';
 import { getISTDateKey, formatDateKey } from '../../services/stats';
 import { Card, EmptyState, ErrorState, ScreenHeader, CardSkeleton } from '../../components/ui';
 import type { OrderItem } from '../../types';
@@ -48,6 +49,7 @@ function orderSpend(items: OrderItem[] = []) {
 export default function CustomerDashboardScreen() {
   const { uid } = useSession();
   const { orders, loading: ordersLoading, error: ordersError, refresh } = useCustomerOrders(uid);
+  const { subscriptions, loading: subsLoading } = useSubscriptions(uid);
   const { items, loading: itemsLoading } = useItems();
   const [range, setRange] = useState<Range>('week');
   const [refreshing, setRefreshing] = useState(false);
@@ -125,6 +127,7 @@ export default function CustomerDashboardScreen() {
 
   const maxBar = Math.max(1, ...report.bars.map(bar => bar.value));
   const maxCategory = Math.max(1, ...report.categoryRows.map(row => row.spend));
+  const chartHeight = Math.min(100, Math.max(60, Math.ceil(maxBar / 50) * 10));
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -144,10 +147,21 @@ export default function CustomerDashboardScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.brand700} />}
         >
           <View style={styles.rangeRow}>
-            {(['week', 'month', 'year'] as Range[]).map(value => (
-              <TouchableOpacity key={value} onPress={() => setRange(value)} style={[styles.rangeChip, range === value && styles.rangeChipActive]}>
-                <Text style={[styles.rangeText, range === value && styles.rangeTextActive]}>{value === 'week' ? '7 days' : value === 'month' ? 'This month' : 'This year'}</Text>
-              </TouchableOpacity>
+            {(['week', 'month', 'year'] as Range[]).map(value => {
+              const label = value === 'week' ? '7 days' : value === 'month' ? 'This month' : 'This year';
+              return (
+                <TouchableOpacity
+                  key={value}
+                  onPress={() => setRange(value)}
+                  style={[styles.rangeChip, range === value && styles.rangeChipActive]}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: range === value }}
+                  accessibilityLabel={`View spending for ${label}${range === value ? ', currently selected' : ''}`}
+                >
+                  <Text style={[styles.rangeText, range === value && styles.rangeTextActive]}>{label}</Text>
+                </TouchableOpacity>
+              );
+            })
             ))}
           </View>
 
@@ -199,6 +213,22 @@ export default function CustomerDashboardScreen() {
                   </View>
                 ))}
               </Card>
+
+              {!subsLoading && subscriptions.length > 0 && (
+                <Card style={styles.card}>
+                  <View style={styles.sectionHeader}><View style={styles.sectionHeaderText}><Text style={styles.sectionTitle}>Your subscriptions</Text><Text style={styles.sectionHint}>Active daily & weekly deliveries</Text></View><Ionicons name="repeat-outline" size={21} color={Colors.brand700} /></View>
+                  {subscriptions.filter(s => s.status === 'active').map(sub => (
+                    <View key={sub.id} style={styles.subscriptionRow}>
+                      <View style={styles.subscriptionInfo}>
+                        <Text style={styles.rowName} numberOfLines={1}>{sub.items.map(i => i.itemName).join(', ')}</Text>
+                        <Text style={styles.sectionHint}>{getFrequencyLabel(sub.frequency)} • ₹{sub.totalPrice}/delivery</Text>
+                      </View>
+                      <Text style={styles.rowAmount}>₹{(sub.totalPrice * 30).toLocaleString('en-IN')}/m</Text>
+                    </View>
+                  ))}
+                </Card>
+              )}
+
               <Text style={styles.disclaimer}>Based on your latest 50 orders. Recovery collections are not counted as grocery spending.</Text>
             </>
           )}
@@ -244,4 +274,6 @@ const styles = StyleSheet.create({
   productInfo: { flex: 1, minWidth: 0 },
   muted: { color: Colors.inkSoft, fontSize: FontSize.sm, fontFamily: Fonts.regular },
   disclaimer: { textAlign: 'center', color: Colors.inkSoft, fontSize: FontSize.xxs, lineHeight: 16, fontFamily: Fonts.regular, paddingHorizontal: Spacing.md },
+  subscriptionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: Colors.line },
+  subscriptionInfo: { flex: 1 },
 });

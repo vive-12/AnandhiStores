@@ -15,6 +15,7 @@ import { Colors, Spacing, Radius, FontSize, Fonts, Shadow, TouchTarget } from '.
 import { useSession } from '../../hooks/useSession';
 import { useCustomerOrders } from '../../hooks/useOrders';
 import { useCart } from '../../hooks/useCart';
+import { useOrderRatings } from '../../hooks/useRatings';
 import { RecoveryList } from '../../components/ui/RecoveryList';
 import { useAuthUser } from '../../hooks/useAuthUser';
 import { useItems } from '../../hooks/useItems';
@@ -40,9 +41,12 @@ export default function OrderHistoryScreen() {
   const { addItem } = useCart();
   const { items } = useItems();
   const { user } = useAuthUser();
+  const { submitRating } = useOrderRatings();
   const [view, setView] = useState<'purchases' | 'recovery'>('purchases');
   const purchases = orders.filter(o => o.type !== 'recovery');
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [ratingOrderId, setRatingOrderId] = useState<string | null>(null);
+  const [ratingValue, setRatingValue] = useState(5);
 
   const onRefresh = useCallback(() => refresh(), [refresh]);
 
@@ -71,13 +75,22 @@ export default function OrderHistoryScreen() {
     }
 
     let addedCount = 0;
+    const unavailableItems: string[] = [];
     for (const item of order.items) {
-      if (!items.some(i => i.id === item.itemId && i.inStock && !i.isDeleted)) continue;
+      const available = items.find(i => i.id === item.itemId && i.inStock && !i.isDeleted);
+      if (!available) {
+        unavailableItems.push(item.name);
+        continue;
+      }
       for (let n = 0; n < item.qty; n++) addItem(item.itemId);
       addedCount += item.qty;
     }
 
-    showToast(`Added ${addedCount} items from order ${order.orderNo} to cart.`, 'success');
+    if (unavailableItems.length > 0) {
+      showToast(`Added ${addedCount} items. Unavailable: ${unavailableItems.slice(0, 2).join(', ')}${unavailableItems.length > 2 ? ` +${unavailableItems.length - 2} more` : ''}`, 'info');
+    } else {
+      showToast(`Added ${addedCount} items from order ${order.orderNo} to cart.`, 'success');
+    }
 
     // Navigate to Home to review cart
     router.push('/(customer)');
@@ -95,7 +108,7 @@ export default function OrderHistoryScreen() {
 
     Alert.alert(
       'Cancel Order',
-      `Are you sure you want to cancel order ${order.orderNo}?`,
+      `Are you sure you want to cancel order ${order.orderNo}? This action cannot be undone.`,
       [
         { text: 'Keep Order', style: 'cancel' },
         {
@@ -151,7 +164,26 @@ export default function OrderHistoryScreen() {
           />
         }
       >
-        <View style={styles.segmentRow}><Button label="Purchases" variant={view === 'purchases' ? 'primary' : 'secondary'} style={styles.segmentBtn} onPress={() => setView('purchases')} /><Button label="Empty cans" variant={view === 'recovery' ? 'primary' : 'secondary'} style={styles.segmentBtn} onPress={() => setView('recovery')} /></View>
+        <View style={styles.segmentRow}>
+          <Button
+            label="Purchases"
+            variant={view === 'purchases' ? 'primary' : 'secondary'}
+            style={styles.segmentBtn}
+            onPress={() => setView('purchases')}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: view === 'purchases' }}
+            accessibilityLabel="Purchases tab, shows order history"
+          />
+          <Button
+            label="Empty cans"
+            variant={view === 'recovery' ? 'primary' : 'secondary'}
+            style={styles.segmentBtn}
+            onPress={() => setView('recovery')}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: view === 'recovery' }}
+            accessibilityLabel="Empty cans tab, shows can collection status"
+          />
+        </View>
         {view === 'recovery' && <RecoveryList orders={orders} balance={user?.pendingCans} />}
         {error && <ErrorState message="Could not load order history." onRetry={refresh} />}
         {/* Loading Skeletons */}
@@ -173,7 +205,9 @@ export default function OrderHistoryScreen() {
           />
         )}
 
-        <Button label="Load older completed history" variant="ghost" style={styles.loadMoreBtn} onPress={loadMore} />
+        {historyLimit < orders.length && (
+          <Button label="Load older completed history" variant="ghost" style={styles.loadMoreBtn} onPress={loadMore} />
+        )}
         {/* Orders List */}
         {!loading && view === 'purchases' && purchases.length > 0 && (
           <View style={styles.ordersList}>
@@ -254,6 +288,50 @@ export default function OrderHistoryScreen() {
                     </View>
                   )}
 
+                  {/* Rating Section for Delivered Orders */}
+                  {isDelivered && !order.rated && (
+                    <View style={styles.ratingPrompt}>
+                      <Text style={styles.ratingLabel}>How was your delivery? 😊</Text>
+                      <View style={styles.starContainer}>
+                        {[1, 2, 3, 4, 5].map(star => (
+                          <TouchableOpacity
+                            key={star}
+                            onPress={() => setRatingValue(star)}
+                            style={styles.starBtn}
+                          >
+                            <Ionicons
+                              name={star <= ratingValue ? 'star' : 'star-outline'}
+                              size={28}
+                              color={star <= ratingValue ? '#fbbf24' : Colors.line}
+                            />
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                      <TouchableOpacity
+                        style={styles.submitRatingBtn}
+                        onPress={async () => {
+                          try {
+                            await submitRating(order.id, uid, name, ratingValue);
+                            showToast('Thank you for rating! 🌟', 'success');
+                            setRatingOrderId(null);
+                          } catch (err) {
+                            showToast('Failed to submit rating', 'error');
+                          }
+                        }}
+                      >
+                        <Text style={styles.submitRatingText}>Submit Rating</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+
+                  {/* Show Existing Rating */}
+                  {isDelivered && order.rated && (
+                    <View style={styles.ratingDone}>
+                      <Ionicons name="star" size={20} color="#fbbf24" />
+                      <Text style={styles.ratingDoneText}>Thank you for rating!</Text>
+                    </View>
+                  )}
+
                   {/* Card Actions */}
                   <View style={styles.actionsRow}>
                     {/* Live Tracker Button */}
@@ -282,6 +360,8 @@ export default function OrderHistoryScreen() {
                         style={[styles.actionBtn, styles.cancelBtn]}
                         disabled={isThisCancelling}
                         onPress={() => handleCancelOrder(order)}
+                        accessibilityLabel={`Cancel order ${order.orderNo}`}
+                        accessibilityRole="button"
                       >
                         <Text style={styles.cancelBtnText} numberOfLines={1}>
                           {isThisCancelling ? 'Cancelling...' : 'Cancel'}
@@ -498,5 +578,57 @@ const styles = StyleSheet.create({
     fontSize: FontSize.sm,
     fontFamily: Fonts.bold,
     color: Colors.dangerDark,
+  },
+
+  // Rating Section
+  ratingPrompt: {
+    backgroundColor: Colors.brandSoft,
+    borderRadius: Radius.md,
+    padding: Spacing.md,
+    marginTop: Spacing.sm,
+    gap: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.brandLine,
+  },
+  ratingLabel: {
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
+    color: Colors.ink,
+    textAlign: 'center',
+  },
+  starContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+  },
+  starBtn: {
+    padding: Spacing.xs,
+  },
+  submitRatingBtn: {
+    backgroundColor: Colors.brand700,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radius.button,
+    alignItems: 'center',
+  },
+  submitRatingText: {
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
+    color: Colors.white,
+  },
+  ratingDone: {
+    flexDirection: 'row',
+    backgroundColor: Colors.successSoft,
+    borderRadius: Radius.md,
+    padding: Spacing.md,
+    marginTop: Spacing.sm,
+    alignItems: 'center',
+    gap: Spacing.sm,
+    borderWidth: 1,
+    borderColor: Colors.successLine,
+  },
+  ratingDoneText: {
+    fontSize: FontSize.sm,
+    fontFamily: Fonts.medium,
+    color: Colors.success,
   },
 });

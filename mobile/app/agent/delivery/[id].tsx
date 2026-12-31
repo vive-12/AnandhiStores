@@ -11,6 +11,7 @@ import {
   Platform,
   Modal,
   Image,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -256,24 +257,39 @@ export default function ActiveDeliveryScreen() {
       return;
     }
 
-    try {
-      setUpdating(true);
-      await transitionOrder({
-        orderId: order.id,
-        order,
-        toStatus: 'out_for_delivery',
-        actor,
-        checkedItems,
-      });
+    // Confirmation before marking picked up
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    Alert.alert(
+      'Confirm Pickup',
+      `Start delivery for order #${order.orderNo}?\n\nCustomer: ${order.customerName}\nLocation: ${order.addressSnapshot?.locality || 'Chennai'}\n\nYou'll start the delivery route after confirmation.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Start Delivery',
+          style: 'default',
+          onPress: async () => {
+            try {
+              setUpdating(true);
+              await transitionOrder({
+                orderId: order.id,
+                order,
+                toStatus: 'out_for_delivery',
+                actor,
+                checkedItems,
+              });
 
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      showToast('Order picked up! Now Out for Delivery.', 'success');
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to update order';
-      showToast(msg, 'error');
-    } finally {
-      setUpdating(false);
-    }
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+              showToast('Order picked up! Now Out for Delivery.', 'success');
+            } catch (err: unknown) {
+              const msg = err instanceof Error ? err.message : 'Failed to update order';
+              showToast(msg, 'error');
+            } finally {
+              setUpdating(false);
+            }
+          },
+        },
+      ],
+    );
   };
 
   // Action: Prompt Swipe confirmation
@@ -491,12 +507,24 @@ export default function ActiveDeliveryScreen() {
 
           {/* Action Buttons: Call & Maps */}
           <View style={s.actionRow}>
-            <TouchableOpacity style={s.callBtn} onPress={handleCall} activeOpacity={0.8} accessibilityRole="button">
+            <TouchableOpacity
+              style={s.callBtn}
+              onPress={handleCall}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={`Call customer ${order.customerName}`}
+            >
               <Ionicons name="call" size={20} color={Colors.white} />
               <Text style={s.callBtnTxt} numberOfLines={1}>Call Customer</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={s.mapBtn} onPress={handleOpenMaps} activeOpacity={0.8} accessibilityRole="button">
+            <TouchableOpacity
+              style={s.mapBtn}
+              onPress={handleOpenMaps}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={`Open maps to ${order.customerName}'s location`}
+            >
               <Ionicons name="navigate" size={20} color={Colors.brand700} />
               <Text style={s.mapBtnTxt} numberOfLines={1}>
                 {Platform.OS === 'ios' ? 'Apple Maps' : 'Google Maps'}
@@ -730,7 +758,7 @@ export default function ActiveDeliveryScreen() {
                 }}
                 activeOpacity={0.85}
                 accessibilityRole="button"
-                accessibilityLabel="Show QR code for customer to scan and pay"
+                accessibilityLabel={`Show store UPI QR code for ₹${order.total} payment from ${order.customerName}`}
               >
                 <View style={s.qrTriggerLeft}>
                   <View style={s.qrIconCircle}>
@@ -816,7 +844,8 @@ export default function ActiveDeliveryScreen() {
                 onPress={() => setShowQRModal(false)}
                 style={s.sheetCloseBtn}
                 accessibilityRole="button"
-                accessibilityLabel="Close QR sheet"
+                accessibilityLabel="Close QR code display"
+                hitSlop={8}
               >
                 <Ionicons name="close" size={24} color={Colors.ink} />
               </TouchableOpacity>
@@ -862,6 +891,7 @@ export default function ActiveDeliveryScreen() {
               <TouchableOpacity
                 style={s.modalCancelBtn}
                 accessibilityRole="button"
+                accessibilityLabel="Cancel QR payment and collect cash instead"
                 onPress={() => setShowQRModal(false)}
               >
                 <Text style={s.modalCancelTxt}>Cancel (Customer will pay cash)</Text>
@@ -903,6 +933,9 @@ export default function ActiveDeliveryScreen() {
                 ]}
                 onPress={() => setDeliveryPaymentMethod('cash')}
                 activeOpacity={0.8}
+                accessibilityRole="radio"
+                accessibilityLabel="Collect cash payment"
+                accessibilityState={{ selected: deliveryPaymentMethod === 'cash' }}
               >
                 <Ionicons
                   name="cash-outline"
@@ -927,6 +960,9 @@ export default function ActiveDeliveryScreen() {
                 disabled={!paymentQR?.imageUrl || !paymentQR.upiId}
                 onPress={() => setDeliveryPaymentMethod('upi_qr')}
                 activeOpacity={0.8}
+                accessibilityRole="radio"
+                accessibilityLabel="Collect UPI QR payment"
+                accessibilityState={{ selected: deliveryPaymentMethod === 'upi_qr', disabled: !paymentQR?.imageUrl || !paymentQR.upiId }}
               >
                 <Ionicons
                   name="qr-code-outline"
@@ -977,7 +1013,21 @@ export default function ActiveDeliveryScreen() {
                     ? 'Confirm UPI QR Payment'
                     : 'Confirm Cash Collected'
                 }
-                onPress={() => handleConfirmDelivered(deliveryPaymentMethod)}
+                onPress={() => {
+                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                  Alert.alert(
+                    `Confirm ${deliveryPaymentMethod === 'upi_qr' ? 'UPI QR' : 'Cash'} Payment`,
+                    `Mark order #${order.orderNo} as delivered?\n\nCollected: ₹${order.total}\nCustomer: ${order.customerName}\nPayment: ${deliveryPaymentMethod === 'upi_qr' ? 'UPI QR' : 'Cash'}`,
+                    [
+                      { text: 'Cancel', style: 'cancel' },
+                      {
+                        text: 'Confirm Delivery',
+                        style: 'default',
+                        onPress: () => handleConfirmDelivered(deliveryPaymentMethod),
+                      },
+                    ],
+                  );
+                }}
                 loading={updating}
                 variant="primary"
               />
@@ -985,6 +1035,7 @@ export default function ActiveDeliveryScreen() {
               <TouchableOpacity
                 style={s.modalCancelBtn}
                 accessibilityRole="button"
+                accessibilityLabel="Cancel delivery confirmation"
                 onPress={() => setShowConfirmModal(false)}
               >
                 <Text style={s.modalCancelTxt}>Cancel</Text>

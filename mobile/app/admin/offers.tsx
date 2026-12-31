@@ -309,11 +309,11 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
   const handleDelete = (b: AppBanner) => {
     Alert.alert(
       'Delete Banner',
-      `Are you sure you want to delete banner "${b.title}"?`,
+      `Delete banner "${b.title}"? This cannot be undone.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Delete',
+          text: 'Permanently Delete',
           style: 'destructive',
           onPress: async () => {
             try {
@@ -451,6 +451,10 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
             onValueChange={() => handleToggle(item)}
             trackColor={{ false: Colors.line, true: Colors.brand500 }}
             thumbColor={Colors.white}
+            accessibilityRole="switch"
+            accessibilityLabel={`Banner visibility for ${item.title}`}
+            accessibilityState={{ checked: item.isActive }}
+            accessibilityHint={item.isActive ? 'Currently active on home carousel' : 'Currently hidden from home carousel'}
           />
         </View>
 
@@ -460,6 +464,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
             hitSlop={{ top: 4, bottom: 4 }}
             onPress={() => openEdit(item)}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={`Edit banner ${item.title}`}
           >
             <Ionicons name="create-outline" size={15} color={Colors.brand700} />
             <Text style={s.footerBtnTxt}>Edit</Text>
@@ -470,6 +476,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
             hitSlop={{ top: 4, bottom: 4 }}
             onPress={() => handleDelete(item)}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={`Delete banner ${item.title}`}
           >
             <Ionicons name="trash-outline" size={15} color={Colors.danger} />
             <Text style={[s.footerBtnTxt, { color: Colors.danger }]}>Delete</Text>
@@ -503,6 +511,9 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
           style={[s.addBtn, banners.length >= MAX_BANNERS && s.addBtnDisabled]}
           onPress={openAdd}
           activeOpacity={banners.length >= MAX_BANNERS ? 1 : 0.8}
+          accessibilityRole="button"
+          accessibilityLabel={`Create new banner, ${banners.length} of ${MAX_BANNERS} used`}
+          disabled={banners.length >= MAX_BANNERS}
         >
           <Ionicons name="add" size={18} color={Colors.white} />
           <Text style={s.addBtnTxt}>New Banner</Text>
@@ -691,6 +702,9 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                           onPress={handlePhotoAction}
                           disabled={pickingImage}
                           activeOpacity={0.8}
+                          accessibilityRole="button"
+                          accessibilityLabel="Upload product photo for banner"
+                          accessibilityHint={imageUrl ? 'Change current photo' : 'Add photo to banner'}
                         >
                           {imageUrl ? (
                             <Image
@@ -723,6 +737,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                             onPress={handlePhotoAction}
                             disabled={pickingImage}
                             activeOpacity={0.8}
+                            accessibilityRole="button"
+                            accessibilityLabel={imageUrl ? "Change product picture for banner" : "Upload custom picture for banner"}
                           >
                             <Ionicons
                               name={imageUrl ? 'image-outline' : 'cloud-upload-outline'}
@@ -755,6 +771,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                             setPickerModalVisible(true);
                           }}
                           activeOpacity={0.7}
+                          accessibilityRole="button"
+                          accessibilityLabel="Browse inventory to link product"
                         >
                           <Ionicons name="search" size={13} color={Colors.brand700} />
                           <Text style={s.browseCatalogBtnTxt}>Browse Inventory</Text>
@@ -787,6 +805,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                               }}
                               hitSlop={10}
                               style={s.unlinkActionBtn}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Remove linked product ${linkedItemName}`}
                             >
                               <Ionicons name="close-circle" size={20} color={Colors.danger} />
                               <Text style={s.unlinkActionTxt}>Remove</Text>
@@ -831,6 +851,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                               }}
                               hitSlop={10}
                               style={s.clearInputBtn}
+                              accessibilityRole="button"
+                              accessibilityLabel="Clear product search"
                             >
                               <Ionicons name="close-circle" size={20} color={Colors.danger} />
                             </TouchableOpacity>
@@ -854,6 +876,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                                 Haptics.selectionAsync();
                               }}
                               activeOpacity={0.7}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Link product ${item.name}`}
                             >
                               <Ionicons name="cube-outline" size={18} color={Colors.inkSoft} />
                               <View style={{ flex: 1, minWidth: 0 }}>
@@ -897,7 +921,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                           style={[s.colorCircle, { backgroundColor: c }, isSel && s.colorCircleActive]}
                           hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
                           accessibilityRole="button"
-                          accessibilityLabel={`Banner colour ${c}`}
+                          accessibilityLabel={`Select banner color ${c}`}
+                          accessibilityState={{ selected: isSel }}
                           onPress={() => setSelectedColor(c)}
                         >
                           {isSel && (
@@ -922,6 +947,10 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                     onValueChange={setIsActive}
                     trackColor={{ false: Colors.line, true: Colors.brand500 }}
                     thumbColor={Colors.white}
+                    accessibilityRole="switch"
+                    accessibilityLabel="Banner visibility on home carousel"
+                    accessibilityState={{ checked: isActive }}
+                    accessibilityHint={isActive ? 'Banner is currently visible' : 'Banner is currently hidden'}
                   />
                 </View>
               </View>
@@ -1002,6 +1031,9 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                   setLinkedItemName(null);
                   setPickerModalVisible(false);
                 }}
+                accessibilityRole="button"
+                accessibilityLabel="No linked product"
+                accessibilityState={{ selected: !linkedItemId }}
               >
                 <View style={s.pickerItemLeft}>
                   <Ionicons name="ban-outline" size={20} color={Colors.inkSoft} />
@@ -1038,6 +1070,9 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                         setPickerModalVisible(false);
                         Haptics.selectionAsync();
                       }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Select ${item.name} for banner link`}
+                      accessibilityState={{ selected: isSelected }}
                     >
                       <View style={s.pickerItemLeft}>
                         <View style={s.pickerItemBullet}>
@@ -1129,6 +1164,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                       setTempRotation(prev => (prev + 90) % 360);
                     }}
                     activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Rotate image, current rotation ${tempRotation} degrees`}
                   >
                     <Ionicons name="sync" size={13} color={Colors.white} />
                     <Text style={s.viewfinderRotatePillTxt}>{tempRotation}°</Text>
@@ -1320,6 +1357,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                     pickImage(true);
                   }}
                   activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel="Take photo using camera"
                 >
                   <View style={[s.uploadOptionIconBox, { backgroundColor: Colors.brandSoft }]}>
                     <Ionicons name="camera" size={20} color={Colors.brand700} />
@@ -1338,6 +1377,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                     pickImage(false);
                   }}
                   activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel="Choose photo from gallery"
                 >
                   <View style={[s.uploadOptionIconBox, { backgroundColor: Colors.infoSoft }]}>
                     <Ionicons name="images" size={20} color={Colors.info} />
@@ -1363,6 +1404,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                         setCropModalVisible(true);
                       }}
                       activeOpacity={0.7}
+                      accessibilityRole="button"
+                      accessibilityLabel="Adjust round crop and zoom"
                     >
                       <View style={[s.uploadOptionIconBox, { backgroundColor: Colors.accentSoft }]}>
                         <Ionicons name="crop" size={20} color={Colors.accent} />
@@ -1386,6 +1429,8 @@ export default function OffersScreen({ showHeader = true }: OffersScreenProps = 
                         showToast('Custom picture removed (using emoji)', 'info');
                       }}
                       activeOpacity={0.7}
+                      accessibilityRole="button"
+                      accessibilityLabel="Remove picture and revert to emoji"
                     >
                       <View style={[s.uploadOptionIconBox, { backgroundColor: Colors.dangerSoft }]}>
                         <Ionicons name="trash" size={20} color={Colors.danger} />
@@ -1950,7 +1995,7 @@ const s = StyleSheet.create({
   footerBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: TouchTarget - Spacing.sm,
+    minHeight: TouchTarget,
     paddingVertical: Spacing.xs,
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.chip,
